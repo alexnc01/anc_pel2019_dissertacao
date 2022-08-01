@@ -1,0 +1,59 @@
+\chapter{Implementação}
+\label{chapter:implementacao}
+
+Neste capítulo, explicamos como o problema foi considerado e organizado de maneira a permitir-nos gerar a implementação do experimento. (...)
+
+
+\section{\textbf{Análise Preliminar do Problema}}
+\label{sec:exemplosecao}
+
+Em face de nosso intento de produzir uma implementação de uma CNN de arquitetura baseada na LeNet-5 explorando paralelismo, iniciamos por uma análise do problema visando verificar, sobretudo, a maneira como se dá o fluxo de dados e onde não haveria codependência.
+
+
+
+\section{\textbf{Dados de entrada}}
+\label{sec:dadosentrada}
+    \subsection{\underline{Sobre o conjunto de dados MNIST:}}
+    \subsection{\underline{Sobre a apresentação de imagens de entrada ao experimento:}}
+
+
+\section{\textbf{Agregando Funções em Tarefas}}
+\label{sec:agregandofuncoesemtarefas}
+    \subsection{\underline{Sobre as Funções identificadas na Arquitetura de Referência:}}
+    \subsection{\underline{Sobre a agregação de Funções em Tarefas:}}
+
+
+
+\section{\textbf{Sobre o número de Tarefas por etapa}}
+\label{sec:numtarefasporetapa}
+    \subsection{\underline{Sobre o tempo de execução das Tarefas e o \textit{overhead} de comunicação:}}
+    % (serialização de tarefas x overhead de comunicação)
+
+
+
+\section{\textbf{Acerca da plataforma MEMPHIS}}
+\label{sec:sobreMEMPHIS}
+    \subsection{\underline{Sobre a alocação dinâmica de Tarefas na SoC:}}
+    \subsection{\underline{Sobre tipos numéricos:}}
+
+
+
+\section{\textbf{Sobre o treinamento do modelo preditivo}}
+\label{sec:treinamentomodelo}
+    \subsection{\underline{Sobre os conjuntos de parâmetros previamente treinados utilizados:}}
+    \subsection{\underline{Sobre a reversão de arquivos HDF5:}}
+
+
+% TODO: mover para um anexo?
+\section{\textbf{Construção semiautomática de código-fonte de tarefas para a MEMPHIS}}
+\label{sec:construcaosemiautomatica}
+    \subsection{\underline{Sobre o porte de parâmetros treinados para o experimento:}}
+    \subsection{\underline{Sobre o complemento semiautomático de blocos de código dependentes de estrutura:}}
+
+
+\section{\underline{Considerações finais}}
+
+
+
+
+
