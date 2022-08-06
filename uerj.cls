@@ -332,7 +332,7 @@
     
 \newcommand*\l@chapter[2]{ % chapter entry at summary
 	\addpenalty{-\@highpenalty}
-  \vskip -0.5cm \@plus\p@ % separaÃ§Ã£o entre capÃ­tulos no sumÃ¡rio
+  \vskip -0.5cm \@plus\p@ % separação entre capítulos no sumário
  	\begingroup
   	\parindent \z@ \rightskip \@pnumwidth
     \parfillskip -\@pnumwidth

@@ -1,19 +1,19 @@
-\chapter{ImplementaÃ§Ã£o}
+\chapter{Implementação}
 \label{chapter:implementacao}
 
-Neste capÃ­tulo, explicamos como o problema foi considerado e organizado de maneira a permitir-nos gerar a implementaÃ§Ã£o de uma Rede Neural Convolucional (\textit{Convolutional Neural Network} - CNN) em uma plataforma que simula um sistema multiprocessado "\textit{on chip}". Entenderemos como esta implementaÃ§Ã£o foi concebida a partir da anÃ¡lise para a identificaÃ§Ã£o das funÃ§Ãµes bÃ¡sicas que a constituir uma CNN, seguida de avaliaÃ§Ã£o sobre o fluxo de dados segundo sua estrutura teÃ³rica e dadas estas funÃ§Ãµes para, finalmente, compreendermos de que forma estes elementos ou blocos funcionais da CNN poderiam ser reorganizados de forma a constituir Tarefas que, em um segundo momento, se tornariam as Cargas de Trabalho a serem distribuÃ­das pelos Elementos Processadores no sistema embarcado.
+Neste capítulo, explicamos como o problema foi considerado e organizado de maneira a permitir-nos gerar a implementação de uma Rede Neural Convolucional (\textit{Convolutional Neural Network} - CNN) em uma plataforma que simula um sistema multiprocessado "\textit{on chip}". Entenderemos como esta implementação foi concebida a partir da análise para a identificação das funções básicas que a constituir uma CNN, seguida de avaliação sobre o fluxo de dados segundo sua estrutura teórica e dadas estas funções para, finalmente, compreendermos de que forma estes elementos ou blocos funcionais da CNN poderiam ser reorganizados de forma a constituir Tarefas que, em um segundo momento, se tornariam as Cargas de Trabalho a serem distribuídas pelos Elementos Processadores no sistema embarcado.
 
-Explicamos tambÃ©m os detalhes de implementaÃ§Ã£o de nosso experimento principal no Ã¢mbito da MEMPHIS (\textit{Many-core Modeling Platform for Heterogeneous Systems on Chip}), desde o planejamento destas Tarefas atÃ© a sua codificaÃ§Ã£o propriamente dita, incluindo a estratÃ©gia de comunicaÃ§Ã£o adotada para o afluxo de dados entre Tarefas por meio do uso da API (\textit{Application Programming Interface}) da plataforma com este fim.
+Explicamos também os detalhes de implementação de nosso experimento principal no âmbito da MEMPHIS (\textit{Many-core Modeling Platform for Heterogeneous Systems on Chip}), desde o planejamento destas Tarefas até a sua codificação propriamente dita, incluindo a estratégia de comunicação adotada para o afluxo de dados entre Tarefas por meio do uso da API (\textit{Application Programming Interface}) da plataforma com este fim.
 
-Por fim, detalhamos algumas abordagens utilizadas no intuito de contornarmos algumas dificuldades decorrentes de limitaÃ§Ãµes que se impuseram por conta de peculiaridades atinentes Ã  plataforma utilizada, sobretudo no concernente Ã s tratativas numÃ©ricas necessÃ¡rias Ã s operaÃ§Ãµes algÃ©bricas prÃ³prias ao processamento de um modelo de Aprendizado de MÃ¡quina como o Ã© uma CNN.
+Por fim, detalhamos algumas abordagens utilizadas no intuito de contornarmos algumas dificuldades decorrentes de limitações que se impuseram por conta de peculiaridades atinentes à plataforma utilizada, sobretudo no concernente às tratativas numéricas necessárias às operações algébricas próprias ao processamento de um modelo de Aprendizado de Máquina como o é uma CNN.
 
 
-\section{\textbf{AnÃ¡lise Preliminar do Problema}}
+\section{\textbf{Análise Preliminar do Problema}}
 \label{sec:exemplosecao}
 
-Em face de nosso intento de produzir uma implementaÃ§Ã£o de uma CNN de arquitetura baseada na LeNet-5 explorando paralelismo, iniciamos por uma anÃ¡lise do problema visando verificar, sobretudo, a maneira como se dÃ¡ o fluxo de dados e onde nÃ£o haveria codependÃªncia. A abordagem utilizada foi, em primeiro lugar, que funÃ§Ãµes, ou blocos funcionais, constituiriam a CNN em si. Essa compreensÃ£o prÃ©via era importante porque a premissa Ã© a de que, se hÃ¡ uma torrente de dados em fluxo pelas diferentes camadas de uma CNN e, no trajeto, estes dados animam subprocessos atinentes a cada camada gerando dali saÃ­das que constituem, por sua vez, os fluxos de entrada de dados de outros subprocessos em camadas posteriores na CNN, entÃ£o hÃ¡ de se ter em cada camada blocos funcionais que operam estes fluxos de dados, produzindo as referidas saÃ­das. Assim, uma vez identificados estes blocos funcionais, seria possÃ­vel entender que operaÃ§Ãµes estariam ocorrendo ali especificamente e de que modo estariam postos enquanto consumidores dos dados produzidos por outros blocos, bem como que blocos funcionais seriam os efetivos consumidores de seus fluxos produzidos, de saÃ­da. Havendo este entendimento, seria possÃ­vel avaliar como e quando estes blocos funcionais deteriam, entre si, dependÃªncia de dados. A partir disso, seria possÃ­vel dizer que blocos funcionais poderiam ser operados em paralelo, a depender dos recursos computacionais Ã  disposiÃ§Ã£o no sistema embutido emulado pela MEMPHIS.
+Em face de nosso intento de produzir uma implementação de uma CNN de arquitetura baseada na LeNet-5 explorando paralelismo, iniciamos por uma análise do problema visando verificar, sobretudo, a maneira como se dá o fluxo de dados e onde não haveria codependência. A abordagem utilizada foi, em primeiro lugar, que funções, ou blocos funcionais, constituiriam a CNN em si. Essa compreensão prévia era importante porque a premissa é a de que, se há uma torrente de dados em fluxo pelas diferentes camadas de uma CNN e, no trajeto, estes dados animam subprocessos atinentes a cada camada gerando dali saídas que constituem, por sua vez, os fluxos de entrada de dados de outros subprocessos em camadas posteriores na CNN, então há de se ter em cada camada blocos funcionais que operam estes fluxos de dados, produzindo as referidas saídas. Assim, uma vez identificados estes blocos funcionais, seria possível entender que operações estariam ocorrendo ali especificamente e de que modo estariam postos enquanto consumidores dos dados produzidos por outros blocos, bem como que blocos funcionais seriam os efetivos consumidores de seus fluxos produzidos, de saída. Havendo este entendimento, seria possível avaliar como e quando estes blocos funcionais deteriam, entre si, dependência de dados. A partir disso, seria possível dizer que blocos funcionais poderiam ser operados em paralelo, a depender dos recursos computacionais à disposição no sistema embutido emulado pela MEMPHIS.
 
-Embora uma dada arquitetura de CNN possa conter especificidades em termos de blocos funcionais e operaÃ§Ãµes atinentes, de maneira geral (e para a LeNET-5, em particular), os seguintes blocos funcionais estariam presentes:
+Embora uma dada arquitetura de CNN possa conter especificidades em termos de blocos funcionais e operações atinentes, de maneira geral (e para a LeNET-5, em particular), os seguintes blocos funcionais estariam presentes:
 
 
 
@@ -22,44 +22,44 @@ Embora uma dada arquitetura de CNN possa conter especificidades em termos de blo
 \section{\textbf{Dados de entrada}}
 \label{sec:dadosentrada}
     \subsection{\underline{Sobre o conjunto de dados MNIST:}}
-    \subsection{\underline{Sobre a apresentaÃ§Ã£o de imagens de entrada ao experimento:}}
+    \subsection{\underline{Sobre a apresentação de imagens de entrada ao experimento:}}
 
 
-\section{\textbf{Agregando FunÃ§Ãµes em Tarefas}}
+\section{\textbf{Agregando Funções em Tarefas}}
 \label{sec:agregandofuncoesemtarefas}
-    \subsection{\underline{Sobre as FunÃ§Ãµes identificadas na Arquitetura de ReferÃªncia:}}
-    \subsection{\underline{Sobre a agregaÃ§Ã£o de FunÃ§Ãµes em Tarefas:}}
+    \subsection{\underline{Sobre as Funções identificadas na Arquitetura de Referência:}}
+    \subsection{\underline{Sobre a agregação de Funções em Tarefas:}}
 
 
 
-\section{\textbf{Sobre o nÃºmero de Tarefas por etapa}}
+\section{\textbf{Sobre o número de Tarefas por etapa}}
 \label{sec:numtarefasporetapa}
-    \subsection{\underline{Sobre o tempo de execuÃ§Ã£o das Tarefas e o \textit{overhead} de comunicaÃ§Ã£o:}}
-    % (serializaÃ§Ã£o de tarefas x overhead de comunicaÃ§Ã£o)
+    \subsection{\underline{Sobre o tempo de execução das Tarefas e o \textit{overhead} de comunicação:}}
+    % (serialização de tarefas x overhead de comunicação)
 
 
 
 \section{\textbf{Acerca da plataforma MEMPHIS}}
 \label{sec:sobreMEMPHIS}
-    \subsection{\underline{Sobre a alocaÃ§Ã£o dinÃ¢mica de Tarefas na SoC:}}
-    \subsection{\underline{Sobre tipos numÃ©ricos:}}
+    \subsection{\underline{Sobre a alocação dinâmica de Tarefas na SoC:}}
+    \subsection{\underline{Sobre tipos numéricos:}}
 
 
 
 \section{\textbf{Sobre o treinamento do modelo preditivo}}
 \label{sec:treinamentomodelo}
-    \subsection{\underline{Sobre os conjuntos de parÃ¢metros previamente treinados utilizados:}}
-    \subsection{\underline{Sobre a reversÃ£o de arquivos HDF5:}}
+    \subsection{\underline{Sobre os conjuntos de parâmetros previamente treinados utilizados:}}
+    \subsection{\underline{Sobre a reversão de arquivos HDF5:}}
 
 
 % TODO: mover para um anexo?
-\section{\textbf{ConstruÃ§Ã£o semiautomÃ¡tica de cÃ³digo-fonte de tarefas para a MEMPHIS}}
+\section{\textbf{Construção semiautomática de código-fonte de tarefas para a MEMPHIS}}
 \label{sec:construcaosemiautomatica}
-    \subsection{\underline{Sobre o porte de parÃ¢metros treinados para o experimento:}}
-    \subsection{\underline{Sobre o complemento semiautomÃ¡tico de blocos de cÃ³digo dependentes de estrutura:}}
+    \subsection{\underline{Sobre o porte de parâmetros treinados para o experimento:}}
+    \subsection{\underline{Sobre o complemento semiautomático de blocos de código dependentes de estrutura:}}
 
 
-\section{\underline{ConsideraÃ§Ãµes finais}}
+\section{\underline{Considerações finais}}
 
 
 

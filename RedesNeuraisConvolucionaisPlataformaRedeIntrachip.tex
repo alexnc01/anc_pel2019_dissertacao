@@ -4,7 +4,7 @@
 \usepackage[latin1]{inputenc}
 \usepackage{enumerate}
 \usepackage{cite}
-\usepackage{epsf,epsfig,psfig}
+\usepackage{epsf,epsfig,graphicx}
 \usepackage{pagina}
 \usepackage{indentfirst}
 \usepackage{theorem}
@@ -37,7 +37,7 @@
 \def\listfigurename{LISTA DE FIGURAS}\listoffigures
 \def\listtablename{LISTA DE TABELAS}\listoftables
 \input{./Anexos/ListaDeSiglas.tex}
-\def\contentsname{SUM√ÅRIO}\tableofcontents
+%\def\contentsname{SUM¡RIO}\tableofcontents
 
 \fancypagestyle{plain}{
 \fancyhf{} % clear all header and footer fields
@@ -50,25 +50,25 @@
 \pagestyle{plain}
 
 \pagebreak
-\addcontentsline{toc}{chapter}{\hspace{1.7cm}\bfseries INTRODU√á√ÉO}
+\addcontentsline{toc}{chapter}{\hspace{1.7cm}\bfseries INTRODU«√O}
 \input{./Anexos/introducao.tex}
 
 \input{./Cap_Implementacao/cap_implementacao.tex}
-% \input{./Cap1/exemplo.tex}
+%\input{./Cap1/exemplo.tex}
 
-% inserir demais cap√≠tulos aqui
+% inserir demais capÌtulos aqui
 % -----------------------------
 % -----------------------------
 % -----------------------------
 % -----------------------------
 
 \pagebreak
-\addcontentsline{toc}{chapter}{\hspace{1.7cm}\bfseries CONCLUS√ÉO}
+\addcontentsline{toc}{chapter}{\hspace{1.7cm}\bfseries CONCLUS√O}
 \input{./Anexos/conclusao.tex}
 
 \pagebreak
-\addcontentsline{toc}{chapter}{\hspace{1.7cm}\bfseries REFER√äNCIAS}
-\def\bibname{REFER√äNCIAS}
-\bibliography{bibliografia}
+\addcontentsline{toc}{chapter}{\hspace{1.7cm}\bfseries REFER NCIAS}
+\def\bibname{REFER NCIAS}
+\bibliography{dissertacao}
 
 \end{document}
