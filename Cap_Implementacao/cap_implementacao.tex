@@ -1,13 +1,21 @@
 \chapter{Implementação}
 \label{chapter:implementacao}
 
-Neste capítulo, explicamos como o problema foi considerado e organizado de maneira a permitir-nos gerar a implementação do experimento. (...)
+Neste capítulo, explicamos como o problema foi considerado e organizado de maneira a permitir-nos gerar a implementação de uma Rede Neural Convolucional (\textit{Convolutional Neural Network} - CNN) em uma plataforma que simula um sistema multiprocessado "\textit{on chip}". Entenderemos como esta implementação foi concebida a partir da análise para a identificação das funções básicas que a constituir uma CNN, seguida de avaliação sobre o fluxo de dados segundo sua estrutura teórica e dadas estas funções para, finalmente, compreendermos de que forma estes elementos ou blocos funcionais da CNN poderiam ser reorganizados de forma a constituir Tarefas que, em um segundo momento, se tornariam as Cargas de Trabalho a serem distribuídas pelos Elementos Processadores no sistema embarcado.
+
+Explicamos também os detalhes de implementação de nosso experimento principal no âmbito da MEMPHIS (\textit{Many-core Modeling Platform for Heterogeneous Systems on Chip}), desde o planejamento destas Tarefas até a sua codificação propriamente dita, incluindo a estratégia de comunicação adotada para o afluxo de dados entre Tarefas por meio do uso da API (\textit{Application Programming Interface}) da plataforma com este fim.
+
+Por fim, detalhamos algumas abordagens utilizadas no intuito de contornarmos algumas dificuldades decorrentes de limitações que se impuseram por conta de peculiaridades atinentes à plataforma utilizada, sobretudo no concernente às tratativas numéricas necessárias às operações algébricas próprias ao processamento de um modelo de Aprendizado de Máquina como o é uma CNN.
 
 
 \section{\textbf{Análise Preliminar do Problema}}
 \label{sec:exemplosecao}
 
-Em face de nosso intento de produzir uma implementação de uma CNN de arquitetura baseada na LeNet-5 explorando paralelismo, iniciamos por uma análise do problema visando verificar, sobretudo, a maneira como se dá o fluxo de dados e onde não haveria codependência.
+Em face de nosso intento de produzir uma implementação de uma CNN de arquitetura baseada na LeNet-5 explorando paralelismo, iniciamos por uma análise do problema visando verificar, sobretudo, a maneira como se dá o fluxo de dados e onde não haveria codependência. A abordagem utilizada foi, em primeiro lugar, que funções, ou blocos funcionais, constituiriam a CNN em si. Essa compreensão prévia era importante porque a premissa é a de que, se há uma torrente de dados em fluxo pelas diferentes camadas de uma CNN e, no trajeto, estes dados animam subprocessos atinentes a cada camada gerando dali saídas que constituem, por sua vez, os fluxos de entrada de dados de outros subprocessos em camadas posteriores na CNN, então há de se ter em cada camada blocos funcionais que operam estes fluxos de dados, produzindo as referidas saídas. Assim, uma vez identificados estes blocos funcionais, seria possível entender que operações estariam ocorrendo ali especificamente e de que modo estariam postos enquanto consumidores dos dados produzidos por outros blocos, bem como que blocos funcionais seriam os efetivos consumidores de seus fluxos produzidos, de saída. Havendo este entendimento, seria possível avaliar como e quando estes blocos funcionais deteriam, entre si, dependência de dados. A partir disso, seria possível dizer que blocos funcionais poderiam ser operados em paralelo, a depender dos recursos computacionais à disposição no sistema embutido emulado pela MEMPHIS.
+
+Embora uma dada arquitetura de CNN possa conter especificidades em termos de blocos funcionais e operações atinentes, de maneira geral (e para a LeNET-5, em particular), os seguintes blocos funcionais estariam presentes:
+
+
 
 
 
