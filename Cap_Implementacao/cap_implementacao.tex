@@ -1,34 +1,70 @@
 \chapter{Implementação}
 \label{chapter:implementacao}
 
-Neste capítulo, explicamos como o problema foi considerado e organizado de maneira a permitir-nos gerar a implementação de uma Rede Neural Convolucional (\textit{Convolutional Neural Network} - CNN) em uma plataforma que simula um sistema multiprocessado "\textit{on chip}". Entenderemos como esta implementação foi concebida a partir da análise para a identificação das funções básicas que a constituir uma CNN, seguida de avaliação sobre o fluxo de dados segundo sua estrutura teórica e dadas estas funções para, finalmente, compreendermos de que forma estes elementos ou blocos funcionais da CNN poderiam ser reorganizados de forma a constituir Tarefas que, em um segundo momento, se tornariam as Cargas de Trabalho a serem distribuídas pelos Elementos Processadores no sistema embarcado.
+Neste capítulo, explicamos como o problema foi considerado e organizado de maneira a permitir-nos gerar a implementação de uma Rede Neural Convolucional (\textit{Convolutional Neural Network} - CNN) em uma plataforma que simula um sistema multiprocessado ``\textit{on chip}''. Entenderemos como esta implementação foi concebida a partir da análise para a identificação das funções básicas que constituem uma CNN, seguida de avaliação sobre o fluxo de dados segundo sua estrutura teórica e considerando estas funções para, finalmente, compreendermos de que forma estes elementos ou blocos funcionais da CNN poderiam ser reorganizados de forma a constituir Tarefas que, em um segundo momento, se tornarão as Cargas de Trabalho a serem distribuídas pelos Elementos Processadores no sistema embarcado.
 
 Explicamos também os detalhes de implementação de nosso experimento principal no âmbito da MEMPHIS (\textit{Many-core Modeling Platform for Heterogeneous Systems on Chip}), desde o planejamento destas Tarefas até a sua codificação propriamente dita, incluindo a estratégia de comunicação adotada para o afluxo de dados entre Tarefas por meio do uso da API (\textit{Application Programming Interface}) da plataforma com este fim.
 
-Por fim, detalhamos algumas abordagens utilizadas no intuito de contornarmos algumas dificuldades decorrentes de limitações que se impuseram por conta de peculiaridades atinentes à plataforma utilizada, sobretudo no concernente às tratativas numéricas necessárias às operações algébricas próprias ao processamento de um modelo de Aprendizado de Máquina como o é uma CNN.
+Por fim, detalhamos algumas abordagens utilizadas no intuito de contornarmos dificuldades decorrentes de limitações que se impuseram por conta de peculiaridades atinentes à plataforma utilizada, sobretudo no concernente às tratativas numéricas necessárias às operações algébricas próprias ao processamento de um modelo de Aprendizado de Máquina como o é uma CNN.
 
 
 \section{\textbf{Análise Preliminar do Problema}}
 \label{sec:exemplosecao}
 
-Em face de nosso intento de produzir uma implementação de uma CNN de arquitetura baseada na LeNet-5 explorando paralelismo, iniciamos por uma análise do problema visando verificar, sobretudo, a maneira como se dá o fluxo de dados e onde não haveria codependência. A abordagem utilizada foi, em primeiro lugar, que funções, ou blocos funcionais, constituiriam a CNN em si. Essa compreensão prévia era importante porque a premissa é a de que, se há uma torrente de dados em fluxo pelas diferentes camadas de uma CNN e, no trajeto, estes dados animam subprocessos atinentes a cada camada gerando dali saídas que constituem, por sua vez, os fluxos de entrada de dados de outros subprocessos em camadas posteriores na CNN, então há de se ter em cada camada blocos funcionais que operam estes fluxos de dados, produzindo as referidas saídas. Assim, uma vez identificados estes blocos funcionais, seria possível entender que operações estariam ocorrendo ali especificamente e de que modo estariam postos enquanto consumidores dos dados produzidos por outros blocos, bem como que blocos funcionais seriam os efetivos consumidores de seus fluxos produzidos, de saída. Havendo este entendimento, seria possível avaliar como e quando estes blocos funcionais deteriam, entre si, dependência de dados. A partir disso, seria possível dizer que blocos funcionais poderiam ser operados em paralelo, a depender dos recursos computacionais à disposição no sistema embutido emulado pela MEMPHIS.
-
-Embora uma dada arquitetura de CNN possa conter especificidades em termos de blocos funcionais e operações atinentes, de maneira geral (e para a LeNET-5, em particular), os seguintes blocos funcionais estariam presentes:
+Em face de nosso intento de produzir uma implementação de uma CNN de arquitetura baseada na LeNet-5 explorando paralelismo, iniciamos por uma análise do problema visando verificar, sobretudo, a maneira como se dá o fluxo de dados e onde não haveria co-dependência. A abordagem utilizada foi, em primeiro lugar, que funções, ou blocos funcionais, constituiriam a CNN em si. Compreender isto \textit{a priori} seria importante porque, por premissa, se há uma torrente de dados em fluxo pelas diferentes camadas de uma CNN e, à medida em que são processados, este fluxo de dados anima subprocessos atinentes a cada camada subsequente que o recebe, gerando dali saídas que constituem, então há de se ter em cada camada blocos funcionais que operam estes fluxos de dados, produzindo as referidas saídas. Assim, uma vez identificados estes blocos funcionais, seria possível entender que operações estariam ocorrendo ali especificamente e de que modo estariam postos enquanto receptores dos dados produzidos por outros blocos, elicitando que blocos seriam produtores e/ou consumidores de dados em relação aos demais. Posto este entendimento, seria possível avaliar como e quando estes blocos funcionais deteriam, entre si, dependência de dados. A partir disso, seria possível dizer que blocos funcionais poderiam ser operados em paralelo, a depender dos recursos computacionais à disposição no sistema embutido emulado pela MEMPHIS.
 
 
+\subsection{\underline{Sobre as Funções identificadas na Arquitetura de Referência:}}
+
+Embora uma dada arquitetura de CNN possa conter especificidades em termos de blocos funcionais e operações atinentes, de maneira geral (e para a LeNeT-5, em particular), os seguintes blocos funcionais estariam presentes, todos eles eventualmente especializados segundo a camada ou ponto, no processo, onde são aplicados:
+
+\begin{itemize}
+	\item \textbf{\textit{Kernels} deslizantes}: percorrem espacialmente o dado de entrada produzindo um mapa de atributos decorrente da submissão destes dados a um Perceptron, de dimensionalidade menor do que a do dado de entrada.
+	\item \textbf{Subamostragem}: sua saída decorre da submissão de um mapa de atributos de entrada a uma função de subamostragem (em nosso caso, a seleção dos atributos de maior valor presentes nestes mapas - \textit{MaxPooling}). 
+	\item \textbf{Perceptrons}: o bloco funcional que efetivamente operará as transformações lineares e de ativação atinentes ao trabalho da CNN.
+	\item \textbf{Aquisição de dados}: blocos de apoio destinados ao consumo e organização de dados despachados por blocos produtores. Fazem uso da API de comunicação da plataforma de simulação (MEMPHIS) e organizam os dados recebidos em uma estrutura de dados criada na memória local do Elemento Processador (PE).
+	\item \textbf{Emissão de dados}: blocos de apoio com a função de enviar dados a blocos consumidores subsequentes, no processo. Operarão o dado a ser despachado, disposto em uma estrutura de dados posta na memória local do Elemento Processador, de maneira a transformá-lo em um vetor unidimensional para, em seguida, ser enviado a estes blocos consumidores (notadamente, os de Recepção) lançando mão da API de comunicação da plataforma de simulação (MEMPHIS).
+\end{itemize}
+
+É importante ressaltar que os Perceptrons podem existir como blocos funcionais em si mesmos, quando consideramos a porção totalmente conectada da CNN (notadamente, uma \textit{Multi-layer Perceptron}) - MLP) mas, também, como um elemento naturalmente associado a um \textit{Kernel}. Outro ponto importante é que funções de ativação e operações de \textit{pooling} poderiam ser, do ponto de vista de implementação, considerados blocos funcionais em si; porém abstrairemos esta noção em favor do entendimento de que estes elementos seriam uma implicação destes que citamos: funções de ativação são parte constituinte de Perceptrons, por exemplo.
+
+A \ref{tab:mapeamentofuncoescamadas} mostra o mapa de presença destes blocos pelas camadas da arquitetura LeNet-5.
+
+\begin{table}[ht]
+	\caption{O mapeamento de blocos funcionais pelas camadas da arquitetura LeNet-5}
+	\centering
+	\begin{tabular}{|c|c|c|c|c|c|c|c|}
+	\hline
+	\rule[-1.5ex]{0pt}{5ex} Blocos funcionais / Camadas & C1 & S2 & C3 & S4 & C5 & F6 & OUTPUT \\
+	\hline
+	\rule[-1.5ex]{0pt}{5ex} Kernel deslizante & $\checkmark$ &  & $\checkmark$ &  &  &  &  \\
+
+	\rule[-1.5ex]{0pt}{5ex} Subamostragem &  & $\checkmark$ &  & $\checkmark$ &  &  &  \\
+
+	\rule[-1.5ex]{0pt}{5ex} Perceptron & $\checkmark$ &  & $\checkmark$ &  & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+
+	\rule[-1.5ex]{0pt}{5ex} Aquisição de Dados &  & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+
+	\rule[-1.5ex]{0pt}{5ex} Emissão de Dados & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ &  \\
+	\hline
+	\end{tabular}
+	\label{tab:mapeamentofuncoescamadas}
+\end{table}
+
+Cabe observar que não há um \textit{Kernel} deslizante em C5. Isso se dá porque, da forma como a arquitetura LeNET-5 foi concebida (e que procuramos reproduzir em nossa implementação), o mapa de atributos que serve de entrada a esta camada já é de mesmo tamanho do \textit{Kernel} - 5x5 - de maneira que não haveria, a rigor, varredura aqui. De outro modo, podemos entender a camada C5 como ``totalmente conectada'', neste contexto.
+
+Outro aspecto importante a pontuar em nossa implementação é o de que, nesta versão do experimento, nenhum periférico de entrada e saída foi conectado ao sistema no âmbito do simulador (além do \textit{AppInjector}), que é \textit{default}). Significa que todos os dados são mantidos e processados no âmbito das memórias locais dos Elementos Processadores e, também, que a apresentação de uma imagem de entrada à CNN e a transferência de aprendizado ao experimento mediante a adição dos pesos treinados são feitos diretamente via código-fonte das Tarefas atinentes à aplicação, o que explica não haver um bloco de Aquisição de Dados associado a C1. Do mesmo modo, a emissão da classe associada à imagem de entrada, feita por OUTPUT, também é feita por escrita direta em arquivo de log utilizando a API da Memphis, que detém um método para este fim. Desta forma, também não há, aqui, um periférico de saída para onde este dado é enviado e, por isso, não temos a presença de um bloco de Emissão de Dados associado à camada OUTPUT.
 
 
+\subsection{\underline{Sobre a agregação de Funções em Tarefas:}}
 
-\section{\textbf{Dados de entrada}}
-\label{sec:dadosentrada}
-    \subsection{\underline{Sobre o conjunto de dados MNIST:}}
-    \subsection{\underline{Sobre a apresentação de imagens de entrada ao experimento:}}
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=0.3\linewidth]{Cap_Implementacao/figures/post-it-verde-com-pino-de-desenho_Devo-teUmaImagem}
+	\caption[Arranjo de blocos funcionais de modo a constituir uma tarefa.]{Arranjo de blocos funcionais de modo a constituir uma tarefa.}
+	\label{fig:post-it-verde-com-pino-de-desenhodevo-teumaimagem}
+\end{figure}
 
-
-\section{\textbf{Agregando Funções em Tarefas}}
-\label{sec:agregandofuncoesemtarefas}
-    \subsection{\underline{Sobre as Funções identificadas na Arquitetura de Referência:}}
-    \subsection{\underline{Sobre a agregação de Funções em Tarefas:}}
 
 
 
@@ -36,6 +72,16 @@ Embora uma dada arquitetura de CNN possa conter especificidades em termos de blo
 \label{sec:numtarefasporetapa}
     \subsection{\underline{Sobre o tempo de execução das Tarefas e o \textit{overhead} de comunicação:}}
     % (serialização de tarefas x overhead de comunicação)
+
+
+
+
+\section{\textbf{Dados de entrada}}
+\label{sec:dadosentrada}
+\subsection{\underline{Sobre o conjunto de dados MNIST:}}
+\subsection{\underline{Sobre a apresentação de imagens de entrada ao experimento:}}
+
+
 
 
 
@@ -53,7 +99,7 @@ Embora uma dada arquitetura de CNN possa conter especificidades em termos de blo
 
 
 % TODO: mover para um anexo?
-\section{\textbf{Construção semiautomática de código-fonte de tarefas para a MEMPHIS}}
+\section{\textbf{Construção de uma versão serial do experimento}}
 \label{sec:construcaosemiautomatica}
     \subsection{\underline{Sobre o porte de parâmetros treinados para o experimento:}}
     \subsection{\underline{Sobre o complemento semiautomático de blocos de código dependentes de estrutura:}}
