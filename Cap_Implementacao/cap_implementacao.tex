@@ -8,6 +8,20 @@ Explicamos também os detalhes de implementação de nosso experimento principal no
 Por fim, detalhamos algumas abordagens utilizadas no intuito de contornarmos dificuldades decorrentes de limitações que se impuseram por conta de peculiaridades atinentes à plataforma utilizada, sobretudo no concernente às tratativas numéricas necessárias às operações algébricas próprias ao processamento de um modelo de Aprendizado de Máquina como o é uma CNN.
 
 
+
+\section{\textbf{Acerca da plataforma MEMPHIS}}
+\label{sec:sobreMEMPHIS}
+
+% TODO: mencionar micro-kernels
+A implementação de nosso experimento foi feita sobre uma plataforma de simulação de nome MEMPHIS (\textit{Many-core Modeling Platform for Heterogenous SoCs}). A plataforma MEMPHIS é uma contribuição do Grupo de Apoio ao Projeto de Hardware (GAPH) da Pontifícia Universidade Católica do Rio Grande do Sul (PUCRS) \cite{Ruaro2019}. Distribuída de forma livre sob uma licença GPL, a MEMPHIS implementa um sistema \textit{many-core} onde é possível lançar mão de \textit{hardware} definido \textit{a priori} em VHDL ou SystemC para a definição de um MPSoC (\textit{Multiprocessor System on Chip}), onde uma NoC (\textit{Network on Chip}) seria o sistema de comunicação. Além disso, uma coleção de ferramentas para o apoio ao desenvolvimento de aplicações para execução na plataforma é provisionada, incluindo um \textit{debugger} gráfico.
+
+% TODO: desenvolver mais!
+A MEMPHIS, por sua vez, deriva de um outro projeto do GAPH, de nome HEMPS (\textit{Hermes Multiprocessor System on Chip}). Proposta em 2009 \cite{Carara2009}, a HEMPS foi concebida como uma plataforma de simulação que pudesse gerar modelos em VHDL que poderiam ser usados em processos de síntese diretamente. A contribuição da MEMPHIS é a possibilidade de emular um sistema heterogêneo, enquanto a HEMPS objetivava implementar SoCs homogêneos.
+
+
+
+
+
 \section{\textbf{Análise Preliminar do Problema}}
 \label{sec:exemplosecao}
 
@@ -85,17 +99,25 @@ Outro aspecto importante a pontuar em nossa implementação é o de que, nesta vers
 
 
 
-\section{\textbf{Acerca da plataforma MEMPHIS}}
-\label{sec:sobreMEMPHIS}
-    \subsection{\underline{Sobre a alocação dinâmica de Tarefas na SoC:}}
-    \subsection{\underline{Sobre tipos numéricos:}}
-
-
 
 \section{\textbf{Sobre o treinamento do modelo preditivo}}
 \label{sec:treinamentomodelo}
     \subsection{\underline{Sobre os conjuntos de parâmetros previamente treinados utilizados:}}
     \subsection{\underline{Sobre a reversão de arquivos HDF5:}}
+
+
+
+
+\section{\textbf{Algumas observações acerca da plataforma MEMPHIS}}
+\label{sec:observacoesMEMPHIS}
+
+
+\subsection{\underline{Sobre a alocação dinâmica de Tarefas na SoC:}}
+\subsection{\underline{Sobre tipos numéricos:}}
+
+
+
+
 
 
 % TODO: mover para um anexo?
