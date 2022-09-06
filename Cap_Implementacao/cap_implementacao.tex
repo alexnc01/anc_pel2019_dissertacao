@@ -13,10 +13,23 @@ Por fim, detalhamos algumas abordagens utilizadas no intuito de contornarmos dif
 \label{sec:sobreMEMPHIS}
 
 % TODO: mencionar micro-kernels
-A implementação de nosso experimento foi feita sobre uma plataforma de simulação de nome MEMPHIS (\textit{Many-core Modeling Platform for Heterogenous SoCs}). A plataforma MEMPHIS é uma contribuição do Grupo de Apoio ao Projeto de Hardware (GAPH) da Pontifícia Universidade Católica do Rio Grande do Sul (PUCRS) \cite{Ruaro2019}. Distribuída de forma livre sob uma licença GPL, a MEMPHIS implementa um sistema \textit{many-core} onde é possível lançar mão de \textit{hardware} definido \textit{a priori} em VHDL ou SystemC para a definição de um MPSoC (\textit{Multiprocessor System on Chip}). Neste MPSoC, uma NoC (\textit{Network on Chip}) é o sistema de comunicação, interconectando Elementos Processadores e periféricos, se houver. Além disso, uma coleção de ferramentas para o apoio ao desenvolvimento de aplicações para execução na plataforma é provisionada, incluindo um \textit{debugger} gráfico.
+A implementação de nosso experimento foi feita sobre uma plataforma de simulação de nome MEMPHIS (\textit{Many-core Modeling Platform for Heterogenous SoCs}). A plataforma MEMPHIS é uma contribuição do Grupo de Apoio ao Projeto de Hardware (GAPH) da Pontifícia Universidade Católica do Rio Grande do Sul (PUCRS) \cite{Ruaro2019}. Distribuída de forma livre sob uma licença GPL, a MEMPHIS implementa um sistema \textit{many-core} onde é possível lançar mão de \textit{hardware} definido \textit{a priori} em VHDL ou SystemC para a definição de um MPSoC (\textit{Multiprocessor System on Chip}). Neste MPSoC, uma NoC (\textit{Network on Chip}) é o sistema de comunicação interconectando Elementos Processadores e periféricos, se houver. Além disso, uma coleção de ferramentas para o apoio ao desenvolvimento de aplicações para execução na plataforma é provisionada, incluindo um \textit{debugger} gráfico.
 
 % TODO: desenvolver mais!
 A MEMPHIS, por sua vez, deriva de um outro projeto do GAPH, de nome HEMPS (\textit{Hermes Multiprocessor System on Chip}). Proposta em 2009 \cite{Carara2009}, a HEMPS foi concebida como uma plataforma de simulação que pudesse gerar modelos em VHDL que podem ser usados em processos de síntese diretamente. A contribuição da MEMPHIS é a possibilidade de emular um sistema heterogêneo, enquanto a HEMPS objetivava implementar SoCs homogêneos.
+
+% TODO: "portas" ou "portos"?
+Os Elementos Processadores (\textit{Processing Element} - PE) podem ser considerados unidades computacionais completas, visto que dispõem de uma Unidade Central de Processamento (\textit{Central Processing Unit} - CPU), memória dinâmica local (\textit{Dynamic Random Access Memory} - DRAM), alguma lógica de controle e um Elemento Roteador. O PE que a MEMPHIS disponibiliza por padrão, e que foi o utilizado em nossa implementação, usa uma CPU Plasma, um processador de tecnologia não-proprietária, de 32 bits e cujo conjunto de instruções é compatível com o MIPS I. O Plasma é melhor descrito em \cite{Rhoads2001}. 
+
+Sobre os Elementos Roteadores agregados aos PEs, estes são implementados com o Hermes \cite{Moraes2004}, que provisiona quatro portas para a conexão ponto-a-ponto com roteadores vizinhos, implicando à NoC uma configuração de malha. Associada a cada uma destas portas, há um \textit{buffer} de tamanho configurável, definido na especificação do ambiente de \textit{hardware} a ser emulado pela MEMPHIS no contexto do experimento, chamado \textit{testcase}. Há uma quinta porta, local, conectada a um adaptador de rede existente na referida lógica complementar do PE. De fato, este bloco contém não somente esta interface, mas também um controlador de Acesso Direto à Memória (\textit{Direct Memory Access} - DMA). Todas as portas do Hermes são bidirecionais. A \ref{fig:pestructurerouterdetail} ilustra os blocos básicos de um PE e, em detalhe, de um Elemento Roteador.
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=0.7\linewidth]{Cap_Implementacao/figures/PE_Structure_RouterDetail}
+	\caption[A estrutura de um PE. Detalhe: um roteador Hermes, simplificado.]{A estrutura de um PE. Detalhe: um roteador Hermes, simplificado.}
+	\label{fig:pestructurerouterdetail}
+\end{figure}
+
 
 
 % TODO: concluir
