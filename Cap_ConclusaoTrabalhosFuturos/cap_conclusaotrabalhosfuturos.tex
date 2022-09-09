@@ -1,2 +1,21 @@
 \chapter{Conclusão e Trabalhos Futuros}
 \label{chapter:conclusao}
+
+
+\section{\textbf{Acerca de tipos numéricos e precisão, na MEMPHIS}}
+
+A plataforma de simulação MEMPHIS, em sua versão vigente (a saber, 1.2), não suporta, \textit{a priori}, operações com números de ponto flutuante. Embora seja possível especificar como ``float'' o tipo numérico de variáveis usadas no código-fonte das Tarefas e obtermos compilação bem-sucedida por meio do \textit{cross-compiler} usado como parte do kit de desenvolvimento para a plataforma, sua execução acarreta exceções que interrompem o processamento do experimento. Em conversa com os mantenedores da plataforma e, também, inspecionando outros trabalhos desenvolvidos com ela, notamos que, de formas variadas, o que a versão vigente da MEMPHIS efetivamente suporta, em termos de tipos numéricos passíveis de uso em Tarefas, são os ``long int'' da linguagem C padrão: números inteiros codificados em palavras de 32 bits, havendo a opção de operarmos com um bit para sinal. 
+
+Como as operações aritméticas envolvendo as transformações lineares necessárias ao processamento de uma CNN exigem a manipulação de valores fracionários, tivemos que adaptar nosso experimento de forma a conseguirmos portar estas operações para domínios numéricos de inteiros, unicamente. De fato, todos os parâmetros, treináveis e não treináveis, aplicados à nossa implementação eram, originalmente, números de ponto flutuante normalizados entre -1.0 e 1.0, de forma que só haveria como realizarmos uma tentativa de uso destes se pudéssemos transpô-los a um domínio numérico de inteiros e ali operá-los, deste modo.
+
+Na tentativa de contornarmos esta dificuldade, foi criada uma abordagem baseada em sugestões presentes em \cite{KNUTH81}. Ali pontua-se que, em sistemas que não suportam números de ponto flutuante, uma abordagem que, via de regra, poderia mostrar-se útil sem um comprometimento importante em precisão \textit{a priori} seria operar com os valores na forma de frações, observando os limites de representação para numeradores e denominadores. Cada valor originalmente fracionário seria, então, operado em código, nas Tarefas, como um par de inteiros, um numerador e um denominador. Uma complexidade apontada é a de que, a despeito de operações de multiplicação e divisão não representarem desafio importante desde que os limites de representação fossem observados, somas e subtrações demandariam lidar com a complexidade inerente ao cômputo de Menores Múltiplos Comuns (MMC). 
+
+
+% TODO: e se a divisão inteira não fosse feita até o final?
+Nossa abordagem inicial foi, portanto, transformar todos os parâmetros da CNN para pares de inteiros, um numerador e um denominador. Como as transformações lineares efetuadas pela CNN, operadas com multiplicações de matrizes de valores de entrada por outras de parâmetros ou ``pesos'', implicam somas, cogitamos implementar rotinas de cômputo de MMC que seriam aplicadas em todas as operações de ``multiplicação e soma'' necessárias ao longo do processamento dos dados. Entretanto, em lugar, optamos por aplicar multiplicadores aos numeradores dos parâmetros transformados, na tentativa de superarmos a dificuldade com expedientes mais simples, a despeito do evidente prejuízo, em precisão. Em resumo, seja $V_{e}$ o valor de entrada, $P$ um parâmetro definido em termos de $P_{numerador} \over P_{denominador}$, $A$ um fator de ganho e $V_{r}$ o valor resultante, temos que:
+
+\[ V_{r} = {P_{numerador} \over P_{denominador}} \times A \times V_{e} \]
+
+
+
+
