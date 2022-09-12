@@ -1,9 +1,9 @@
 \chapter{Implementação}
 \label{chapter:implementacao}
 
-Neste capítulo, explicamos como o problema foi considerado e organizado de maneira a permitir-nos gerar a implementação de uma Rede Neural Convolucional (\textit{Convolutional Neural Network} - CNN) em uma plataforma que simula um sistema multiprocessado ``\textit{on chip}''. Entenderemos como esta implementação foi concebida a partir da análise para a identificação das funções básicas que constituem uma CNN, seguida de avaliação sobre o fluxo de dados segundo sua estrutura teórica e considerando estas funções para, finalmente, compreendermos de que forma estes elementos ou blocos funcionais da CNN poderiam ser reorganizados de forma a constituir Tarefas que, em um segundo momento, se tornarão as Cargas de Trabalho a serem distribuídas pelos Elementos Processadores no sistema embarcado.
+Neste capítulo, explicamos como o problema foi considerado e organizado de maneira a permitir-nos gerar a implementação de uma Rede Neural Convolucional (\textit{Convolutional Neural Network} - CNN) em uma plataforma que simula um sistema multiprocessado ``\textit{on chip}''. Entenderemos como esta implementação foi concebida a partir da análise para a identificação das funções básicas que constituem uma CNN, seguida de avaliação sobre o fluxo de dados segundo a arquitetura preleita de referência (a LeNET-5) para, considerando estas funções, finalmente compreendermos de que forma estes elementos ou blocos funcionais da CNN poderiam ser reorganizados de forma a constituir Tarefas que, em um segundo momento, se tornarão as cargas de trabalho a serem distribuídas pelos Elementos Processadores no sistema embarcado.
 
-Explicamos também os detalhes de implementação de nosso experimento principal no âmbito da MEMPHIS (\textit{Many-core Modeling Platform for Heterogeneous Systems on Chip}), desde o planejamento destas Tarefas até a sua codificação propriamente dita, incluindo a estratégia de comunicação adotada para o afluxo de dados entre Tarefas por meio do uso da API (\textit{Application Programming Interface}) da plataforma com este fim.
+Explicamos também os detalhes de implementação de nosso experimento principal no âmbito da MEMPHIS (\textit{Many-core Modeling Platform for Heterogeneous Systems on Chip}), desde o planejamento destas Tarefas até a sua codificação propriamente dita, incluindo a estratégia de comunicação adotada para o afluxo de dados entre Tarefas por meio do uso da Interface de Programação de Aplicações (\textit{Application Programming Interface} - API) da plataforma com este fim.
 
 Por fim, detalhamos algumas abordagens utilizadas no intuito de contornarmos dificuldades decorrentes de limitações que se impuseram por conta de peculiaridades atinentes à plataforma utilizada, sobretudo no concernente às tratativas numéricas necessárias às operações algébricas próprias ao processamento de um modelo de Aprendizado de Máquina como o é uma CNN.
 
@@ -12,22 +12,22 @@ Por fim, detalhamos algumas abordagens utilizadas no intuito de contornarmos dif
 \section{\textbf{Análise Preliminar do Problema}}
 \label{sec:exemplosecao}
 
-Em face de nosso intento de produzir uma implementação de uma CNN de arquitetura baseada na LeNet-5 explorando paralelismo, iniciamos por uma análise do problema visando verificar, sobretudo, a maneira como se dá o fluxo de dados e onde não haveria co-dependência. A abordagem utilizada foi, em primeiro lugar, que funções, ou blocos funcionais, constituiriam a CNN em si. Compreender isto \textit{a priori} seria importante porque, por premissa, se há uma torrente de dados em fluxo pelas diferentes camadas de uma CNN e, à medida em que são processados, este fluxo de dados anima subprocessos atinentes a cada camada subsequente que o recebe, cujas saídas, por sua vez, passadas à camada subsequente e constituindo sua entrada, então há de se ter em cada camada blocos funcionais que operam estes fluxos de dados, produzindo as referidas saídas. Assim, uma vez identificados estes blocos funcionais, seria possível entender que operações estariam ocorrendo ali especificamente e de que modo estariam postos enquanto receptores dos dados produzidos por outros blocos, elicitando que blocos seriam produtores e/ou consumidores de dados em relação aos demais. Posto este entendimento, seria possível avaliar como e quando estes blocos funcionais deteriam, entre si, dependência de dados. A partir disso, seria possível dizer que blocos funcionais poderiam ser operados em paralelo, a depender dos recursos computacionais à disposição no sistema embutido emulado pela MEMPHIS.
+Em face de nosso intento de produzir uma implementação de uma CNN de arquitetura baseada na LeNet-5 explorando paralelismo, iniciamos por uma análise do problema visando verificar, sobretudo, a maneira como o fluxo de dados se dá no âmbito da arquitetura de referência, procurando entender onde não haveria co-dependência e, portanto, oportunidades para paralelização. A abordagem utilizada foi, em primeiro lugar, levantar que funções, ou blocos funcionais, constituiriam a CNN em si. Compreender isto \textit{a priori} seria importante porque, por premissa, se há uma torrente de dados em fluxo pelas diferentes camadas de uma CNN, então há de se ter em cada camada blocos funcionais que operam estes fluxos de dados, produzindo as referidas saídas. Assim, uma vez identificados estes blocos funcionais, seria possível entender que operações estariam ocorrendo ali especificamente e de que modo estariam postos enquanto receptores dos dados produzidos por outros blocos, elicitando que blocos seriam produtores e/ou consumidores de dados em relação aos demais. De outro modo, procuramos transpor nosso entendimento sobre a CNN como uma sucessão de camadas a processar um dado de entrada em uma certa sequência no tempo para uma coleção de Canais por onde fluiriam estes dados. Posto este entendimento, seria possível avaliar como e quando estes blocos funcionais deteriam, entre si, dependência de dados. A partir disso, seria possível dizer que blocos funcionais poderiam ser operados em paralelo, a depender dos recursos computacionais à disposição no sistema embutido emulado pela MEMPHIS.
 
 
-\subsection{\underline{Sobre as Funções identificadas na Arquitetura de Referência:}}
+\subsection{\underline{Sobre as Funções identificadas na Arquitetura de Referência}}
 
-Embora uma dada arquitetura de CNN possa conter especificidades em termos de blocos funcionais e operações atinentes, de maneira geral (e para a LeNeT-5, em particular), os seguintes blocos funcionais estariam presentes, todos eles eventualmente especializados segundo a camada ou ponto, no processo, onde são aplicados:
+Embora uma dada arquitetura de CNN possa conter especificidades em termos de blocos funcionais e operações atinentes, de maneira geral (e para a LeNeT-5, em particular), os seguintes blocos funcionais estariam presentes, todos eles especializados segundo a camada ou ponto, no processo, onde são aplicados:
 
 \begin{itemize}
 	\item \textbf{\textit{Kernels} deslizantes}: percorrem espacialmente o dado de entrada produzindo um mapa de atributos decorrente da submissão destes dados a um Perceptron, de dimensionalidade menor do que a do dado de entrada.
 	\item \textbf{Subamostragem}: sua saída decorre da submissão de um mapa de atributos de entrada a uma função de subamostragem (em nosso caso, a seleção dos atributos de maior valor presentes nestes mapas - \textit{MaxPooling}). 
-	\item \textbf{Perceptrons}: o bloco funcional que efetivamente operará as transformações lineares e de ativação atinentes ao trabalho da CNN.
+	\item \textbf{Perceptrons}: o bloco funcional que efetivamente operará as transformações lineares e de subamostragem atinentes ao trabalho da CNN.
 	\item \textbf{Aquisição de dados}: blocos de apoio destinados ao consumo e organização de dados despachados por blocos produtores. Fazem uso da API de comunicação da plataforma de simulação (MEMPHIS) e organizam os dados recebidos em uma estrutura de dados criada na memória local do Elemento Processador (PE).
 	\item \textbf{Emissão de dados}: blocos de apoio com a função de enviar dados a blocos consumidores subsequentes, no processo. Operarão o dado a ser despachado, disposto em uma estrutura de dados posta na memória local do Elemento Processador, de maneira a transformá-lo em um vetor unidimensional para, em seguida, ser enviado a estes blocos consumidores (notadamente, os de Recepção) lançando mão da API de comunicação da plataforma de simulação (MEMPHIS).
 \end{itemize}
 
-É importante ressaltar que os Perceptrons podem existir como blocos funcionais em si mesmos, quando consideramos a porção totalmente conectada da CNN (notadamente, uma \textit{Multi-layer Perceptron} - MLP) mas, também, como um elemento naturalmente associado a um \textit{Kernel}. Outro ponto importante é que funções de ativação e operações de \textit{pooling} poderiam ser, do ponto de vista de implementação, considerados blocos funcionais em si; porém abstrairemos esta noção em favor do entendimento de que estes elementos seriam uma implicação destes que citamos: funções de ativação são parte constituinte de Perceptrons, por exemplo. A \ref{tab:mapeamentofuncoescamadas} mostra o mapa de presença destes blocos pelas camadas da arquitetura LeNet-5.
+É importante ressaltar que os Perceptrons podem existir como blocos funcionais em si mesmos, quando consideramos a porção totalmente conectada da CNN (notadamente, uma \textit{Multi-layer Perceptron} - MLP) mas, também, como um elemento constituinte de um \textit{Kernel}. Outro ponto importante é que funções de ativação e operações de \textit{pooling} poderiam ser, do ponto de vista de implementação, considerados blocos funcionais em si; porém abstraímos esta noção em favor do entendimento de que estes elementos seriam uma implicação destes que citamos: funções de ativação são parte constituinte de Perceptrons, por exemplo. A \ref{tab:mapeamentofuncoescamadas} mostra o mapa de presença destes blocos pelas camadas da arquitetura LeNet-5.
 
 \begin{table}[ht]
 	\caption{O mapeamento de blocos funcionais pelas camadas da arquitetura LeNet-5}
@@ -50,26 +50,49 @@ Embora uma dada arquitetura de CNN possa conter especificidades em termos de blo
 	\label{tab:mapeamentofuncoescamadas}
 \end{table}
 
-Cabe observar que não há um \textit{Kernel} deslizante em C5. Isso se dá porque, da forma como a arquitetura LeNET-5 foi concebida (e que procuramos reproduzir em nossa implementação), o mapa de atributos que serve de entrada a esta camada já é de mesmo tamanho do \textit{Kernel} - 5x5 - de maneira que não haveria, a rigor, varredura aqui. De outro modo, podemos entender a camada C5 como ``totalmente conectada'', neste contexto.
+Cabe observar que não há um \textit{Kernel} deslizante em C5, na arquitetura LeNET-5 ``canônica''. Isso se dá porque, da forma como a arquitetura LeNET-5 foi concebida (e que procuramos reproduzir em nossa implementação), o mapa de atributos que serve de entrada a esta camada já é de mesmo tamanho do \textit{Kernel} - 5x5 - de maneira que não haveria, a rigor, varredura aqui. De outro modo, podemos entender a camada C5 como ``totalmente conectada'', neste contexto.
 
 Outro aspecto importante a pontuar em nossa implementação é o de que, nesta versão do experimento, nenhum periférico de entrada e saída foi conectado ao sistema no âmbito do simulador (além do \textit{AppInjector}), que é \textit{default}). Significa que todos os dados são mantidos e processados no âmbito das memórias locais dos Elementos Processadores e, também, que a apresentação de uma imagem de entrada à CNN e a transferência de aprendizado ao experimento mediante a adição dos pesos treinados são feitos diretamente via código-fonte das Tarefas atinentes à aplicação, o que explica não haver um bloco de Aquisição de Dados associado a C1. Do mesmo modo, a emissão da classe associada à imagem de entrada, feita por OUTPUT, também é feita por escrita direta em arquivo de log utilizando a API da Memphis, que detém um método para este fim (a saber, o comando \texttt{Echo()}). Desta forma, também não há, aqui, um periférico de saída para onde este dado é enviado e, por isso, não temos a presença de um bloco de Emissão de Dados associado à camada OUTPUT.
 
 
-\subsection{\underline{Sobre a agregação de Blocos Funcionais em Tarefas:}}
 
-Uma vez identificados os blocos funcionais que compõem uma CNN, podemos buscar rearranjá-los de forma a agregá-los em Tarefas que constituirão, por sua vez, a carga de trabalho a ser mapeada aos PEs da SoC, na MEMPHIS. Para tanto, é necessário entender como estes blocos se configuram no concernente às dependências de dados mútuas pois partirá daí a compreensão sobre que blocos devem ser arranjados de maneira a operarem como produtores e consumidores de fluxos de dados entre si, implicando uma certa orquestração no tempo, e quais poderiam executar de forma paralela, por não deterem interdependência de dados.
+\section{\textbf{Sobre os dados de entrada e a carga de parâmetros treináveis da CNN}}
+\label{sec:dadosentrada}
+
+O banco de dados MNIST reúne imagens de dígitos de 0 a 9 escritos à mão, servindo, primariamente, ao desenvolvimento e teste de algoritmos e técnicas de reconhecimento de imagens e padrões, ou outras aplicações afins em aprendizado de máquina \cite{Lecun}. Originalmente, reúne 60.000 imagens para fins de \textit{design} e 10.000 para testes. Embora não restrita a aplicações orientadas ao reconhecimento de caracteres, a arquitetura de CNN LeNET-5 foi originalmente proposta usando o MNIST como base de dados, como descrito em \cite{Lecun1998}.
+
+Em nosso experimento, utilizamos 200 imagens do conjunto de testes do MNIST, 20 por dígito (de 0 a 9). As imagens, originalmente centradas em um fotograma 28x28 pixels, foram tratadas de forma a serem dispostas em um retículo de 32x32 pixels, em atenção ao tamanho da imagem de entrada originalmente inerente à arquitetura LeNET-5 (32x32 pixels) e ao \textit{padding} considerado ali, na execução dos \textit{kernels} da primeira camada convolucional (2 pixels). As imagens são codificadas a um único canal de cor (\textit{grayscale}), um \textit{byte} por pixel. Assim, o nível de luminância associado ao pixel será codificado com um valor variando entre 0 (preto) e 255 (``branco'' - luminância máxima). 
+
+Uma vez que que não utilizamos periféricos de entrada em nosso experimento, as imagens foram apresentadas à CNN embutindo-as diretamente no código (em linguagem de programação C) das Tarefas responsáveis pelo processamento da primeira camada convolucional, na forma de um vetor de inteiros. Os valores dos pixels, para tanto, foram previamente extraídos e organizados em arquivos de cabeçalho, incluídos quando da compilação da aplicação. A alternância dos cabeçalhos com os dados das imagens a cada teste foi feita com o apoio de um \textit{script} de apoio, também responsável por automatizar outras tarefas na execução dos experimentos.
+
+% Nota: sugestões feitas pela Orientação com vistas à aceleração do processo de desenvolvimento do experimento e das dificuldades inerentes aos tipos numéricos, na Memphis.
+% TODO: checar com a Orientação esta menção a Bazyl.
+Os pesos associados aos parâmetros da CNN foram portados de conjuntos de dados gentilmente cedidos pelo pesquisador Alexandre Bazyl, do PEE/COPPE/UFRJ, ativo gerado como parte do processo de desenvolvimento do experimento descrito em \cite{de2021non}. A extração dos valores de seu contêiner original (a saber, arquivos HDF5), assim como sua posterior notação em forma de frações e organização na forma de arquivos de cabeçalho, foi feita por meio de \textit{scripts} de apoio. Também aqui optamos por embutir os parâmetros da CNN em tempo de compilação por simplicidade na implementação do experimento. A necessidade de notação dos valores na forma de frações (em verdade, tuplas de inteiros definindo um numerador e um denominador) diz respeito a limitações, na MEMPHIS em sua forma \textit{standard}, em tratativas com tipos numéricos que não inteiros, observando sugestões encontradas em \cite{KNUTH81}.
+
+
+
+\section{\textbf{Construção do experimento}}
+\label{sec:construcaodoexperimento}
+Passada a fase inicial de compreensão do problema, fizemos uma implementação paralela do experimento agregando os blocos funcionais atinentes a cada camada da arquitetura de CNN LeNET-5 em Tarefas. As Tarefas são componentes de software que consituirão, em si, corpos funcionais completos com os quais o sistema interagirá por meio de suas interfaces de comunicação, e cada instância de uma certa Tarefa constituirá a carga de trabalho associada a um PE.
+
+Para avaliações de \textit{speed-up}, uma implementação serial da Aplicação foi construída, de forma a permitir a extração de tempos de execução da Aplicação executando-a integralmente em um único PE. Entretanto, a implementação paralela foi feita primeiro porque naturalmente adere a dois aspectos de nosso interesse neste trabalho, a saber: aproveitar a disponibilidade de um sistema multiprocessado e dotado de uma NoC como plataforma de execução de nossa aplicação e, também, do fato de ser, uma CNN, um problema que pode ser facilmente decomposto em partes ``embaraçosamente paralelas'', ou seja, naturalmente dividido em blocos funcionais que podem ser executados simultaneamente por não serem interdependentes, no concernente ao fluxo de dados na Aplicação.
+
+
+\subsection{\underline{Sobre a agregação de Blocos Funcionais em Tarefas}}
+
+Uma vez identificados os blocos funcionais que compõem uma CNN, podemos buscar rearranjá-los de forma a agregá-los em Tarefas que constituirão, por sua vez, a carga de trabalho a ser mapeada aos PEs da SoC, na MEMPHIS. Pode-se compreender por Tarefa um programa que pode ser executado em um PE, abrangendo uma coleção de blocos funcionais, incluindo os necessários à operações de comunicação para a troca de dados com outras Tarefas. Assim, uma Tarefa também pressupõe unidade funcional porque, através da combinação dos blocos que a constituem, também implementam uma funcionalidade completa, com a qual o resto do sistema interage por meio de suas interfaces de comunicação. Também há que, sob parâmetros e dados de entrada diferentes, uma certa Tarefa pode ser instanciada muitas vezes, o que implica um regime de processamento paralelo, grosso modo, do tipo Instrução Única e Múltiplos Dados (\textit{Single Instruction, Multiple Data} - SIMD). Para tanto, é necessário entender como estes blocos se configuram no concernente às dependências de dados mútuas pois partirá daí a compreensão sobre que blocos devem ser arranjados de maneira a operarem como produtores e consumidores de fluxos de dados entre si, implicando uma certa orquestração no tempo, e quais poderiam executar de forma paralela, por não deterem interdependência de dados.
 
 %TODO: checar definição de Canais
-Aqui, cabe definir o conceito de Canais, no contexto de uma CNN. Canais são entidades atinente à visão de uma CNN no concernente a seus fluxos de dados e seriam estruturas, no âmbito de uma camada convolucional, compostas por blocos funcionais dispostos em série, produzindo e consumindo dados entre si. Podemos entender que um Canal deterá, minimamente, um Kernel deslizante e um bloco de Subamostragem, além de blocos de Aquisição e Emissão de Dados, para interfaceamento. Aqui, entendemos que um Canal será uma estrutura transversal às camadas da CNN porque implica agrupamento de blocos funcionais em uma camada convolucional e, também, em uma camada de subamostragem subsequente - camadas diferentes, portanto. A \ref{fig:estrutura-Canais} mostra o arranjo de blocos de Kernel deslizante, Subamostragem e de interface (Aquisição e Emissão de Dados).
+Aqui, cabe definir o conceito de Canais, no contexto de uma CNN. Canais são entidades atinentes à visão de uma CNN no concernente a seus fluxos de dados e seriam estruturas, no âmbito de uma camada convolucional, compostas por blocos funcionais dispostos em série, produzindo e consumindo dados entre si. Podemos entender que um Canal deterá, minimamente, um Kernel deslizante e um bloco de Subamostragem, além de blocos de Aquisição e Emissão de Dados, para interfaceamento. Aqui, entendemos que um Canal será uma estrutura transversal às camadas da CNN porque implica agrupamento de blocos funcionais em uma camada convolucional e, também, em uma camada de subamostragem subsequente - camadas diferentes, portanto. Também há que um Canal pode, potencialmente, operar como um \textit{pipeline}, pois seus blocos funcionais constituintes não necessariamente precisam esperar a conclusão de todo o trabalho de outros blocos que os antecedem se os dados atinentes a resultados parciais puderem efluir destes ao longo do processo. A \ref{fig:estrutura-Canais} mostra o arranjo de blocos de Kernel deslizante, Subamostragem e de interface (Aquisição e Emissão de Dados).
 
 \begin{figure}[ht]
 	\centering
 	\includegraphics[width=0.3\linewidth]{Cap_Implementacao/figures/post-it-verde-com-pino-de-desenho_Devo-teUmaImagem}
-	\caption[Estrutura de Canal. Os Canais são estruturas tranversais de dados e implicam blocos funcionais serializados.]{Os Canais são estruturas tranversais de dados e implicam blocos funcionais serializados.}
+	\caption[Estrutura de Canal. Os Canais são estruturas transversais de dados e implicam blocos funcionais serializados.]{Os Canais são estruturas tranversais de dados e implicam blocos funcionais serializados.}
 	\label{fig:estrutura-Canais}
 \end{figure}
 
-Ocorre que uma camada convolucional (e uma camada de subamostragem subsequente, quando existente) pode implicar não apenas em um, mas em vários Canais que, no entanto, por deterem, cada um destes, suas próprias instâncias dos blocos funcionais que mencionamos, e por não haver relação de produção e consumo de dados entre instâncias de blocos funcionais em Canais diferentes, permite-nos intuir que é possível executar a estrutura constituinte de um Canal na forma de uma Tarefa independente, induzindo entendermos que é possível, então, executar os Canais em paralelo. Os Canais, por sua vez, serão consumidores e/ou produtores de dados entre si, cabendo aos blocos de Aquisição e Emissão de Dados o interfaceamento entre eles. Os blocos de Aquisição de Dados se responsabilizarão, ainda, pela organização dos dados emitidos pelos Canais que lhe são produtores de fluxos de dados, na CNN. A \ref{fig:estruturaCNN-CanaisParalelos} mostra um conjunto de Canais com seus respectivos blocos funcionais, com especial ênfase nos blocos de interfaceamento (Aquisição e Emissão de Dados). 
+Ocorre que uma camada convolucional (e uma camada de subamostragem subsequente, quando existente) pode implicar não apenas em um, mas em vários Canais que, no entanto, por deterem, cada um destes, suas próprias instâncias dos blocos funcionais mencionados, e também por não haver relação de produção e consumo de dados entre instâncias de blocos funcionais em Canais diferentes, permite-nos intuir que é possível executar a estrutura constituinte de um Canal na forma de uma Tarefa independente, induzindo entendermos que é possível, então, executar os Canais em paralelo. Os Canais, por sua vez, serão consumidores e/ou produtores de dados entre si, cabendo aos blocos de Aquisição e Emissão de Dados o interfaceamento entre eles. Os blocos de Aquisição de Dados se responsabilizarão, ainda, pela organização dos dados emitidos pelos Canais que lhe são produtores de fluxos de dados, na CNN. A \ref{fig:estruturaCNN-CanaisParalelos} mostra um conjunto de Canais com seus respectivos blocos funcionais, com especial ênfase nos blocos de interfaceamento (Aquisição e Emissão de Dados). 
 
 \begin{figure}[ht]
 	\centering
@@ -88,9 +111,9 @@ Já na \ref{fig:dependenciadados}, vemos como os principais blocos funcionais da 
 \end{figure}
 
 
-A serialização de blocos funcionais, por outro lado, não implica dizer que precisam ser usados estritamente desta forma, fazendo o consumo, processamento e produção de dados apenas quando um bloco que o antecede encerra seu trabalho. Os blocos de Emissão e Aquisição de Dados em Tarefas com relação de produção-consumo de dados precisam operar simultaneamente posto que as transações de comunicação, na MEMPHIS, embora assíncronas, necessitam que o produtor e o consumidor de uma mensagem estejam instanciados e ativos na SoC. Além disso, há que as transações de comunicação são realizadas por dois métodos da API da MEMPHIS: o método \texttt{Send()}, para o envio de uma mensagem a um receptor definido, e o método \texttt{Receive()}, que \textit{aguardará} uma mensagem de um emissor definido, esta última uma operação bloqueante. Assim, e sob a premissa de que nem sempre todo o dado a ser utilizado por um bloco funcional ou Tarefa consumidora caberá no \textit{payload} de uma única mensagem, é necessário que esta Tarefa consumidora opere a aquisição de dados, às partes, até que todo o conteúdo que sua produtora tem a despachar-lhe tenha sido consumido, implicando dizer que os blocos funcionais de interfaceamento - Emissão e Aquisição de dados - sempre executarão simultaneamente. Por outro lado, algumas oportunidades de otimização decorrerão do fato de que Canais com uma relação de produção e consumo executarão em Tarefas distintas: o bloco funcional Kernel Deslizante de uma tarefa não precisa ser executado apenas quando o mapa de atributos que lhe serve de entrada está completo, dado que apenas um pequeno grupo de valores, do mapa, serão processados pelo Kernel por vez. 
+A serialização de blocos funcionais não implica que precisem ser usados estritamente desta forma no tempo, fazendo o consumo, processamento e produção de dados apenas quando um bloco que o antecede encerra seu trabalho. Os blocos de Emissão e Aquisição de Dados em Tarefas com relação de produção-consumo de dados precisam operar simultaneamente posto que as transações de comunicação, na MEMPHIS, embora assíncronas, necessitam que o produtor e o consumidor de uma mensagem estejam instanciados e ativos na SoC. Além disso, há que as transações de comunicação são realizadas por dois métodos da API da MEMPHIS: o método \texttt{Send()}, para o envio de uma mensagem a um receptor definido, e o método \texttt{Receive()}, que \textit{aguardará} uma mensagem de um emissor definido, esta última uma operação bloqueante. Assim, e sob a premissa de que nem sempre todo o dado a ser utilizado por um bloco funcional ou Tarefa consumidora caberá no \textit{payload} de uma única mensagem, é necessário que esta Tarefa consumidora opere a aquisição de dados, às partes, até que todo o conteúdo que sua produtora tem a despachar-lhe tenha sido consumido, implicando dizer que os blocos funcionais de interfaceamento - Emissão e Aquisição de dados - sempre executarão simultaneamente. Por outro lado, algumas oportunidades de otimização decorrerão do fato de que Canais com uma relação de produção e consumo executarão em Tarefas distintas: o bloco funcional Kernel Deslizante de uma tarefa não precisa ser executado apenas quando o mapa de atributos que lhe serve de entrada está completo, dado que apenas um pequeno grupo de valores, do mapa, serão processados pelo Kernel por vez. 
 
-Por outro lado, da parte da tarefa produtora, não é necessário aguardar que todo o mapa de atributos a ser transmitido esteja completo, para iniciar a emissão de dados às Tarefas que farão uso dele. Desta forma, transações de comunicação visando transferir parcelas de mapas de atributos entre Tarefas podem ser feitas tão logo haja dados suficientes em \textit{cache} para que se inicie o procedimento, o que auxilia na ocultação de latência imposta pelas transações de comunicação. A idéia é conseguir fazer com que as Tarefas consumidoras não fiquem completamente ociosas enquanto aguardam dados para processar, buscando uma operação paralela de configuração \textit{pipeline}. De fato, fizemos experimentos preliminares usando esta abordagem e o efeito prático, nos tempos tomados, foi uma virtual obliteração de toda a latência inerente às transações de comunicação; ali, iniciamos o a aplicação do \textit{kernel} sobre o mapa de atributos tão logo pudemos dispor de um número de linhas, do mapa, correspondente à altura do \textit{kernel}, usando este fragmento do mapa como um ``trilho'' à execução do \textit{kernel}, dando seguimento à operação tão logo houvesse mais dados que permitissem outro deslizamento horizontal, condicionado aos valores de \textit{stride}. A \ref{fig:kernelmapaincompleto} ilustra a idéia geral, para um kernel hipotético de dimensões 3x3.
+Por outro lado, da parte da tarefa produtora, não é necessário aguardar que todo o mapa de atributos a ser transmitido esteja completo, para iniciar a emissão de dados às Tarefas que farão uso dele. Desta forma, transações de comunicação visando transferir parcelas de mapas de atributos entre Tarefas podem ser feitas tão logo haja dados suficientes em \textit{cache} para que se inicie o procedimento, o que auxilia na ocultação de latência imposta pelas transações de comunicação. A idéia é conseguir fazer com que as Tarefas consumidoras não fiquem completamente ociosas enquanto aguardam dados para processar, buscando uma operação paralela de configuração \textit{pipeline}. De fato, fizemos experimentos preliminares usando esta abordagem e o efeito prático, nos tempos tomados, foi uma virtual obliteração de toda a latência inerente às transações de comunicação; ali, iniciamos o a aplicação do \textit{kernel} sobre o mapa de atributos tão logo pudemos dispor de um número de linhas, do mapa, correspondente à altura do \textit{kernel}, usando este fragmento do mapa como um ``trilho'' à execução do \textit{kernel}, dando seguimento à operação tão logo houvesse mais dados que permitissem outro deslizamento horizontal, condicionado aos valores de \textit{stride}. Em suma, a implementação de \textit{pipelines} é uma oportunidade vislumbrada aqui. A \ref{fig:kernelmapaincompleto} ilustra a idéia geral, para um kernel hipotético de dimensões 3x3.
 
 \begin{figure}[ht]
 	\centering
@@ -99,63 +122,105 @@ Por outro lado, da parte da tarefa produtora, não é necessário aguardar que todo
 	\label{fig:kernelmapaincompleto}
 \end{figure}
 
+Decorre desta discussão que é possível, portanto, agregar alguns blocos funcionais em uma única Tarefa desde que, e sobretudo, não haja interdependência de dados entre blocos ali agregados. Desta maneira, foi-nos possível organizar os blocos funcionais encontrados em cada camada ou fase de processamento, na arquitetura de referência, nas Tarefas notadas na \ref{tab:tarefasesuascaracteristicas}, a serem instanciadas em um número de vezes, no SoC, correspondente ao número de Canais em cada camada da CNN. Cabe notar que um bloco de Emissão de Dados pressupõe a existência de um bloco de Aquisição de Dados na Tarefa consumidora.
 
-\section{\textbf{Sobre o número de Tarefas por etapa}}
+
+\begin{table}[ht]
+	\caption{As Tarefas elicitadas, agregando blocos funcionais na CNN.}
+	\centering
+	{\scriptsize
+		\begin{tabular}{|c|l|c|}
+			\hline
+			\rule[-1.5ex]{0pt}{5ex} Nome da Tarefa & Blocos funcionais & Núm.instâncias (previsto)\\
+			\hline
+			\rule[-1.5ex]{0pt}{5ex} C1S2 & Kernel de C1, Subamostragem de S2, Emissão de Dados a C3S4 & 6 \\
+			\rule[-1.5ex]{0pt}{5ex} C3S4 & Kernel de C3, Subamostragem de S4, Emissão de Dados a C5 & 16 \\
+			\rule[-1.5ex]{0pt}{5ex} C5 & Kernel de C5, Emissão de Dados a F6 & 120 \\
+			\rule[-1.5ex]{0pt}{5ex} F6 & Perceptrons de F6 (grupos de 14 unidades), Emissão de Dados a OUTPUT & 6 \\
+			\rule[-1.5ex]{0pt}{5ex} OUTPUT & Perceptrons de OUTPUT & 1 \\
+			\hline
+		\end{tabular}
+	}
+	\label{tab:tarefasesuascaracteristicas}
+\end{table}
+
+
+
+
+\subsection{\underline{Sobre fluxos de dados e comunicação entre Tarefas}}
+A API da MEMPHIS prevê métodos para o envio e recebimento de mensagens entre Tarefas de uma mesma Aplicação, além de uma estrutura de dados continente para estas mensagens que prevê um \textit{payload} de até 128 valores inteiros, codificados a 32 bits (\textit{long integers}). Esse mecanismo de comunicação foi usado para transferir, entre Tarefas, os valores dos mapas de atributos gerados como resultados do processamento dos dados recebidos e processados pelos Canais de cada Camada da CNN, despachando estes mapas aos Canais atinentes, na camada subsequente. Naturalmente, a primeira camada convolucional não recebe aporte de dados via mecanismos de comunicação da MEMPHIS porque as imagens de entrada, como explicávamos, é apresentada à rede mediante o porte direto dos valores dos pixels ao código das Tarefas atinentes àquela camada. Do mesmo modo, a camada de saída não despachará dados para ninguém, posto que os resultados de classificação, ali, são escritos diretamente em um log, novamente utilizando um método da API da MEMPHIS (a saber, o comando \texttt{Echo()}). 
+
+Para a implementação da arquitetura LeNET-5, as decisões de projeto tomadas em relação ao aproveitamento do \textit{payload} das mensagens produzidas pelas Tarefas atinentes a cada Camada da CNN estão resumidas na \ref{tab:usosmensagens}. Notar que, no caso de F6, as mensagens produzidas têm 14 valores porque a Tarefa foi projetada para processar 14 Perceptrons, serialmente (dos 84 constantes da arquitetura LeNET-5, nesta camada). Também é por isso que o número de Tarefas associadas à camada F6 é de seis instâncias. Similarmente, os dez Perceptrons previstos, na arquitetura LeNET-5, na camada OUTPUT são processados em uma única instância da Tarefa atinente. 
+
+\begin{table}[ht]
+	\caption{Usos das mensagens pelas Tarefas, da Aplicação}
+	\centering
+	{\scriptsize 
+	\begin{tabular}{|c|c|l|c|c|}
+		\hline
+		\rule[-1.5ex]{0pt}{5ex} Tar. produtora & Tar. consumidoras & \textit{Payload} das mensagens & Núm.valores x mensagens & Núm.consumidoras\\
+		\hline
+		\rule[-1.5ex]{0pt}{5ex} C1S2 & C3S4 & Uma linha de cada mapa de atributos & 14 x 14 & 16 \\
+		\rule[-1.5ex]{0pt}{5ex} C3S4 & C5 & Um mapa de atributos & 25 x 1 & 120 \\
+		\rule[-1.5ex]{0pt}{5ex} C5 & F6 & Um valor & 1 x 1 & 6 \\
+		\rule[-1.5ex]{0pt}{5ex} F6 & OUTPUT & Um valor por Perceptron & 14 x 1 & 1 \\
+		\hline
+	\end{tabular}
+	}
+	\label{tab:usosmensagens}
+\end{table}
+
+
+
+\subsection{\underline{Sobre o número de Tarefas por etapa}}
 \label{sec:numtarefasporetapa}
-	A rigor, se as Tarefas agregam blocos funcionais que têm interdependência do ponto de vista de dados e, contudo, não a tem entre diferentes \textit{instâncias} destes blocos, presentes nos Canais, então nossa primeira hipótese foi a de que poderíamos ter um único Canal executando por Tarefa, e esta seria a carga de trabalho a ser mapeada em cada Elemento Processador utilizado na SoC. A premissa era a de que esta abordagem nos garantiria a máxima exploração de paralelismo, resultando na maior aceleração possível - ingênua, porque advém de um preceito teórico, apenas.
-	
-	Entretanto, durante a implementação, rapidamente notamos que esta abordagem tem dois ônus importantes no concernente ao desempenho e ao custo, que precisam ser considerados: 
-	
-	\begin{enumerate}
-		\item O \textit{tempo de execução} atinente a cada Tarefa, e o consequente uso de tempo de processamento no Elemento Processador, precisa ser comparativamente menor do que o tempo dispendido em transações de comunicação. De outra maneira, para que a distribuição de determinada carga de trabalho por diferentes recursos computacionais da SoC se mostre compensadora, é necessário garantir que o tempo dispendido com transações de comunicação não cresça de maneira a suplantar o ganho, em redução de tempo de execução, obtido a partir da distribuição desta carga de trabalho de forma a operá-la de forma paralela em diferentes Elementos Processadores.
-		\item E, talvez mais importante: a depender do número de operações que se deseja que executem em paralelo, usar mais Elementos Processadores tem implicação direta no custo do SoC, assim como impactos na mídia de comunicação posto que o roteamento de mensagens na NoC ali contida também aumenta em complexidade. No caso da MEMPHIS, ainda há um aumento do tempo de simulação associado ao aumento das dimensões do SoC, relacionado ao mapeamento dinâmico das Tarefas.
-	\end{enumerate}
-	
-	% TODO: este parágrafo necessita dados experimentais!
-	% TODO: este parágrafo necessita do "colapso de C5", na versão paralela do experimento!
-	Deste modo, adotamos como critério de projeto procurar agregar à carga de trabalho inerente a uma Tarefa o quanto fosse possível em trabalho computacional desde que isso não onerasse o tempo dispendido em operações de comunicação. Exemplos disso são as operações inerentes às camadas C5 e F6 em nossa implementação de uma rede de arquitetura LeNET-5 onde o tempo atinente a processamento efetivo, para um ``Canal'' individual - em verdade, um Perceptron - é comparativamente menor em relação ao tempo dispendido em comunicação.
-	
-	
-	
-	% TODO: desenvolver mais
+A rigor, se as Tarefas agregam blocos funcionais que têm interdependência do ponto de vista de dados e, contudo, não a tem entre diferentes \textit{instâncias} destes blocos, presentes nos Canais, então nossa primeira hipótese foi a de que poderíamos ter um único Canal executando por Tarefa, e esta seria a carga de trabalho a ser mapeada em cada Elemento Processador utilizado na SoC. A premissa era a de que esta abordagem nos garantiria a máxima exploração de paralelismo, resultando na maior aceleração possível - ingênua, porque advém de um preceito teórico, apenas.
+
+Entretanto, durante a implementação, rapidamente notamos que esta abordagem tem dois ônus importantes no concernente ao desempenho e ao custo, que precisam ser considerados: 
+
+\begin{enumerate}
+	\item O \textit{tempo de execução} atinente a cada Tarefa, e o consequente uso de tempo de processamento no Elemento Processador, precisa ser comparativamente menor do que o tempo dispendido em transações de comunicação. De outra maneira, para que a distribuição de determinada carga de trabalho por diferentes recursos computacionais da SoC se mostre compensadora, é necessário garantir que o tempo dispendido com transações de comunicação não cresça de maneira a suplantar o ganho, em redução de tempo de execução, obtido a partir da distribuição desta carga de trabalho de forma a operá-la de forma paralela em diferentes Elementos Processadores.
+	\item E, talvez mais importante: a depender do número de operações que se deseja que executem em paralelo, usar mais Elementos Processadores tem implicação direta no custo do SoC, assim como impactos na mídia de comunicação posto que o roteamento de mensagens na NoC ali contida também aumenta em complexidade. No caso da MEMPHIS, ainda há um aumento do tempo de simulação associado ao aumento das dimensões do SoC, relacionado ao mapeamento dinâmico das Tarefas.
+\end{enumerate}
+
+% TODO: este parágrafo necessita dados experimentais!
+% TODO: este parágrafo necessita do "colapso de C5", na versão paralela do experimento!
+Deste modo, adotamos como critério de projeto procurar agregar à carga de trabalho inerente a uma Tarefa o quanto fosse possível em trabalho computacional desde que isso não onerasse o tempo dispendido em operações de comunicação. Exemplos disso são as operações inerentes às camadas C5 e F6 em nossa implementação de uma rede de arquitetura LeNET-5 onde o tempo atinente a processamento efetivo, para um ``Canal'' individual - em verdade, um Perceptron - é comparativamente menor em relação ao tempo dispendido em comunicação.
+
+% TODO: mudará se for feito o "colapso de C5"
+Na versão vigente do experimento, todas as Tarefas estão instanciadas em número correspondente aos números de Canais ou Perceptrons associados à camada da CNN relacionadas a estes, exceto F6 e OUTPUT que agregam os Perceptrons das camadas homônimas em grupos de 14 (implicando seis instâncias) e 10 (implicando uma instância), respectivamente.
 
 
-
-\section{\textbf{Sobre os dados de entrada e a carga de parâmetros treináveis da CNN}}
-\label{sec:dadosentrada}
-
-O banco de dados MNIST reúne imagens de dígitos de 0 a 9 escritos à mão, servindo, primariamente, ao desenvolvimento e teste de algoritmos e técnicas de reconhecimento de imagens e padrões, ou outras aplicações afins em aprendizado de máquina \cite{Lecun}. Originalmente, reúne 60.000 imagens para fins de \textit{design} e 10.000 para testes. Embora não restrita a aplicações orientadas ao reconhecimento de caracteres, a arquitetura de CNN LeNET-5 foi originalmente proposta usando o MNIST como base de dados, como descrito em \cite{Lecun1998}.
-
-Em nosso experimento, utilizamos 200 imagens do conjunto de testes do MNIST, 20 por dígito (de 0 a 9). As imagens, originalmente centradas em um fotograma 28x28 pixels, foram tratadas de forma a serem dispostas em um retículo de 32x32 pixels, em atenção ao tamanho da imagem de entrada originalmente inerente à arquitetura LeNET-5 (32x32 pixels) e ao \textit{padding} considerado ali, na execução dos \textit{kernels} da primeira camada convolucional (2 pixels). As imagens são codificadas a um único canal de cor (\textit{grayscale}), um \textit{byte} por pixel. Assim, o nível de luminância associado ao pixel será codificado com um valor variando entre 0 (preto) e 255 (``branco'' - luminância máxima). 
-
-Posto que não utilizamos periféricos de entrada em nosso experimento, as imagens foram apresentadas à CNN embutindo-as diretamente no código (em C) das Tarefas responsáveis pelo processamento da primeira camada convolucional, na forma de um vetor de inteiros. Os valores dos pixels, para tanto, foram previamente extraídos e organizados em arquivos de cabeçalho, incluídos quando da compilação da aplicação. A alternância dos cabeçalhos com os dados das imagens a cada teste foi feita com o apoio de um \textit{script} de apoio, também responsável por automatizar outras tarefas na execução dos experimentos.
-
-% TODO: checar com a Orientação esta menção a Bazyl.
-Os pesos associados aos parâmetros da CNN foram portados de conjuntos de dados gentilmente cedidos pelo pesquisador Alexandre Bazyl, do PEE/COPPE/UFRJ, ativo gerado como parte do processo de desenvolvimento do experimento descrito em \cite{de2021non}. A extração dos valores de seu contêiner original (a saber, arquivos HDF5), assim como sua posterior notação em forma de frações e organização na forma de arquivos de cabeçalho, foi feita por meio de \textit{scripts} de apoio. Também aqui optamos por embutir os parâmetros da CNN em tempo de compilação por simplicidade na implementação do experimento. A necessidade de notação dos valores na forma de frações (em verdade, tuplas de inteiros definindo um numerador e um denominador) diz respeito a limitações, na MEMPHIS em sua forma \textit{standard}, em tratativas com tipos numéricos que não inteiros, observando sugestões encontradas em \cite{KNUTH81}.
-
-% TODO: concluir
+% TODO: desenvolver mais
 
 
-
-\section{\textbf{Construção de uma versão serial do experimento}}
+\subsection{\underline{Construção de uma versão serial do experimento}}
 \label{sec:versaoserial}
 A versão serial do experimento foi construída no intuito de examinar o tempo de execução associado a uma implementação que não explorasse paralelismo, bem como avaliar tratativas numéricas e o próprio funcionamento da CNN. 
 
+A versão serial é um derivado direto de sua equivalente paralela. De fato, a versão serial foi construída com base nesta outra, apenas removendo os blocos funcionais de Aquisição e Emissão de Dados e, em lugar, criando-se estruturas de dados que seriam diretamente populadas e consumidas pelas operações de Subamostragem, Kernel Deslizante e Perceptron. Adaptações na estrutura dos cabeçalhos utilizados para o porte dos parâmetros da CNN (a saber, os ``pesos''), também foram feitas.
 
-\section{\textbf{Construção de uma versão paralela do experimento}}
-\label{sec:versaoparalela}
-\subsection{\underline{Sobre fluxos de dados e comunicação entre Tarefas}}
-
+Sobre o \textit{testcase}, utilizamos o menor tamanho de SoC permitido pela MEMPHIS (a saber, um reticulado de 2 x 2 PEs). O tamanho das páginas de memória na DRAM local dos PEs também foi aumentada, em parte para permitir a acomodação de todos os 60 mil parâmetros treináveis atinentes à LeNET-5.
 
 
 \section{\textbf{Resultados experimentais}}
 \label{sec:resultados}
 
+% A referência à Busca em Diamante foi notada no código-fonte da própria MEMPHIS.
+Na versão paralela de nossa Aplicação, para o mapeamento das instâncias das Tarefas no SoC, experimentamos um recurso, na MEMPHIS, que permite definir \textit{a priori} este mapeamento, visando entender se o posicionamento das instâncias das Tarefas influenciaria o tempo de execução do experimento. Entretanto, posto que não encontramos diferenças relevantes nestes tempos nos testes preliminares que realizamos utilizando diferentes configurações de mapeamento, com as tarefas a diferentes distâncias de Manhattan entre si, no SoC, passamos a utilizar, somente, o sistema de mapeamento automático da própria plataforma, cujo algoritmo mapeia as instâncias das Tarefas nos PEs segundo o nome destas instâncias, seguindo sua ordem alfabética e utilizando uma Busca em Diamante (\textit{Diamond Search} - DS). 
+
+% TODO: manter?
+Sobre a acurácia, os testes que realizamos utilizaram uma versão de nossa Aplicação que ainda não dispõe de todas as tratativas numéricas necessárias a uma apropriada execução de uma CNN LeNET-5 na MEMPHIS, porém é capaz de ler um dado de entrada e emitir alguns resultados. Assim sendo, não há surpresa em que, neste momento, a acurácia demonstrada por nossa implementação em testes de classificação de imagens esteja em apenas 11,5\%, caracterizando não-funcionamento posto que o valor é próximo do esperado para um sorteio simples, a dez classes (10\%).
+
+Já sobre o tempo de execução, temos que a versão paralela do experimento executa em 141,7ms , contra 313,9ms observados na execução da versão serial, perfazendo um \textit{speed-up} de 2,22 vezes. O resultado nos é importante porque a versão paralela utilizada não contém nenhuma melhoria específica que tire proveito de obliteração da latência decorrente das operações de comunicação, sugerindo que este valor de \textit{speed-up} pode ser melhorado.
+
 
 
 \section{\underline{Considerações finais}}
 \label{sec:implementacao_consideracoesfinais}
+A despeito de ser necessário algum trabalho no sentido de completarmos as tratativas numéricas que habilitam a completa implementação das funcionalidades necessárias ao processamento de uma CNN em uma plataforma computacional qualquer, é fácil perceber a maneira como o uso de uma NoC simplifica o projeto. De fato, pouca preocupação foi necessária no concernente à administração da comunicação, a despeito de termos, ainda, uma API, atinente ao ambiente de simulação, para nos apoiar. Em lugar disto, pudemos nos concentrar especificamente no desenvolvimento das aplicações, o que representa ganhos óbvios em produtividade e flexibilidade.
 
+Sobre o trabalho prévio de prospecção de blocos funcionais atinentes à CNN e seu eventual reagrupamento na forma de Tarefas permitiu-nos ver que há, ao menos, dois tipo de modalidades de paralelização na implementação de uma Rede Neural Convolucional em uma plataforma multiprocessada com uma NoC que prevê a buferização e roteamento de mensagens: SIMD, posto que os referidos Canais de uma dada camada de uma CNN não têm interdependência de dados e, por isso, podem ser executados simultaneamente, e \textit{pipeline}. Aqui, \textit{pipeline} justifica-se porque, posto que as funções de comunicação, quando não bloqueantes, permitem que o processamento, no PE que executa a Tarefa produtora, possa seguir após o despacho de uma mensagem ao subsistema de comunicação, obliterando a latência atinente a essas transações.
 
 
 
