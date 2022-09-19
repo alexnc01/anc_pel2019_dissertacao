@@ -2,6 +2,42 @@
 \chapter{Redes Intra-chip}
 \label{chapter:redesintrachip}
 
+\section{\textbf{Conceitos Básicos}}
+\label{sec:conceitosbasicos}
+
+Em meados dos anos 2000, a chamada Lei de Moore encontrou seu limiar de saturação por problemas impostos pelos limites físicos dos materiais. Aumentar o número de transistores e as frequências de \textit{clock} aplicados aos sistemas integrados em uma pastilha não configuravam mais solução suficiente para incrementar o desempenho do sistema em si. Muito em função disso, popularizam-se os sistemas integrando diversos Elementos Processadores (\textit{Processing Elements} - PE) em um único \textit{chip}, inaugurando um capítulo na história dos sistemas microprocessados em que a computação paralela passa a ser mais acessível e frequente em dispositivos mais populares. 
+
+% TODO: qual é a fonte, aqui?
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.9\linewidth]{Cap_RedesIntraChip/figures/42-years-processor-trend}
+	\caption[A evolução dos microprocessadores, em cinco décadas.]{A evolução dos microprocessadores, em cinco décadas.}
+	\label{fig:42-years-processor-trend}
+\end{figure}
+
+A interligação dos PEs, por outro lado, passa a ser objeto de crescente interesse posto que, à medida em que o número de unidades disponíveis no sistema aumenta, sistemas de interconexão clássicos, como barramentos, se tornam uma limitação. Ocorre que, em esquemas de interligação por barramentos, a disputa pelo meio de transmissão é um fator limitante e importante no concernente ao dispêndio de tempo, impondo grande \textit{overhead} por conta de transações de comunicação. Mesmo em esquemas de interligação visando diminuir a disputa pelo meio, como barramentos hierarquizados, vêm a ajudar mas não resolvem por completo a questão. Desta forma, esquemas de comutação de circuitos, como matrizes de barramentos, começam a surgir, seguidas das chamadas Redes Intra-Chip (\textit{Network-on-Chip} - NoC), esquemas de comunicação que implementam, no âmbito de um sistema embarcado (\textit{System-on-Chip} - SoC), uma rede de comutação de pacotes, à semelhança das já maduras redes de comutação de pacotes e mensagens usadas na interconexão de computadores. A \ref{fig:evolucaoarquiteturascomunicacao} ilustra a evolução das tendências em sistemas de interconexão \textit{intra-chip}, na grande indústria \cite{Pasricha2008}.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.9\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/evolucaoArquiteturasComunicacao}
+	\caption[A evolução dos sistemas de interconexão intra-chip.]{A evolução dos sistemas de interconexão intra-chip.}
+	\label{fig:evolucaoarquiteturascomunicacao}
+\end{figure}
+
+As redes intra-chip representam não somente a oportunidade para a obtenção de um desempenho em comunicação viável em sistemas com grande quantidade de PEs mas, também, uma forma de simplificar o processo de desenvolvimento de um sistema. De fato, as redes intra-chip isentam o projetista de antecipar tipos e regimes de comunicação inerentes às aplicações a serem executadas no sistema posto que, graças à NoC, os PEs poderão trocar dados entre si e com dispositivos periféricos livremente. Em um projeto calcado em barramentos, por exemplo, não somente há que o número de PEs no sistema está fortemente limitado por questões incidindo sobre o meio de comunicação, como banda passante. Outro exemplo são as aplicações sujeitas a forte débito de desempenho por conta da quantidade de transações de comunicação que naturalmente demandam e problemas advindos daí, como colisões em tentativas de acesso ao meio. É necessário considerar também que, em sistemas embarcados, operações de comunicação são frequentemente bloqueantes. O uso de uma rede intra-chip pode ser benéfico em todos estes casos, posto que a disputa pelo meio de comunicação é gerido no âmbito da própria rede e mesmo a buferização e encaminhamento de mensagens, geridos por seus componentes.
+
+Em uma NoC, o nó de interconexão é o principal ator no concernente à implementação de funcionalidades de comunicação, na rede. Sua função é implementar o roteamento de pacotes de dados em tramitação na rede configurando-se, desta forma, como um elemento roteador. A quantidade e configuração de conexões deste elemento roteador com outros em sua vizinhança e ao próprio PE, realizadas por meio de conexões diretas, definem, grosso modo, a arquitetura (ou geometria) da rede. Como elementos que o compõem, temos as portas de comunicação e os respectivos \textit{buffers} associados, conectados a uma matriz \textit{crossbar} que, por sua vez, é controlada por um elemento árbitro. Este elemento árbitro é o que implementa, efetivamente, o algoritmo de roteamento, definindo por onde um bloco de dados recebido deve ser refluido, dentre outras funções. A estrutura básica de um elemento roteador é mostrado na \ref{fig:elementoroteadordetalhe}.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.7\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/ElementoRoteador_detalhe}
+	\caption[Componentes internos de um elemento roteador.]{Componentes internos de um elemento roteador.}
+	\label{fig:elementoroteadordetalhe}
+\end{figure}
+
+Ainda sobre os nós de uma rede, temos ainda duas configurações que constituem, em si, classes de NoC. Temos as ditas redes diretas, onde cada nó da rede é, ao mesmo tempo, o lugar de um dispositivo terminal - um PE, por exemplo - e o de um elemento de roteamento. E temos as redes indiretas, onde os nós são o lugar de um dispositivo terminal ou de um elemento de roteamento, porém não as duas coisas simultaneamente. 
+
+
 \section{\textbf{Acerca da plataforma MEMPHIS}}
 \label{sec:sobreMEMPHIS}
 
