@@ -42,18 +42,56 @@ Em uma NoC, o nó de interconexão é o principal ator no concernente à implementaç
 	\label{fig:elementoroteadordetalhe}
 \end{figure}
 
-Ainda sobre os nós de uma rede, temos ainda duas configurações que constituem, em si, classes de NoC. Temos as ditas redes diretas, onde cada nó da rede é, ao mesmo tempo, o lugar de um dispositivo terminal - um recurso, como um PE, por exemplo - e o de um elemento de roteamento. E temos as redes indiretas, onde os nós são o lugar de um dispositivo terminal ou de um elemento de roteamento, porém não as duas coisas simultaneamente. 
+Ainda sobre os nós de uma rede, temos ainda duas configurações que constituem, em si, classes de NoC. Temos as ditas redes diretas, onde cada nó da rede é, ao mesmo tempo, o lugar de um dispositivo terminal - um recurso, como um PE, por exemplo - e o de um elemento de roteamento. E temos as redes indiretas, onde os nós são o lugar de um dispositivo terminal ou de um elemento de roteamento, porém não as duas coisas simultaneamente. É importante notar que, em redes diretas, uma mensagem precisa ser veiculada por uma série de nós, na rede, onde haverá um recurso ali disposto. Isso é importante na medida em que o elemento roteador naquele nó precisa processar não somente o roteamento de mensagens em geral na rede como, ainda, as operações de comunicação do recurso a ele conectado. Em redes indiretas, haverá elementos roteadores dedicados exclusivamente às operações de roteamento na NoC, permitindo a construção de rotas, na NoC, que tendem a permitir fluxos de dados maiores, podendo servir à interconexão de \textit{clusters} de recursos, por exemplo. Abaixo há doze exemplos de arquiteturas de NoCs. Em vermelho, temos arquiteturas diretas, a saber: Ponto a Ponto, Malha 2D, Anel, Torus e Octogonal. Em azul, arquiteturas indiretas: \textit{Fat Tree}, Borboleta, \textit{Benes} e \textit{Clos}. E as arquiteturas em cinza são ditas irregulares. Arquiteturas irregulares, tipicamente, combinam configurações diretas e indiretas, e também barramentos, às vezes. Os exemplos seriam: uma Malha Reduzida (ou ``Otimizada'') e uma outra, dita ``Híbrida'', baseada em \textit{Clusters} e combinando Malha e Anel. 
 
-Aqui, chamamos genericamente de Recursos os dispositivos constituintes do SoC eventualmente dispostos nos nós da NoC, dos quais a Aplicação pode lançar mão. Por Aplicação, chamamos o \textit{software} que, utilizando-se dos Recursos, implementa ou provisiona algum tipo de solução ao usuário. As Aplicações, por sua vez, decompõem-se em Tarefas, blocos de \textit{software} que implementam partes integrantes da Aplicação e que constituirão, em si, as cargas de trabalho atribuídas aos PEs no SoC. As Tarefas em si implementam blocos funcionais básicos necessários ao trabalho computacional necessário à Aplicação, como operações de manipulação e comunicação de dados, ou operações matemáticas.
+	\vspace{5mm}
+	\begin{tabular}[h]{cccc}
+	\rule[-1ex]{0pt}{2.5ex}
 
-Há em \cite{Moraes2004} uma compilação de exemplos de redes intra-chip propostas já nos idos de 2006. Uma delas é a \textit{Nostrum}, uma arquitetura de NoC do tipo malha 2D proposta em \cite{Millberg2004}. Malhas 2D são, provavelmente, o tipo de arquitetura de NoC mais comumente utilizado e é o que utilizamos em nosso trabalho experimental.
+		\includegraphics[width=0.20\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_PontToPoint_red}
+	&
+		\includegraphics[width=0.20\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_Mesh_red}
+	&
+		\includegraphics[width=0.20\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_Ring_red}
+	&
+		\includegraphics[width=0.20\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_Torus_red}
+	\\
+	\rule[-1ex]{0pt}{2.5ex}
+		\includegraphics[width=0.20\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_FoldedTorus_red}
+	&
+		\includegraphics[width=0.20\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_OctaGor_red}
+	&
+		\includegraphics[width=0.20\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_ReducedMesh_cinza}
+	&
+		\includegraphics[width=0.20\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_HybridMeshRing_cinza}
+	\\ 
+	\rule[-1ex]{0pt}{2.5ex}
+		\includegraphics[width=0.20\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_FatTree_blue}
+	&
+		\includegraphics[width=0.20\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_Butterfly_blue}
+	&
+		\includegraphics[width=0.20\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_Clos_blue}
+	&
+		\includegraphics[width=0.20\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_Benes_blue}
+	\\
+	\end{tabular} 
+	\begin{center}
+		\scriptsize Alguns exemplos de topologias de redes intra-chip \cite{Pasricha2008}
+	\end{center}
 
-\begin{figure}[h]
+
+Malhas 2D são, provavelmente, o tipo de arquitetura de NoC de tipo direta mais comumente utilizado e é o que utilizamos em nosso trabalho experimental. A \ref{fig:pesnocmeshmultiplostipospe} representa uma NoC do tipo Malha 2D. As diferentes cores associadas aos PEs sugerem que estes podem ser especializados, sendo o sistema, assim, heterogêneo. De fato, as arquiteturas diretas em malha, frequentemente ortogonais, podem ter mais de duas dimensões embora isso imponha acréscimos importantes à complexidade do projeto, como explicado em \cite{Millberg2004}.
+
+\begin{figure}
 	\centering
 	\includegraphics[width=0.9\linewidth]{Cap_RedesIntraChip/figures/PEs_NoC_mesh_multiplosTiposPE}
 	\caption[Um exemplo de SoC, com vários recursos conectados por uma NoC do tipo Malha 2D.]{Um exemplo de SoC, com vários recursos conectados por uma NoC do tipo Malha 2D.}
 	\label{fig:pesnocmeshmultiplostipospe}
 \end{figure}
+
+Aqui, chamamos genericamente de Recursos os dispositivos constituintes do SoC eventualmente dispostos nos nós da NoC, dos quais a Aplicação pode lançar mão. Por Aplicação, chamamos o \textit{software} que, utilizando-se dos Recursos, implementa ou provisiona algum tipo de solução ao usuário. As Aplicações, por sua vez, decompõem-se em Tarefas, blocos de \textit{software} que implementam partes integrantes da Aplicação e que constituirão, em si, as cargas de trabalho atribuídas aos PEs no SoC. As Tarefas em si implementam blocos funcionais básicos necessários ao trabalho computacional necessário à Aplicação, como operações de manipulação e comunicação de dados, ou operações matemáticas. 
+
+Há em \cite{Moraes2004} uma compilação de exemplos de redes intra-chip propostas já nos idos de 2006. Uma delas é a \textit{Nostrum}, uma arquitetura de NoC do tipo malha 2D proposta em \cite{Millberg2004}. A \textit{Nostrum} prevê que os Elementos Roteadores sejam dispostos em uma malha regular onde cada um destes têm vizinhança com até quatro outros Elementos Roteadores e, ainda, conexão a um Recurso. A \textit{Nostrum}, para nós, é um exemplo importante porque suas características são, em grande parte, similares à NoC implementada pelo ambiente de simulação que utilizamos.
 
 
 
