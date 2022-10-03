@@ -5,9 +5,9 @@
 \section{\textbf{Conceitos Básicos}}
 \label{sec:conceitosbasicos}
 
-Em meados dos anos 2000, a chamada Lei de Moore encontrou seu limiar de saturação por problemas impostos pelos limites físicos dos materiais. Aumentar o número de transistores e as frequências de \textit{clock} aplicados aos sistemas integrados em uma pastilha não configuravam mais solução suficiente para incrementar o desempenho do sistema em si. O Escalonamento de Dennard, que postulava que a potência dissipada pelos transistores componentes do sistema diminuiria conforme sua área se reduzisse - o que sugeria que as frequências de \textit{clock} poderiam crescer sem uma contrapartida física importante associada desde que a tecnologia garantisse a redução do tamanho dos componentes - não mais se confirmava quando estas frequências atingiram valores na faixa de 3 a 4Ghz.
+Em meados dos anos 2000, a chamada Lei de Moore encontrou seu limiar de saturação por problemas impostos pelos limites físicos dos materiais. Aumentar o número de transistores e as frequências de \textit{clock} aplicados aos sistemas integrados em uma pastilha não configuravam mais solução suficiente para incrementar o desempenho do sistema em si. O Escalonamento de Dennard, que postulava que a potência dissipada pelos transistores componentes do sistema diminuiria conforme sua área se reduzisse - o que sugeria que as frequências de \textit{clock} poderiam crescer sem uma contrapartida física importante associada desde que a tecnologia garantisse a redução do tamanho dos componentes - não mais se confirmava quando estas frequências atingiram valores na faixa de 3 a 4Ghz.  \cite{Mourelle2019} \cite{Bentes2018}
 
-Considerações sobre o consumo energético e dissipação de potência também crescem em relevância: o incremento da densidade de transistores por unidade de área nas pastilhas, \textit{pivot} e objeto da chamada Lei de Moore, implicou à industria um caminho onde o mero incremento das frequências de \textit{clock} não configurava mais solução para acréscimos de desempenho. De fato, já quando as dimensões dos transistores figuravam na ordem de dezenas de nanômetros e as frequências de \textit{clock}, na ordem de alguns gigahertz, as operações de chaveamente desempenhadas por estes componentes eletrônicos facilmente se encontravam à mercê de mudanças no comportamento físico dos materiais semicondutores que os compõem. Fatores como a inércia associada ao trânsito de portadores de carga nestes materiais, a reatância das junções PN e indução mútua, considerações ligadas ao regime de \textit{clock}, e o calor gerado no processo trânsito de portadores pelas suas estruturas cristalinas são importantes porque implicam na modificação do caráter semicondutor destes materiais. Deste modo, duas limitações físicas estavam postas: um teto às frequências de \textit{clock} e a necessidade de equipar os circuitos integrados de sistemas de resfriamento capazes de mover o calor gerado por eles da forma mais veloz possível, sob pena de danificar o componente ou apenas modificar seu comportamento elétrico.
+Considerações sobre o consumo energético e dissipação de potência também crescem em relevância: o incremento da densidade de transistores por unidade de área nas pastilhas, \textit{pivot} e objeto da chamada Lei de Moore, implicou à industria um caminho onde o mero incremento das frequências de \textit{clock} não configurava mais solução para acréscimos de desempenho. De fato, já quando as dimensões dos transistores figuravam na ordem de dezenas de nanômetros e as frequências de \textit{clock}, na ordem de alguns gigahertz, as operações de chaveamente desempenhadas por estes componentes eletrônicos facilmente se encontravam à mercê de mudanças no comportamento físico dos materiais semicondutores que os compõem. Fatores como a inércia associada ao trânsito de portadores de carga nestes materiais, a reatância das junções PN e indução mútua, considerações ligadas ao regime de \textit{clock}, e o calor gerado no processo trânsito de portadores pelas suas estruturas cristalinas são importantes porque implicam na modificação do caráter semicondutor destes materiais. Deste modo, duas limitações físicas estavam postas: um teto às frequências de \textit{clock} e a necessidade de equipar os circuitos integrados de sistemas de resfriamento capazes de mover o calor gerado por eles da forma mais veloz possível, sob pena de danificar o componente ou apenas modificar seu comportamento elétrico. \cite{Ilatikhameneh2016}
 
 Muito em função disso, popularizam-se os sistemas integrando diversos Elementos Processadores (\textit{Processing Elements} - PE) em um único \textit{chip}, inaugurando um capítulo na história dos sistemas microprocessados em que a computação paralela passa a ser mais acessível e frequente em dispositivos mais populares. A figura \ref{fig:42-years-processor-trend} mostra a evolução dos microprocessadores comerciais frente a evolução das frequências de \textit{clock} e da dissipação de potência. É importante notar a inflexão das curvas de potência dissipada e frequência de clock em meados da década de 2000.
 
@@ -22,7 +22,7 @@ Muito em função disso, popularizam-se os sistemas integrando diversos Elementos 
 
 A interligação dos PEs, por outro lado, passa a ser objeto de crescente interesse posto que, à medida em que o número de unidades disponíveis no sistema aumenta, sistemas de interconexão clássicos, como barramentos, se tornam uma limitação. Ocorre que, em esquemas de interligação por barramentos, a disputa pelo meio de transmissão é um fator limitante e importante no concernente ao dispêndio de tempo, impondo grande \textit{overhead} por conta de transações de comunicação. Esquemas de interligação visando diminuir a disputa pelo meio, como barramentos hierarquizados, vêm a ajudar mas não resolvem por completo a questão. Desta forma, esquemas de comutação de circuitos, como matrizes de barramentos, começam a surgir. 
 
-Logo em seguida, no entanto, começam a ser propostas, em trabalhos como \cite{Benini2002}, as chamadas Redes Intra-Chip (\textit{Network-on-Chip} - NoC), abordagem que implementa, no âmbito de um sistema embarcado (\textit{System-on-Chip} - SoC), uma rede de comutação de pacotes, à semelhança das já maduras redes de comunicação de dados usadas na interconexão de computadores calcadas no protocolo TCP (\textit{Transfer Control Protocol}). A \ref{fig:evolucaoarquiteturascomunicacao} ilustra a evolução das tendências em sistemas de interconexão \textit{intra-chip}, na grande indústria \cite{Pasricha2008}.
+Logo em seguida, no entanto, começam a ser propostas, em trabalhos como \cite{Benini2002}, as chamadas Redes Intra-Chip (\textit{Network-on-Chip} - NoC), abordagem que implementa, no âmbito de um sistema embarcado (\textit{System-on-Chip} - SoC), uma rede de comutação de pacotes, à semelhança das já maduras redes de comunicação de dados usadas na interconexão de computadores calcadas no protocolo TCP (\textit{Transfer Control Protocol}). A \ref{fig:evolucaoarquiteturascomunicacao} ilustra a evolução das tendências em sistemas de interconexão \textit{intra-chip}, na manufatura de sistemas embarcados. \cite{Pasricha2008}.
 
 \begin{figure}[h]
 	\centering
@@ -33,19 +33,31 @@ Logo em seguida, no entanto, começam a ser propostas, em trabalhos como \cite{Be
 
 As redes intra-chip representam não somente a oportunidade para a obtenção de um desempenho em comunicação viável em sistemas com grande quantidade de PEs mas, também, uma forma de simplificar o processo de desenvolvimento de um sistema. De fato, as redes intra-chip isentam o projetista de antecipar tipos e regimes de comunicação inerentes às aplicações a serem executadas no sistema posto que, graças à NoC, os PEs poderão trocar dados entre si e com dispositivos periféricos livremente. Em um projeto calcado em barramentos, por exemplo, não somente há que o número de PEs no sistema está fortemente limitado por questões incidindo sobre o meio de comunicação, como banda passante. Outro exemplo são as aplicações sujeitas a forte débito de desempenho por conta da quantidade de transações de comunicação que naturalmente demandam e problemas advindos daí, como colisões em tentativas de acesso ao meio. É necessário considerar também que, em sistemas embarcados, operações de comunicação são frequentemente bloqueantes. O uso de uma rede intra-chip pode ser benéfico em todos estes casos, posto que a disputa pelo meio de comunicação é gerido no âmbito da própria rede e mesmo a buferização e encaminhamento de mensagens, geridos por seus componentes.
 
-Em uma NoC, o nó de interconexão é o principal ator no concernente à implementação de funcionalidades de comunicação, na rede. Sua função é implementar o roteamento de pacotes de dados em tramitação na rede configurando-se, desta forma, como um elemento roteador. A quantidade e a configuração física das conexões deste elemento roteador com outros em sua vizinhança e ao próprio PE, realizadas por meio de conexões diretas, definem, grosso modo, a arquitetura (ou geometria) da rede. Como elementos que o compõem, temos as portas de comunicação e os respectivos \textit{buffers} associados, conectados a uma matriz \textit{crossbar} que, por sua vez, é controlada por um elemento árbitro. Este elemento árbitro é o que implementa, efetivamente, o algoritmo de roteamento, definindo por onde um bloco de dados recebido deve ser refluido, dentre outras funções. A estrutura básica de um elemento roteador é mostrado na \ref{fig:elementoroteadordetalhe}.
+Em uma NoC, o nó de interconexão é o principal ator no concernente à implementação de funcionalidades de comunicação, na rede. Sua função é implementar o roteamento de pacotes de dados em tramitação na rede configurando-se, desta forma, como um elemento roteador. A quantidade e a configuração física das conexões deste elemento roteador com outros em sua vizinhança e ao próprio PE, realizadas por meio de conexões diretas, definem, grosso modo, a arquitetura (ou topologia) da rede. Como elementos que o compõem, temos as portas de comunicação e os respectivos \textit{buffers} associados, conectados a uma matriz \textit{crossbar} que, por sua vez, é controlada por um elemento árbitro. Este elemento árbitro decide sobre a priorização na liberação das vias de interconexão quando vários pacotes, advindos de diferentes fontes, necessitam utilizá-las.
 
-\begin{figure}[h]
+O nó de interconexão, em nossa plataforma de simulação, é baseado no HERMES, um \textit{switcher} para a comutação de pacotes apresentado em \cite{Moraes2004}. Este \textit{switcher} dispõe de cinco portas bidirecionais às quais teremos um recurso conectado a uma delas e até quatro outros \textit{switchers}. 
+
+ A estrutura básica de um elemento roteador é mostrado na \ref{fig:elementoroteadordetalhe}. As portas bidirecionais identificadas como Norte, Oeste, Sul e Leste se prestam à interconexão do elemento roteador com outros. Já a porta Local é aquela à qual se conectará o recurso alocado ao nó, podendo ser um Elemento Processador ou um Periférico, como um controlador de memória ou interface de comunicação. A sigla ``BUF'' denota os \textit{buffers} associados às portas.
+
+\begin{figure}
 	\centering
-	\includegraphics[width=0.7\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/ElementoRoteador_detalhe}
-	\caption[Componentes internos de um elemento roteador.]{Componentes internos de um elemento roteador.}
+	\includegraphics[width=0.6\linewidth]{Cap_RedesIntraChip/figures/HERMES_diagramaBasico}
+	\caption[Diagrama básico de um elemento roteador HERMES. \cite{Moraes2004}]{Diagrama básico de um elemento roteador HERMES. \cite{Moraes2004}}
 	\label{fig:elementoroteadordetalhe}
 \end{figure}
 
-Ainda sobre os nós de uma rede, temos ainda duas configurações que constituem, em si, classes de NoC. Temos as ditas redes diretas, onde cada nó da rede é, ao mesmo tempo, o lugar de um dispositivo terminal - um recurso, como um PE, por exemplo - e o de um elemento de roteamento. E temos as redes indiretas, onde os nós são o lugar de um dispositivo terminal ou de um elemento de roteamento, porém não as duas coisas simultaneamente. É importante notar que, em redes diretas, uma mensagem precisa ser veiculada por uma série de nós, na rede, onde haverá um recurso ali disposto. Isso é importante na medida em que o elemento roteador naquele nó precisa processar não somente o roteamento de mensagens em geral na rede como, ainda, as operações de comunicação do recurso a ele conectado. Em redes indiretas, haverá elementos roteadores dedicados exclusivamente às operações de roteamento na NoC, permitindo a construção de rotas, na NoC, que tendem a permitir fluxos de dados maiores, podendo servir à interconexão de \textit{clusters} de recursos, por exemplo. Abaixo há doze exemplos de arquiteturas de NoCs. Em vermelho, temos arquiteturas diretas, a saber: Ponto a Ponto, Malha 2D, Anel, Torus e Octogonal. Em azul, arquiteturas indiretas: \textit{Fat Tree}, Borboleta, \textit{Benes} e \textit{Clos}. E as arquiteturas em cinza são ditas irregulares. Arquiteturas irregulares, tipicamente, combinam configurações diretas e indiretas, e também barramentos, às vezes. Os exemplos seriam: uma Malha Reduzida (ou ``Otimizada'') e uma outra, dita ``Híbrida'', baseada em \textit{Clusters} e combinando Malha e Anel. 
+
+\section{\textbf{Topologias}}
+\label{sec:topologias}
+
+Podemos dividir as arquiteturas de NoC em duas classes distintas, a depender se sempre haverá ou não recursos alocados nos nós de uma rede. Temos as ditas redes diretas, onde cada nó da rede é, ao mesmo tempo, o lugar de um dispositivo terminal - um recurso como um PE, por exemplo - e o de um elemento de roteamento. E temos as redes indiretas, onde os nós são o lugar de um dispositivo terminal ou de um elemento de roteamento, porém não as duas coisas simultaneamente. É importante notar que, em redes diretas, uma mensagem precisa ser veiculada por uma série de nós, na rede, onde haverá um recurso ali disposto. Isso é importante na medida em que o elemento roteador naquele nó precisa processar não somente o roteamento de mensagens em geral na rede como, ainda, as operações de comunicação do recurso a ele conectado. Em redes indiretas, haverá elementos roteadores dedicados exclusivamente às operações de roteamento na NoC, permitindo a construção de rotas, na NoC, que tendem a permitir fluxos de dados maiores, podendo servir à interconexão de \textit{clusters} de recursos, por exemplo. 
+
+Abaixo há doze exemplos de arquiteturas de NoCs. Em vermelho, temos arquiteturas diretas, a saber: Ponto a Ponto, Malha 2D, Anel, Torus e Octogonal. Em azul, arquiteturas indiretas: \textit{Fat Tree}, Borboleta, \textit{Benes} e \textit{Clos}. E as arquiteturas em cinza são ditas irregulares. Arquiteturas irregulares, tipicamente, combinam configurações diretas e indiretas, e também barramentos, às vezes. Os exemplos seriam: uma Malha Reduzida (ou ``Otimizada'') e uma outra, dita ``Híbrida'', baseada em \textit{Clusters} e combinando Malha e Anel. 
+
+A utilização desta ou aquela arquitetura ou topologia dependerá, sobretudo, de critérios de projeto. Topologias de malha irregulares, por exemplo, podem ser escolhas interessantes se a intenção do projetista for ter um recurso em cada nó - uma configuração direta, portanto - porém não tem motivo para dispender espaço em pastilha para uma NoC de malha regular. 
 
 	\vspace{5mm}
-	\begin{tabular}[h]{cccc}
+	\begin{tabular}[ht]{cccc}
 	\rule[-1ex]{0pt}{2.5ex}
 
 		\includegraphics[width=0.20\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_PontToPoint_red}
@@ -84,7 +96,7 @@ Malhas 2D são, provavelmente, o tipo de arquitetura de NoC de tipo direta mais c
 
 \begin{figure}
 	\centering
-	\includegraphics[width=0.9\linewidth]{Cap_RedesIntraChip/figures/PEs_NoC_mesh_multiplosTiposPE}
+	\includegraphics[width=0.7\linewidth]{Cap_RedesIntraChip/figures/PEs_NoC_mesh_multiplosTiposPE}
 	\caption[Um exemplo de SoC, com vários recursos conectados por uma NoC do tipo Malha 2D.]{Um exemplo de SoC, com vários recursos conectados por uma NoC do tipo Malha 2D.}
 	\label{fig:pesnocmeshmultiplostipospe}
 \end{figure}
@@ -93,6 +105,11 @@ Aqui, chamamos genericamente de Recursos os dispositivos constituintes do SoC ev
 
 Há em \cite{Moraes2004} uma compilação de exemplos de redes intra-chip propostas já nos idos de 2006. Uma delas é a \textit{Nostrum}, uma arquitetura de NoC do tipo malha 2D proposta em \cite{Millberg2004}. A \textit{Nostrum} prevê que os Elementos Roteadores sejam dispostos em uma malha regular onde cada um destes têm vizinhança com até quatro outros Elementos Roteadores e, ainda, conexão a um Recurso. A \textit{Nostrum}, para nós, é um exemplo importante porque suas características são, em grande parte, similares à NoC implementada pelo ambiente de simulação que utilizamos.
 
+
+\section{\textbf{Algoritmos de Roteamento}}
+\label{sec:algroteamento}
+
+\subsection{\underline{Sobre o algoritmo XY de roteamento de pacotes:}}
 
 
 \section{\textbf{Acerca da plataforma MEMPHIS}}
@@ -107,14 +124,15 @@ A MEMPHIS, por sua vez, deriva de um outro projeto do GAPH, de nome HEMPS (\text
 % TODO: "portas" ou "portos"?
 Os Elementos Processadores (\textit{Processing Element} - PE) podem ser considerados unidades computacionais completas, visto que dispõem de uma Unidade Central de Processamento (\textit{Central Processing Unit} - CPU), memória dinâmica local (\textit{Dynamic Random Access Memory} - DRAM), alguma lógica de controle e um Elemento Roteador. O PE que a MEMPHIS disponibiliza por padrão, e que foi o utilizado em nossa implementação, usa uma CPU Plasma, um processador de tecnologia não-proprietária, de 32 bits e cujo conjunto de instruções é compatível com o MIPS I. O Plasma é melhor descrito em \cite{Rhoads2001}. 
 
-Sobre os Elementos Roteadores agregados aos PEs, estes são implementados com o Hermes \cite{Moraes2004}, que provisiona quatro portas para a conexão ponto-a-ponto com roteadores vizinhos, implicando à NoC uma configuração de malha. Associada a cada uma destas portas, há um \textit{buffer} de tamanho configurável, definido na especificação do ambiente de \textit{hardware} a ser emulado pela MEMPHIS no contexto do experimento, chamado \textit{testcase}. Há uma quinta porta, local, conectada a um adaptador de rede existente na referida lógica complementar do PE. De fato, este bloco contém não somente esta interface, mas também um controlador de Acesso Direto à Memória (\textit{Direct Memory Access} - DMA). Todas as portas do Hermes são bidirecionais. A \ref{fig:pestructurerouterdetail} ilustra os blocos básicos de um PE e, em detalhe, de um Elemento Roteador.
-
-\begin{figure}[ht]
+\begin{figure}
 	\centering
-	\includegraphics[width=0.7\linewidth]{Cap_Implementacao/figures/PE_Structure_RouterDetail}
-	\caption[A estrutura de um PE. Detalhe: um roteador Hermes, simplificado.]{A estrutura de um PE. Detalhe: um roteador Hermes, simplificado.}
-	\label{fig:pestructurerouterdetail}
+	\includegraphics[width=0.6\linewidth]{Cap_RedesIntraChip/figures/PE.png}
+	\caption[Estrutura básica de um PE.]{Estrutura básica de um PE.}
+	\label{fig:pe}
 \end{figure}
+
+Sobre os Elementos Roteadores agregados aos PEs, estes são implementados com o Hermes \cite{Moraes2004}, que provisiona quatro portas para a conexão ponto-a-ponto com roteadores vizinhos, implicando à NoC uma configuração de malha. Associada a cada uma destas portas, há um \textit{buffer} de tamanho configurável, definido na especificação do ambiente de \textit{hardware} a ser emulado pela MEMPHIS no contexto do experimento, chamado \textit{testcase}. Há uma quinta porta, local, conectada a um adaptador de rede existente na referida lógica complementar do PE. De fato, este bloco contém não somente esta interface, mas também um controlador de Acesso Direto à Memória (\textit{Direct Memory Access} - DMA). Todas as portas do Hermes são bidirecionais. A \ref{fig:pe} ilustra os blocos básicos de um PE.
+
 
 
 
@@ -123,7 +141,7 @@ Sobre os Elementos Roteadores agregados aos PEs, estes são implementados com o H
 
 
 
-\subsection{\underline{Sobre o algoritmo XY de roteamento de pacotes:}}
+
 
 
 
