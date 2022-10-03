@@ -109,6 +109,14 @@ Há em \cite{Moraes2004} uma compilação de exemplos de redes intra-chip propostas
 \section{\textbf{Algoritmos de Roteamento}}
 \label{sec:algroteamento}
 
+Segundo \cite{Pasricha2008}, os algoritmos de roteamento são responsáveis pelo roteamento correto e eficiente de pacotes de informação ou circuitos entre uma fonte e um destino. A escolha de um algoritmo de roteamento genericamente envolve algum compromisso entre diferentes métricas, frequentemente conflitantes, como dispêndio de energia, dispêndio de área, no \textit{chip}, para lógicas de controle e tabelas de roteamento, minimização de atrasos de transmissão, uso ótimo de banda passante e adaptatividade frente mudanças nas condições da rede. 
+
+Algoritmos de roteamento, ainda segundo \cite{Pasricha2008}, podem ser classificados com base em diferentes parâmetros. Do ponto de vista da escolha dos caminhos de roteamento, há algoritmos ditos estáticos, em que os caminhos são fixos e eventualmente definidos \textit{a priori}, e os dinâmicos, onde o estado instantâneo da rede é considerado e as decisões de roteamento podem mudar a depender de fatores como as condições de carga nos caminhos entre elementos roteadores, ou mesmo sua disponibilidade. Uma outra forma de tipificar os algoritmos de roteamento poderia ser em função do local onde as decisões de roteamento são feitas ou armazenadas, havendo aqui os algoritmos ditos distribuídos e os ``pré-definidos na fonte'': no primeiro, os cabeçalhos dos pacotes comutados contém o destino e as decisões de roteamento são realizadas em cada nó, enquanto que, no segundo, as rotas são pré-computadas e armazenadas em um nó especial, não havendo decisões posteriores sobre roteamento, no caminho do dado. Um terceiro exemplo seria a tipificação dos algoritmos em relação ao ``comprimento'' da rota, havendo os algoritmos ditos mínimos, onde a menor rota possível é sempre a buscada, e os não-mínimos, estes admitindo o uso de rotas que não seria as ótimas em função deste parâmetro. Como dissemos, cada classe sob cada um destes parâmetros têm suas implicações no concernente a vantagens instrínsecas, dispêndio de recursos computacionais e de área no \textit{chip}, consumo de energia, tempo no cômputo de rotas, \textit{overhead} de comunicação imposto etc.
+
+% TODO: complementar com exemplos, podendo ser a lista contida em Pasricha, cap.12, item "dinâmicos x estáticos
+
+
+
 \subsection{\underline{Sobre o algoritmo XY de roteamento de pacotes:}}
 
 
