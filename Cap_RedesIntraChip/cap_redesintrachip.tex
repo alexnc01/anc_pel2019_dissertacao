@@ -31,9 +31,11 @@ Pouco depois, no entanto, começam a ser propostas, em trabalhos como \cite{Benin
 	\label{fig:evolucaoarquiteturascomunicacao}
 \end{figure}
 
+É oportuno definirmos, aqui, alguns termos. Chamamos genericamente de recursos os dispositivos constituintes do SoC eventualmente dispostos nos nós da NoC, dos quais uma aplicação pode lançar mão. Por aplicação, entendemos o \textit{software} que, utilizando-se dos recursos, implementa ou provisiona algum tipo de solução ao usuário. Aplicações, por sua vez, decompõem-se em tarefas, blocos de \textit{software} que implementam partes integrantes da aplicação e que constituirão, em si, as cargas de trabalho atribuídas aos PEs no SoC. As tarefas em si implementam blocos funcionais básicos necessários ao trabalho computacional necessário à aplicação, como operações de manipulação e comunicação de dados, ou operações matemáticas. 
+
 As redes intra-chip representam não somente a oportunidade para a obtenção de um desempenho em comunicação viável em sistemas com grande quantidade de PEs mas, também, uma forma de simplificar o processo de desenvolvimento de um sistema. De fato, as redes intra-chip isentam o projetista de antecipar tipos e regimes de comunicação inerentes às aplicações a serem executadas no sistema posto que, graças à NoC, recursos como Elementos Processadores e periféricos podem ser conectados com menos imposições ou considerações a fazer, em tempo de \textit{design}. Em um projeto calcado em barramentos, por exemplo, há que o número e a disposição em pastilha de recursos no sistema são fortemente influenciados por questões incidindo sobre o meio de comunicação, como banda passante. Outro exemplo são as aplicações sujeitas a forte débito de desempenho por conta da quantidade de transações de comunicação que naturalmente demandam, e problemas advindos daí como colisões frequentes em tentativas de acesso ao meio. É necessário considerar também que, em sistemas embarcados, operações de comunicação são frequentemente bloqueantes, ou seja, impõem interrupção e espera por parte de um ou mais recursos envolvidos na transação de comunicação. O uso de uma rede intra-chip pode ser benéfico em todos estes casos, posto que a disputa pelo meio de comunicação é gerida no âmbito da própria rede e mesmo a buferização e encaminhamento de mensagens, administrados por seus componentes.
 
-Em uma NoC, o nó de interconexão é o principal ator no concernente à implementação de funcionalidades de comunicação. Sua função é implementar o roteamento de pacotes de dados em tramitação na rede configurando-se, desta forma, como uma chave de interconexão. A quantidade e a configuração física das conexões desta chave com outros em sua vizinhança e ao próprio PE, realizadas por meio de conexões diretas, definem, grosso modo, a arquitetura (ou topologia) da rede. Como elementos que o compõem, temos as portas de comunicação e os respectivos \textit{buffers} associados, conectados a uma matriz que, por sua vez, é controlada por um elemento árbitro. Este elemento árbitro decide sobre a priorização na liberação das vias de interconexão quando vários pacotes, advindos de diferentes fontes, necessitam utilizá-las. Já a matriz, é frequentemente do tipo \textit{crossbar}. \cite{Pasricha2008}
+Em uma NoC, o nó de interconexão é o principal ator no concernente à implementação de funcionalidades de comunicação. Sua função é implementar o roteamento de pacotes de dados em tramitação na rede configurando-se, desta forma, como uma chave de interconexão. Como elementos que o compõem, temos as portas de comunicação e os respectivos \textit{buffers} associados, conectados a uma matriz que, por sua vez, é controlada por um elemento árbitro. Este elemento árbitro decide sobre a priorização na liberação das vias de interconexão quando vários pacotes, advindos de diferentes fontes, necessitam utilizá-las. Já a matriz, é frequentemente do tipo \textit{crossbar}. Sua função primária é realizar as conexões momentâneas entre as portas, permitindo o fluxo de dados entre elas segundo o encaminhamento que determinado pacote deve tomar, dada a sua rota para daquela chave em diante. \cite{Pasricha2008}
 
 O nó de interconexão implementado pela plataforma de simulação que utilizamos é baseado no HERMES, uma chave para a comutação de pacotes \cite{Moraes2004}. Sua estrutura básica, mostrada na \ref{fig:elementoroteadordetalhe}, consiste em uma lógica de controle e chaveamento e um conjunto de portas de comunicação. As portas de comunicação, bidirecionais e identificadas como Norte, Oeste, Sul e Leste, se prestam à interconexão de uma chave com outras, ``vizinhas''. Já a porta local é aquela à qual se conectará o recurso alocado ao nó, podendo ser um Elemento Processador ou um periférico, como um controlador de memória ou interface de comunicação. Os \textit{buffers} (``BUF'') associados a estas portas fazem a salvaguarda temporária de pacotes de dados que aguardam transmissão ou processamento, se recebidos.
 
@@ -45,71 +47,90 @@ O nó de interconexão implementado pela plataforma de simulação que utilizamos é 
 \end{figure}
 
 
-\section{\textbf{Topologias}}
-\label{sec:topologias}
-
-Podemos dividir as arquiteturas de NoC em duas classes distintas, a depender se sempre haverá ou não recursos alocados nos nós de uma rede. Temos as ditas redes diretas, onde cada nó da rede é, ao mesmo tempo, o lugar de um dispositivo terminal - um recurso como um PE, por exemplo - e o de um elemento de roteamento. E temos as redes indiretas, onde os nós são o lugar de um dispositivo terminal ou de um elemento de roteamento, porém não as duas coisas simultaneamente. É importante notar que, em redes diretas, uma mensagem precisa ser veiculada por uma série de nós, na rede, onde haverá um recurso ali disposto. Isso é importante na medida em que a chave de interconexão naquele nó precisa processar não somente o roteamento de mensagens em geral na rede como, ainda, as operações de comunicação do recurso a ele conectado. Em redes indiretas, haverá chaves de interconexão dedicadas exclusivamente às operações de roteamento na NoC, permitindo a construção de rotas, na NoC, que tendem a permitir fluxos de dados maiores, podendo servir à interconexão de \textit{clusters} de recursos, por exemplo. 
-
-Abaixo há doze exemplos de arquiteturas de NoCs. Em vermelho, temos arquiteturas diretas, a saber: Ponto a Ponto, Malha 2D, Anel, Torus e Octogonal. Em azul, arquiteturas indiretas: Fat Tree, Borboleta, Benes e Clos. E as arquiteturas em cinza são ditas irregulares. Arquiteturas irregulares, tipicamente, combinam configurações diretas e indiretas, e também barramentos, às vezes. Os exemplos seriam: uma Malha Reduzida (ou ``Otimizada'') e uma outra, dita ``Híbrida'', baseada em \textit{clusters} e combinando malha e anel. 
-
-A utilização desta ou aquela arquitetura ou topologia dependerá, sobretudo, de critérios de projeto. Topologias de malha irregulares, por exemplo, podem ser escolhas interessantes se a intenção do projetista for ter um recurso em cada nó - uma configuração direta, portanto - porém não tem motivo para dispender espaço em pastilha para uma NoC de malha regular. 
-
-	\vspace{5mm}
-	\begin{tabular}[!ht]{cccc}
-	\rule[-1ex]{0pt}{2.5ex}
-
-		\includegraphics[width=0.20\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_PontToPoint_red}
-	&
-		\includegraphics[width=0.20\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_Mesh_red}
-	&
-		\includegraphics[width=0.20\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_Ring_red}
-	&
-		\includegraphics[width=0.20\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_Torus_red}
-	\\
-	\rule[-1ex]{0pt}{2.5ex}
-		\includegraphics[width=0.20\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_FoldedTorus_red}
-	&
-		\includegraphics[width=0.20\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_OctaGor_red}
-	&
-		\includegraphics[width=0.20\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_ReducedMesh_cinza}
-	&
-		\includegraphics[width=0.20\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_HybridMeshRing_cinza}
-	\\ 
-	\rule[-1ex]{0pt}{2.5ex}
-		\includegraphics[width=0.20\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_FatTree_blue}
-	&
-		\includegraphics[width=0.20\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_Butterfly_blue}
-	&
-		\includegraphics[width=0.20\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_Clos_blue}
-	&
-		\includegraphics[width=0.20\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_Benes_blue}
-	\\
-	\end{tabular} 
-	\begin{center}
-		\scriptsize Alguns exemplos de topologias de redes intra-chip \cite{Pasricha2008}
-	\end{center}
-
-
-Malhas 2D são, provavelmente, o tipo de arquitetura de NoC de tipo direta mais comumente utilizado e é o que utilizamos em nosso trabalho experimental. A \ref{fig:pesnocmeshmultiplostipospe} representa uma NoC do tipo Malha 2D. As diferentes cores associadas aos PEs sugerem que estes podem ser especializados, sendo o sistema, assim, heterogêneo. De fato, as arquiteturas diretas em malha, frequentemente ortogonais, podem ter mais de duas dimensões embora isso imponha acréscimos importantes à complexidade do projeto, como explicado em \cite{Millberg2004}.
+Cabe também definir alguns termos inerentes à organização dos dados no concernente à comunicação, conforme ilustrado na \ref{fig:mensagempacoteflit}. As mensagens são os corpos de dados efetivamente trocados entre as tarefas em execução nos recursos presentes no sistema. As mensagens são posteriormente quebradas em pacotes, que são blocos de dados organizados de maneira a serem transmitidos por um sistema de comunicação. Os pacotes, por sua vez, têm duas grandes seções: uma reservada ao dado que é efetivamente transmitido pela tarefa, chamada seção de carga útil ou \textit{payload}, e uma outra com dados de controle, chamada cabeçalho. O cabeçalho contém informações usadas na ordenação e roteamento dos pacotes de maneira a permitir a transmissão e posterior reconstrução do dado em seu destino. Um pacote, por sua vez, pode ser dividido em inúmeros \textit{flits} (de \textit{flow units}). Um \textit{flit} é um bloco básico de dados sobre os quais as operações de roteamento são efetivamente implementadas, em nível de enlace. Por sua vez, os \textit{flits} são divididos em \textit{phits} (de \textit{physical units}), estes constituindo a porção de dados, em bits, encaminhado em um único ciclo físico de comunicação. O tamanho dos \textit{phits} normalmente é definido pela largura da via de dados conectando as chaves de interconexão, na NoC. \cite{Pasricha2008}.
 
 \begin{figure}[!ht]
 	\centering
-	\includegraphics[width=0.6\linewidth]{Cap_RedesIntraChip/figures/PEs_NoC_mesh_multiplosTiposPE}
-	\caption[Um exemplo de SoC com vários recursos conectados por uma NoC do tipo Malha 2D]{Um exemplo de SoC com vários recursos conectados por uma NoC do tipo Malha 2D}
-	\label{fig:pesnocmeshmultiplostipospe}
+	\includegraphics[width=0.5
+	\linewidth]{Cap_RedesIntraChip/figures/MensagemPacoteFlit}
+	\caption[Mensagens, pacotes e flits]{Mensagens, pacotes e flits}
+	\label{fig:mensagempacoteflit}
 \end{figure}
 
-Aqui, chamamos genericamente de recursos os dispositivos constituintes do SoC eventualmente dispostos nos nós da NoC, dos quais a aplicação pode lançar mão. Por aplicação, chamamos o \textit{software} que, utilizando-se dos recursos, implementa ou provisiona algum tipo de solução ao usuário. As Aplicações, por sua vez, decompõem-se em Tarefas, blocos de \textit{software} que implementam partes integrantes da aplicação e que constituirão, em si, as cargas de trabalho atribuídas aos PEs no SoC. As Tarefas em si implementam blocos funcionais básicos necessários ao trabalho computacional necessário à aplicação, como operações de manipulação e comunicação de dados, ou operações matemáticas. 
 
-Há em \cite{Moraes2004} uma compilação de exemplos de redes intra-chip propostas já nos idos de 2006. Uma delas é a \textit{Nostrum}, uma arquitetura de NoC do tipo malha 2D proposta em \cite{Millberg2004}. A \textit{Nostrum} prevê que as chaves de interconexão sejam dispostas em uma malha regular onde cada um destes têm vizinhança com até quatro outras chaves e, ainda, conexão a um recurso. A \textit{Nostrum}, para nós, é um exemplo importante porque suas características são, em grande parte, similares à NoC implementada pelo ambiente de simulação que utilizamos.
+\section{\textbf{Topologias}}
+\label{sec:topologias}
 
+A quantidade e a configuração física das conexões da chave de interconexão com outros em sua vizinhança e ao próprio PE, realizadas por meio de conexões diretas, definem, grosso modo, a arquitetura (ou topologia) da rede. Podemos dividir as topologias de NoC em duas classes distintas, a depender se sempre haverá ou não recursos alocados nos nós de uma rede. Temos as ditas redes diretas, onde cada nó da rede é, ao mesmo tempo, o lugar de um recurso como um PE, por exemplo, e o de um elemento de roteamento, a chave de interconexão. E temos as redes indiretas, onde os nós são o lugar de um recurso ou de uma chave, porém não as duas coisas simultaneamente. É importante notar que, em redes diretas, uma mensagem precisa ser veiculada por uma série de nós, na rede, onde haverá um recurso ali disposto. Isso é importante na medida em que a chave de interconexão naquele nó precisa processar não somente o roteamento de mensagens advindas de lugares diversos da rede como, ainda, as operações de comunicação do recurso a ele conectado. Em redes indiretas, haverá chaves dedicadas exclusivamente às operações de roteamento na NoC, permitindo a construção de rotas que tendem a permitir fluxos de dados maiores, podendo servir à interconexão de \textit{clusters} de recursos, por exemplo. 
+
+A \ref{fig:arquiteturasnocexemplos} mostra alguns exemplos de topologias de NoCs. Dentre as topologias diretas, temos: ponto a ponto (a), malha 2D (b), anel (c), torus (d), folded torus (e) e octogonal (f). Também há arquiteturas indiretas: fat tree (i), borboleta (j), Clos (k) e Benes (l). E há também topologias que são ditas irregulares. Topologias irregulares, tipicamente, combinam configurações diretas e indiretas, e também barramentos, às vezes. Os exemplos seriam: uma malha reduzida (ou ``otimizada'') e uma outra, dita ``híbrida'', baseada em \textit{clusters} e combinando malha e anel. Malhas 2D são, provavelmente, o tipo de topologia de NoC de tipo direta mais comumente utilizado e é o que utilizamos em nosso trabalho experimental. De fato, as topologias diretas em malha, frequentemente ortogonais, podem ter mais de duas dimensões embora isso imponha acréscimos importantes à complexidade do projeto, como explicado em \cite{Millberg2004}.
+
+A utilização desta ou aquela topologia dependerá, sobretudo, de critérios de projeto. Topologias de malha irregulares, por exemplo, podem ser escolhas interessantes se a intenção do projetista for ter um recurso em cada nó - uma configuração direta, portanto - porém não tem motivo para dispender espaço em pastilha para uma NoC de malha regular. 
+
+	\begin{figure}[!ht]
+	\centering	
+		\begin{subfigure}[b]{.24\linewidth}
+		\includegraphics[width=\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_PontToPoint}
+		\caption{Ponto a Ponto} \label{fig:nocpontoaponto}
+		\end{subfigure}
+		\begin{subfigure}[b]{.24\linewidth}
+		\includegraphics[width=\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_Mesh}
+		\caption{Malha 2D} \label{fig:nocmalha2d}
+		\end{subfigure}	
+		\begin{subfigure}[b]{.24\linewidth}
+		\includegraphics[width=\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_Ring}
+		\caption{Anel} \label{fig:nocanel}
+		\end{subfigure}	
+		\begin{subfigure}[b]{.24\linewidth}
+		\includegraphics[width=\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_Torus}
+		\caption{Torus} \label{fig:noctorus}
+		\end{subfigure}
+	
+		\begin{subfigure}[b]{.24\linewidth}
+		\includegraphics[width=\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_FoldedTorus}
+		\caption{Folded Torus} \label{fig:nocfoldedtorus}
+		\end{subfigure}		
+		\begin{subfigure}[b]{.24\linewidth}
+		\includegraphics[width=\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_OctaGor}
+		\caption{Octogonal} \label{fig:nococtogonal}
+		\end{subfigure}		
+		\begin{subfigure}[b]{.24\linewidth}
+		\includegraphics[width=\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_ReducedMesh}
+		\caption{Malha Reduzida} \label{fig:nocreducedmesh}
+		\end{subfigure}		
+		\begin{subfigure}[b]{.24\linewidth}
+		\includegraphics[width=\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_HybridMeshRing}
+		\caption{Malha e Anel} \label{fig:nochybridmeshring}
+		\end{subfigure}
+
+		\begin{subfigure}[b]{.24\linewidth}
+		\includegraphics[width=\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_FatTree}
+		\caption{Fat Tree} \label{fig:nocfattree}
+		\end{subfigure}
+		\begin{subfigure}[b]{.24\linewidth}
+		\includegraphics[width=\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_Butterfly}
+		\caption{Borboleta} \label{fig:nocbutterfly}
+		\end{subfigure}
+		\begin{subfigure}[b]{.24\linewidth}
+		\includegraphics[width=\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_Clos}
+		\caption{Clos} \label{fig:nocclos}
+		\end{subfigure}
+		\begin{subfigure}[b]{.24\linewidth}
+		\includegraphics[width=\linewidth]{Cap_RedesIntraChip/figures/Pasricha2010/arch_Benes}
+		\caption{Benes} \label{fig:nocbenes}
+		\end{subfigure}
+	\caption{Alguns exemplos de topologias de redes intra-chip}
+	\label{fig:arquiteturasnocexemplos}
+	\end{figure}
+
+Com o aumento do interesse pela pesquisa e desenvolvimento de arquiteturas de NoC, várias arquiteturas foram propostas 2000, usando estas topologias como base. Uma delas é a \textit{Nostrum}, uma arquitetura de NoC do tipo malha 2D \cite{Millberg2004}. A \textit{Nostrum} prevê que as chaves de interconexão sejam dispostas em uma malha regular onde cada um destes têm vizinhança com até quatro outras chaves e, ainda, conexão a um recurso. Outros exemplos seriam a \AE thereal \cite{aethereal2005}, calcada em comutação de circuitos e implementada primariamente sobre uma topologia indireta e com forte ênfase em garantia de serviço, a MANGO \cite{bjerregaard2005mango}, baseada em circuitos assíncronos e topologias diretas, e a Spidergon \cite{Coppola2004}, uma NoC de topologia ponto a ponto, dentre outras. 
 
 \section{\textbf{Algoritmos de Roteamento}}
 \label{sec:algroteamento}
 
-Segundo \cite{Pasricha2008}, os algoritmos de roteamento são responsáveis pelo roteamento correto e eficiente de pacotes de informação ou circuitos entre uma fonte e um destino. A escolha de um algoritmo de roteamento genericamente envolve algum compromisso entre diferentes métricas, frequentemente conflitantes, como dispêndio de energia, dispêndio de área, no \textit{chip}, para lógicas de controle e tabelas de roteamento, minimização de atrasos de transmissão, uso ótimo de banda passante e adaptatividade frente mudanças nas condições da rede. 
+Os algoritmos de roteamento são responsáveis pelo encaminhamento correto e eficiente de pacotes de informação ou circuitos entre uma fonte e um destino \cite{Pasricha2008}. A escolha de um algoritmo de roteamento genericamente envolve algum compromisso entre diferentes métricas, frequentemente conflitantes, como dispêndio de energia, dispêndio de área, no \textit{chip}, para lógicas de controle e tabelas de roteamento, minimização de atrasos de transmissão, uso ótimo de banda passante e adaptatividade frente mudanças nas condições da rede. 
 
-Algoritmos de roteamento, ainda segundo \cite{Pasricha2008}, podem ser classificados com base em diferentes parâmetros. Do ponto de vista da escolha dos caminhos de roteamento, há algoritmos ditos estáticos, em que os caminhos são fixos e eventualmente definidos \textit{a priori}, e os dinâmicos, onde o estado instantâneo da rede é considerado e as decisões de roteamento podem mudar a depender de fatores como as condições de carga nos caminhos entre chaves de interconexão, ou mesmo sua disponibilidade. Uma outra forma de tipificar os algoritmos de roteamento poderia ser em função do local onde as decisões de roteamento são feitas ou armazenadas, havendo aqui os algoritmos ditos distribuídos e os ``pré-definidos na fonte'': no primeiro, os cabeçalhos dos pacotes comutados contém o destino e as decisões de roteamento são realizadas em cada nó, enquanto que, no segundo, as rotas são pré-computadas e armazenadas em um nó especial, não havendo decisões posteriores sobre roteamento, no caminho do dado. Um terceiro exemplo seria a tipificação dos algoritmos em relação ao ``comprimento'' da rota, havendo os algoritmos ditos mínimos, onde a menor rota possível é sempre a buscada, e os não-mínimos, estes admitindo o uso de rotas que não seria as ótimas em função deste parâmetro. Como dissemos, cada classe sob cada um destes parâmetros têm suas implicações no concernente a vantagens instrínsecas, dispêndio de recursos computacionais e de área no \textit{chip}, consumo de energia, tempo no cômputo de rotas, \textit{overhead} de comunicação imposto etc.
+Podemos classificar os Algoritmos de roteamento com base em diferentes parâmetros. Do ponto de vista da escolha dos caminhos de roteamento, há algoritmos ditos estáticos, em que os caminhos são fixos e eventualmente definidos \textit{a priori}, e os dinâmicos, onde o estado instantâneo da rede é considerado e as decisões de roteamento podem mudar a depender de fatores como as condições de carga nos caminhos entre chaves de interconexão, ou mesmo sua disponibilidade. Uma outra forma de tipificar os algoritmos de roteamento poderia ser em função do local onde as decisões de roteamento são feitas ou armazenadas, havendo aqui os algoritmos ditos distribuídos e os ``pré-definidos na fonte'': no primeiro, os cabeçalhos dos pacotes comutados contém o destino e as decisões de roteamento são realizadas em cada nó, enquanto que, no segundo, as rotas são pré-computadas e armazenadas em um nó especial, não havendo decisões posteriores sobre roteamento, no caminho do dado. Um terceiro exemplo seria a tipificação dos algoritmos em relação ao ``comprimento'' da rota, havendo os algoritmos ditos mínimos, onde a menor rota possível é sempre a buscada, e os não-mínimos, estes admitindo o uso de rotas que não seria as ótimas em função deste parâmetro. Como dissemos, cada classe sob cada um destes parâmetros têm suas implicações no concernente a vantagens instrínsecas, dispêndio de recursos computacionais e de área no \textit{chip}, consumo de energia, tempo no cômputo de rotas, \textit{overhead} de comunicação imposto etc. \cite{Pasricha2008}
 
 % TODO: complementar com exemplos, podendo ser a lista contida em Pasricha, cap.12, item "dinâmicos x estáticos
 
@@ -148,6 +169,8 @@ Sobre as chaves de interconexão agregadas aos PEs, estas são implementados com o
 
 
 
+
+\section*{\textbf{Conclusão}}
 
 
 
