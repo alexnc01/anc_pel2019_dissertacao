@@ -139,21 +139,19 @@ Podemos classificar os Algoritmos de roteamento com base em diferentes parâmetro
 Algoritmos estáticos tendem a ser populares não somente porque são mais fáceis de implementar como, também, exigem uma quantidade menor de lógica de controle, o que também tem um impacto energético e de consumo de área associados. Além disso, com as rotas definidas \textit{a priori}, é mais fácil fazer uso de rotas múltiplas para o encaminhamento de \textit{flits} e, ao mesmo tempo, prevenir problemas como \textit{deadlocks} - ou, nos casos em que se escolhe rota única, garantir a ordenação dos pacotes ou \textit{flits} na chegada ao destino. \cite{Pasricha2008}. Alguns exemplos de algoritmos de roteamento estático:
 
 \begin{itemize}
-	\item Roteamento ordenado por dimensão (\textit{Dimension Order Routing} - DOR) \cite{dally2004principles}
-	\item XY \cite{dehyadgari2005evaluation}
-	\item XY Pseudo-adaptativo \cite{dehyadgari2005evaluation}
-	\item \textit{Surrounding} XY \cite{bobda2005dynoc}
-	\item \textit{West-first} \cite{kariniemi2005arbitration}
-	\item \textit{North-last} \cite{kariniemi2005arbitration}
-	\item \textit{Negative-first} \cite{kariniemi2005arbitration}
-	\item Valiant's Random \cite{dally2004principles}
-	\item ALOAS \cite{kim2005arbitration}
-	\item Adaptável à topologia \cite{bartic2005topology}
-	\item Inundação probabilística \cite{pirretti2004fault}
-	\item Inundação dirigida \cite{pirretti2004fault}
-	\item Definição na fonte (\textit{Source}) \cite{dally2001route}
-	\item \textit{Destination tag} (distribuídos) \cite{dally2004principles}
-	\item Random walk \cite{pirretti2004fault}
+	\item Roteamento ordenado por dimensão (\textit{Dimension Order Routing} - DOR) \cite{dally2004principles}: em topologias de malhas ortogonais (malhas 2D, cubos ou hipercubos), constrói rotas usando distâncias mínimas nas dimensões da malha, em uma ordem específica.
+	\item XY \cite{dehyadgari2005evaluation}: em uma topologia de malha 2D, construirá uma rota que prevê o deslocamento em uma dimensão (X) e, depois, na dimensão ortogonal (Y).
+	\item XY Pseudo-adaptativo \cite{dehyadgari2005evaluation}: uma variação do algoritmo XY, visando distribuir tráfego por regiões menos utilizadas da malha, evitando congestionamento.
+	\item \textit{Surrounding} XY \cite{bobda2005dynoc}: também uma variação do algoritmo XY, visa criar ``contornos'' quando uma chave percebe que uma outra, em sua vizinhança, está indisponível.
+	\item \textit{West-first} \cite{kariniemi2005arbitration}: constrói rotas priorizando a retransmissão de pacotes usando a porta Oeste das chaves, considerando topologias em malha 2D.
+	\item \textit{North-last} \cite{kariniemi2005arbitration}: constrói rotas considerando as portas Norte das chaves como as menos prioritárias, considerando topologia em malha 2D.
+	\item \textit{Negative-first} \cite{kariniemi2005arbitration}: constrói rotas priorizando passos em ``direções negativas'', em uma malha 2D (convencionalmente, as conectadas pelas portas Oeste e Sul da chave).
+	\item Valiant's Random \cite{dally2004principles}: constrói rotas randomizando a escolha de chaves intermediárias no caminho como forma de obter uma melhor distribuição de tráfego.
+	\item ALOAS \cite{kim2005arbitration}: procura fazer com que as chaves computem previamente decisões de arbítrio como forma de acelerar o encaminhamento de pacotes, visando obter melhoria em latência, na NoC.
+	% \item Adaptável à topologia \cite{bartic2005topology}: % TODO: é uma metodologia?
+	\item Inundação probabilística \cite{pirretti2004fault}: abordagem visando obter robustez fazendo com que uma chave, em uma malha ortogonal, emita cópias dos pacotes às suas vizinhas, porém mediante sorteio a uma probabilidade arbitrária e fixa.
+	\item Inundação dirigida \cite{pirretti2004fault}: variação do algoritmo de inundação probabilística, onde a probabilidade de que um vizinho da chave emissora seja sorteado para que se emita a ele uma cópia do pacote é função do custo estimado do caminho ao destino da mensagem, e não um valor arbitrário e fixo.
+	\item Redundant Random walk \cite{pirretti2004fault}: baseado nos algoritmos de inundação probabilística e dirigida, visa diminuir o tráfego intenso criado pela abordagem de inundação associando às portas da chave (e as chaves vizinhas correspondentes) diferentes valores de probabilidade para o sorteio para o encaminhamento de cópias do pacote.
 \end{itemize}
 
 Dentre os algoritmos dinâmicos, podemos destacar:
