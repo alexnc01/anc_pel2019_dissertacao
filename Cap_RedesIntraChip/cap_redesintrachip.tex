@@ -11,8 +11,6 @@ Considerações sobre o consumo energético e dissipação de potência também crescem
 
 Muito em função disso, popularizam-se os sistemas integrando diversos Elementos Processadores (\textit{Processing Elements} - PE) em um único \textit{chip}, inaugurando um capítulo na história dos sistemas microprocessados em que a computação paralela passa a ser mais acessível e frequente em dispositivos mais populares. A figura \ref{fig:42-years-processor-trend} mostra a evolução dos microprocessadores comerciais frente a evolução das frequências de \textit{clock} e da dissipação de potência. É importante notar a inflexão das curvas de potência dissipada e frequência de clock em meados da década de 2000. \cite{rupp42years}
 
-
-% TODO: qual é a fonte, aqui?
 \begin{figure}[!ht]
 	\centering
 	\includegraphics[width=0.9\linewidth]{Cap_RedesIntraChip/figures/42-years-processor-trend}
@@ -47,7 +45,7 @@ O nó de interconexão implementado pela plataforma de simulação que utilizamos é 
 \end{figure}
 
 
-Cabe também definir alguns termos inerentes à organização dos dados no concernente à comunicação, conforme ilustrado na \ref{fig:mensagempacoteflit}. As mensagens são os corpos de dados efetivamente trocados entre as tarefas em execução nos recursos presentes no sistema. As mensagens são posteriormente quebradas em pacotes, que são blocos de dados organizados de maneira a serem transmitidos por um sistema de comunicação. Os pacotes, por sua vez, têm duas grandes seções: uma reservada ao dado que é efetivamente transmitido pela tarefa, chamada seção de carga útil ou \textit{payload}, e uma outra com dados de controle, chamada cabeçalho. O cabeçalho contém informações usadas na ordenação e roteamento dos pacotes de maneira a permitir a transmissão e posterior reconstrução do dado em seu destino. Um pacote, por sua vez, pode ser dividido em inúmeros \textit{flits} (de \textit{flow units}). Um \textit{flit} é um bloco básico de dados sobre os quais as operações de roteamento são efetivamente implementadas, em nível de enlace. Por sua vez, os \textit{flits} são divididos em \textit{phits} (de \textit{physical units}), estes constituindo a porção de dados, em bits, encaminhado em um único ciclo físico de comunicação. O tamanho dos \textit{phits} normalmente é definido pela largura da via de dados conectando as chaves de interconexão, na NoC. \cite{Pasricha2008}.
+Cabe também definir alguns termos inerentes à organização dos dados no concernente à comunicação, conforme ilustrado na \ref{fig:mensagempacoteflit}. As mensagens são os corpos de dados efetivamente trocados entre as tarefas em execução nos recursos presentes no sistema. As mensagens são posteriormente quebradas em pacotes, que são blocos de dados organizados de maneira a serem transmitidos por um sistema de comunicação. Os pacotes, por sua vez, têm duas grandes seções: uma reservada ao dado que é efetivamente transmitido pela tarefa, chamada seção de carga útil ou \textit{payload}, e uma outra com dados de controle, chamada cabeçalho. O cabeçalho contém informações usadas na ordenação e roteamento dos pacotes de maneira a permitir a transmissão e posterior reconstrução do dado em seu destino. Um pacote, por sua vez, pode ser dividido em inúmeros \textit{flits} (de \textit{flow units}). Um \textit{flit} é um bloco básico de dados sobre os quais as operações de roteamento são efetivamente implementadas, em nível de enlace. Haverá então os \textit{flits} de cabeçalho, contendo informações gerais de roteamento; os \textit{flits} de cauda, delimitando o final do pacote e, também, dados de correção prévia de erro (\textit{Forward Error Correction} - FEC); e haverá os \textit{flits} destinados ao ``corpo'' da mensagem, estes contendo os dados ``reais'' e que compõem, com os \textit{flits} de cauda, a carga útil do pacote. Por sua vez, os \textit{flits} são divididos em \textit{phits} (de \textit{physical units}), estes constituindo a porção de dados, em bits, encaminhado em um único ciclo físico de comunicação. O tamanho dos \textit{phits} normalmente é definido pela largura da via de dados conectando as chaves de interconexão, na NoC. \cite{Pasricha2008}.
 
 \begin{figure}[!ht]
 	\centering
@@ -123,16 +121,56 @@ A utilização desta ou aquela topologia dependerá, sobretudo, de critérios de pro
 	\label{fig:arquiteturasnocexemplos}
 	\end{figure}
 
-Com o aumento do interesse pela pesquisa e desenvolvimento de arquiteturas de NoC, várias arquiteturas foram propostas 2000, usando estas topologias como base. Uma delas é a \textit{Nostrum}, uma arquitetura de NoC do tipo malha 2D \cite{Millberg2004}. A \textit{Nostrum} prevê que as chaves de interconexão sejam dispostas em uma malha regular onde cada um destes têm vizinhança com até quatro outras chaves e, ainda, conexão a um recurso. Outros exemplos seriam a \AE thereal \cite{aethereal2005}, calcada em comutação de circuitos e implementada primariamente sobre uma topologia indireta e com forte ênfase em garantia de serviço, a MANGO \cite{bjerregaard2005mango}, baseada em circuitos assíncronos e topologias diretas, e a Spidergon \cite{Coppola2004}, uma NoC de topologia ponto a ponto, dentre outras. 
+Com o aumento do interesse pela pesquisa e desenvolvimento de arquiteturas de NoC, várias arquiteturas foram propostas 2000, usando estas topologias como base. Uma delas é a \textit{Nostrum}, uma arquitetura de NoC do tipo malha 2D \cite{Millberg2004}. A \textit{Nostrum} prevê que as chaves de interconexão sejam dispostas em uma malha regular onde cada um destes têm vizinhança com até quatro outras chaves. Há a \AE thereal \cite{aethereal2005}, calcada em comutação de circuitos e implementada primariamente sobre uma topologia indireta e com forte ênfase em garantia de serviço, a MANGO \cite{bjerregaard2005mango}, baseada em circuitos assíncronos e topologias diretas, e a Spidergon \cite{Coppola2004}, uma NoC de topologia ponto a ponto, dentre muitas outras. Considerando que a concepção de uma chave de interconexão tem relação estreita com a NoC que será construída com ela, a própria HERMES figura como um exemplo, aqui. 
+
+
 
 \section{\textbf{Algoritmos de Roteamento}}
 \label{sec:algroteamento}
 
-Os algoritmos de roteamento são responsáveis pelo encaminhamento correto e eficiente de pacotes de informação ou circuitos entre uma fonte e um destino \cite{Pasricha2008}. A escolha de um algoritmo de roteamento genericamente envolve algum compromisso entre diferentes métricas, frequentemente conflitantes, como dispêndio de energia, dispêndio de área, no \textit{chip}, para lógicas de controle e tabelas de roteamento, minimização de atrasos de transmissão, uso ótimo de banda passante e adaptatividade frente mudanças nas condições da rede. 
+Os algoritmos de roteamento são responsáveis pelo encaminhamento correto e eficiente de pacotes de informação ou a formação de circuitos entre uma fonte e um destino \cite{Pasricha2008}. A escolha de um algoritmo de roteamento genericamente envolve algum compromisso entre diferentes métricas, frequentemente conflitantes, como dispêndio de energia, dispêndio de área, no \textit{chip}, para lógicas de controle e tabelas de roteamento, minimização de atrasos de transmissão, uso ótimo de banda passante e adaptatividade frente mudanças nas condições da rede. Os algoritmos de roteamento também precisam evitar condições degradantes de desempenho e funcionalidade, como a circulação indiscriminada de pacotes que acabam por não encontrar seus destinos (\textit{livelocks}) ou a demora ou inibição na retransmissão de pacotes por serem atinentes a serviços de baixa prioridade (\textit{starvation}). Igualmente importante, precisam prevenir condições que impeçam, por tempo indeterminado, o roteamento de um pacote mediante a impossibilidade de sua buferização adiante, nas chaves envolvidas na rota (\textit{deadlock}).
 
-Podemos classificar os Algoritmos de roteamento com base em diferentes parâmetros. Do ponto de vista da escolha dos caminhos de roteamento, há algoritmos ditos estáticos, em que os caminhos são fixos e eventualmente definidos \textit{a priori}, e os dinâmicos, onde o estado instantâneo da rede é considerado e as decisões de roteamento podem mudar a depender de fatores como as condições de carga nos caminhos entre chaves de interconexão, ou mesmo sua disponibilidade. Uma outra forma de tipificar os algoritmos de roteamento poderia ser em função do local onde as decisões de roteamento são feitas ou armazenadas, havendo aqui os algoritmos ditos distribuídos e os ``pré-definidos na fonte'': no primeiro, os cabeçalhos dos pacotes comutados contém o destino e as decisões de roteamento são realizadas em cada nó, enquanto que, no segundo, as rotas são pré-computadas e armazenadas em um nó especial, não havendo decisões posteriores sobre roteamento, no caminho do dado. Um terceiro exemplo seria a tipificação dos algoritmos em relação ao ``comprimento'' da rota, havendo os algoritmos ditos mínimos, onde a menor rota possível é sempre a buscada, e os não-mínimos, estes admitindo o uso de rotas que não seria as ótimas em função deste parâmetro. Como dissemos, cada classe sob cada um destes parâmetros têm suas implicações no concernente a vantagens instrínsecas, dispêndio de recursos computacionais e de área no \textit{chip}, consumo de energia, tempo no cômputo de rotas, \textit{overhead} de comunicação imposto etc. \cite{Pasricha2008}
+A execução dos algoritmos de roteamento, nas chaves de interconexão, é comumente feita em lógica de controle adjunta à do árbitro. \cite{Duato2002} De fato, é nesta lógica de controle que a orquestração e gerenciamento de \textit{buffers} e da matriz de comutação é feita e, por isso, roteamento e gestão de requisições por vezes confundem-se. Entretanto, e embora ambas as funções precisem operar conjuntamente, isso não quer dizer que deixam de ser distintas. 
 
-% TODO: complementar com exemplos, podendo ser a lista contida em Pasricha, cap.12, item "dinâmicos x estáticos
+Podemos classificar os Algoritmos de roteamento com base em diferentes parâmetros. Do ponto de vista da determinação das rotas, há algoritmos ditos estáticos, em que os caminhos são fixos ou  definidos \textit{a priori}, e os dinâmicos, onde o estado instantâneo da rede é considerado e as decisões de roteamento podem mudar a depender de fatores como as condições de carga nos caminhos entre chaves de interconexão, ou mesmo sua disponibilidade. Uma outra forma de tipificar os algoritmos de roteamento é em função do local onde as decisões de roteamento são feitas ou armazenadas, havendo aqui os algoritmos ditos distribuídos e os ``pré-definidos na fonte'': no primeiro, os cabeçalhos dos pacotes contém o destino e as decisões de roteamento são realizadas em cada nó, dinamicamente, enquanto que, no segundo, as rotas são pré-computadas e armazenadas em um nó especial ou ``mestre'', não havendo decisões sobre roteamento, para o pacote, nos nós intermediários. Um terceiro exemplo seria a tipificação dos algoritmos em relação ao ``comprimento'' da rota, havendo os algoritmos ditos mínimos, onde se tenta determinar a menor rota possível, e os não-mínimos, estes admitindo o uso de rotas que não seria as de comprimento ótimo. Como dissemos, cada classe sob cada um destes parâmetros têm suas implicações no concernente a vantagens instrínsecas, dispêndio de recursos computacionais e de área no \textit{chip}, consumo de energia, tempo no cômputo de rotas, \textit{overhead} de comunicação imposto etc. \cite{Pasricha2008}
+
+% TODO: a figura 12.8 de Pasricha2008 é boa ilustração sobre deadlocks
+
+Algoritmos estáticos tendem a ser populares não somente porque são mais fáceis de implementar como, também, exigem uma quantidade menor de lógica de controle, o que também tem um impacto energético e de consumo de área associados. Além disso, com as rotas definidas \textit{a priori}, é mais fácil fazer uso de rotas múltiplas para o encaminhamento de \textit{flits} e, ao mesmo tempo, prevenir problemas como \textit{deadlocks} - ou, nos casos em que se escolhe rota única, garantir a ordenação dos pacotes ou \textit{flits} na chegada ao destino. \cite{Pasricha2008}. Alguns exemplos de algoritmos de roteamento estático:
+
+\begin{itemize}
+	\item Roteamento ordenado por dimensão (\textit{Dimension Order Routing} - DOR) \cite{dally2004principles}
+	\item XY \cite{dehyadgari2005evaluation}
+	\item XY Pseudo-adaptativo \cite{dehyadgari2005evaluation}
+	\item \textit{Surrounding} XY \cite{bobda2005dynoc}
+	\item \textit{West-first} \cite{kariniemi2005arbitration}
+	\item \textit{North-last} \cite{kariniemi2005arbitration}
+	\item \textit{Negative-first} \cite{kariniemi2005arbitration}
+	\item Valiant's Random \cite{dally2004principles}
+	\item ALOAS \cite{kim2005arbitration}
+	\item Adaptável à topologia \cite{bartic2005topology}
+	\item Inundação probabilística \cite{pirretti2004fault}
+	\item Inundação dirigida \cite{pirretti2004fault}
+	\item Definição na fonte (\textit{Source}) \cite{dally2001route}
+	\item \textit{Destination tag} (distribuídos) \cite{dally2004principles}
+	\item Random walk \cite{pirretti2004fault}
+\end{itemize}
+
+Dentre os algoritmos dinâmicos, podemos destacar:
+
+\begin{itemize}
+	\item Minimamente adaptativo \cite{dally2004principles}
+	\item Completamente adaptativo \cite{dally2004principles}
+	\item \textit{Congestion Look-ahead} \cite{kim2005low}
+	\item \textit{Turnaround-turnback} \cite{adriahantenaina2003spin}
+	\item \textit{Turnback when possible} \cite{kariniemi2005arbitration}
+	\item IVAL \cite{kariniemi2005arbitration}
+	\item 2TURN \cite{kariniemi2005arbitration}
+	\item Q \cite{majer2005packet}
+	\item \textit{Odd-even} \cite{hu2004dyad}
+	\item \textit{Slack-time aware} \cite{andreasson2005slack}
+	\item Batata quente \cite{feige1992exact}
+\end{itemize}
 
 
 
@@ -158,7 +196,9 @@ Os Elementos Processadores (\textit{Processing Element} - PE) podem ser consider
 	\label{fig:pe}
 \end{figure}
 
-Sobre as chaves de interconexão agregadas aos PEs, estas são implementados com o HERMES, interligadas em uma configuração de malha. Um bloco de lógica complementar implementa uma interface de rede, conectada à porta local da chave. De fato, este bloco contém não somente esta interface, mas também um controlador de Acesso Direto à Memória (\textit{Direct Memory Access} - DMA). A \ref{fig:pe} ilustra os blocos básicos de um PE.
+Sobre as chaves de interconexão agregadas aos PEs, estas são implementados com o HERMES, interligadas em uma configuração de malha. Um bloco de lógica complementar implementa uma interface de rede, conectada à porta local da chave. De fato, este bloco contém não somente esta interface, mas também um controlador de Acesso Direto à Memória (\textit{Direct Memory Access} - DMA). A \ref{fig:pe} ilustra os blocos básicos de um PE. O roteamento de pacotes é feito segundo o algoritmo XY e, do ponto de vista da organização e transmissão dos \textit{flits}, eles são distribuídos pela rede para posterior agregação no destino, reconstruindo o pacote. Este modo de chaveamento é chamado \textit{wormhole}, utilizado em muitos modelos de NoC e que, apesar de permitir menor latência no encaminhamento do dado, é fortemente dependente da disponibilidade de conexões físicas disponíveis, entre chaves, ao encaminhamento de um \textit{flit}, aumentando o risco de \textit{deadlock} \cite{Pasricha2008}.
+
+
 
 
 
