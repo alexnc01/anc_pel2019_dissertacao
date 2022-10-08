@@ -175,9 +175,35 @@ Aqui exploramos um pouco mais o algoritmo XY por ser este o implementado pela ch
 	\label{fig:roteamentoxy}
 \end{figure}
 
-Se um recurso em (0,0) produz uma mensagem para consumo de um outro em (2,2), a rota computada (\textit{a priori}) levará os pacotes atinentes à mensagem refluirem pela porta Leste da origem e serem comutados das portas Oeste a Leste das chaves em (1,0) e (2,0), ``fazendo uma travessia em X'' até a ordenada correspondente à posição do destino. Em seguinda, uma ``volta'' é feita e cada pacote será roteado pela porta Norte da chave em (2,0), ser roteado das portas Sul a Norte na chave em (2,1) e, finalmente, chegar à porta Sul de (2,2), completando a ``travessia em Y'' e chegando ao seu destino. Uma observação importante é que estas travessias podem ser feitas nos sentidos ``positivo'' ou ``negativo'' dos eixos, desde que observada a sua ordem: primeiro a travessia em X e, depois, em Y.
+Se um recurso em (0,0) produz uma mensagem para consumo de um outro em (2,2), a rota computada (\textit{a priori}) levará os pacotes atinentes à mensagem refluirem pela porta Leste da origem e serem comutados das portas Oeste a Leste das chaves em (1,0) e (2,0), ``fazendo uma travessia em X'' até a ordenada correspondente à posição do destino. Em seguinda, uma ``volta'' é feita e cada pacote será roteado pela porta Norte da chave em (2,0), ser roteado das portas Sul a Norte na chave em (2,1) e, finalmente, chegar à porta Sul de (2,2), completando a ``travessia em Y'' e chegando ao seu destino. Uma observação importante é que estas travessias podem ser feitas nos sentidos ``positivo'' ou ``negativo'' dos eixos, desde que observada a sua ordem: primeiro a travessia em X e, depois, em Y. 
 
-De implementação simples, o algoritmo de roteamento XY é extremamente popular e a base de outros que vieram a contornar algumas de suas deficiências, como a forte dependência das condições operacionais das chaves nas rotas pré-computadas, incluindo seu grau de congestionamento. Por outro lado, havendo recursos a produzir e despachar, via chave associada, uma quantidade relativamente grande de mensagens, bem como um outro a receber um volume de mensagens grande em relação a outros, implicará grande tráfego e provável congestionamento em chaves que lhes sejam ortogonais porque as rotas computadas com o algoritmo XY tenderão a reusá-las. Em nosso exemplo, um suposto regime intenso de emissão de mensagens de (0,0) a (2,2) tenderá, sem considerarmos qualquer outro fator, a ocupar e, talvez, congestionar as portas Oeste e Leste da chave em (1,0), Oeste e Norte daquela em (2,0) e Sul e Norte de (2,1), além das portas Leste de (0,0) e Sul de (2,2) que, sendo esta uma NoC do tipo direta, pressupõe que as chaves se prestam à conexão do recurso à rede e, também, a roteamento em geral, na NoC.
+De implementação simples, o algoritmo de roteamento XY é extremamente popular e a base de outros que vieram a contornar algumas de suas deficiências, como a forte dependência das condições operacionais das chaves nas rotas pré-computadas, incluindo seu grau de congestionamento. Ocorre que, havendo recursos a produzir e despachar, via chave associada, uma quantidade relativamente grande de mensagens, bem como um outro a receber um volume de mensagens grande em relação a outros, implicará grande tráfego e provável congestionamento em chaves que lhes sejam ortogonais porque as rotas computadas com o algoritmo XY tenderão a reusá-las. Em nosso exemplo, um suposto regime intenso de emissão de mensagens de (0,0) a (2,2) tenderá, sem considerarmos qualquer outro fator, a ocupar e, talvez, congestionar as portas Oeste e Leste da chave em (1,0), Oeste e Norte daquela em (2,0) e Sul e Norte de (2,1), além das portas Leste de (0,0) e Sul de (2,2) que, sendo esta uma NoC do tipo direta, pressupõe que as chaves se prestam à conexão do recurso à rede e, também, a roteamento em geral, na NoC. De maneira geral, o algoritmo tem como contrapartida não tirar proveito pleno das possibilidades de roteamento decorrentes da NoC. Seja $(X_{e}, Y_{e})$ a posição da chave, na malha 2D, a emitir um pacote, e $(X_{r}, Y_{r})$, seu destino. Temos que:
+
+\vspace{3mm}
+\begin{algorithm}[H]
+	\Entrada{ $(X_{e}, Y_{e}) , (X_{r}, Y_{r})$  - coordenadas das chaves emissora e receptora}
+	\Saida{$(X_{i}, Y_{i})$  - posição da chave intermediária a receber o pacote}
+	\Inicio{
+		$(X_{i}, Y_{i}) \leftarrow (X_{e}, Y_{e})$ \\
+		\Enqto{$X_{i} \neq X_{r}$}{
+			\Selec{o valor de $X_{i}$} {
+				\lCaso{$X_{i} < X_{r}$} {$X_{i} \leftarrow X_{i} + 1$} 
+				\lOutro{$X_{i} \leftarrow X_{i} - 1$}
+			}
+			Transmita o pacote a $(X_{i}, Y_{i})$;
+		}	
+		Transmita o pacote a $(X_{i}, Y_{i})$; \\
+		\Enqto{$Y_{i} \neq Y_{r}$}{
+			\Selec{o valor de $Y_{i}$} {
+				\lCaso{$Y_{i} < Y_{r}$} {$Y_{i} \leftarrow Y_{i} + 1$}
+				\lOutro{$Y_{i} \leftarrow Y_{i} - 1$}
+			}
+			Transmita o pacote a $(X_{i}, Y_{i})$;
+		}
+		Transmita o pacote a $(X_{i}, Y_{i})$; - aqui, chegamos à chave receptora.\\
+	}
+	\caption{Algoritmo de roteamento XY}
+\end{algorithm}
 
 
 
@@ -186,7 +212,15 @@ De implementação simples, o algoritmo de roteamento XY é extremamente popular e 
 \label{sec:sobreMEMPHIS}
 
 % TODO: mencionar micro-kernels
-A implementação de nosso experimento foi feita sobre uma plataforma de simulação de nome MEMPHIS (\textit{Many-core Modeling Platform for Heterogenous SoCs}). A plataforma MEMPHIS é uma contribuição do Grupo de Apoio ao Projeto de Hardware (GAPH) da Pontifícia Universidade Católica do Rio Grande do Sul (PUCRS) \cite{Ruaro2019}. Distribuída de forma livre sob uma licença GPL, a MEMPHIS implementa um sistema \textit{many-core} onde é possível lançar mão de \textit{hardware} definido \textit{a priori} em VHDL ou SystemC para a definição de um MPSoC (\textit{Multiprocessor System on Chip}). Neste MPSoC, o sistema de comunicação que interconecta Elementos Processadores e periféricos, se houver, é uma NoC de topologia Malha 2D. A MEMPHIS é distribuída com uma coleção de ferramentas para o apoio ao desenvolvimento de aplicações para execução na plataforma, incluindo um \textit{debugger} gráfico.
+A implementação de nosso experimento foi feita sobre uma plataforma de simulação de nome MEMPHIS (\textit{Many-core Modeling Platform for Heterogenous SoCs}). A plataforma MEMPHIS é uma contribuição do Grupo de Apoio ao Projeto de Hardware (GAPH) da Pontifícia Universidade Católica do Rio Grande do Sul (PUCRS) \cite{Ruaro2019}. Distribuída de forma livre sob uma licença GPL, a MEMPHIS implementa um sistema \textit{many-core} onde é possível lançar mão de \textit{hardware} definido \textit{a priori} em VHDL ou SystemC para a definição de um MPSoC (\textit{Multiprocessor System on Chip}). Neste MPSoC, o sistema de comunicação que interconecta Elementos Processadores e periféricos, se houver, é uma NoC de topologia Malha 2D. A MEMPHIS é distribuída com uma coleção de ferramentas para o apoio ao desenvolvimento de aplicações para execução na plataforma, incluindo um \textit{debugger} gráfico, mostrado em \ref{fig:memphisdebugger}.
+
+\begin{figure}[!ht]
+	\centering
+	\includegraphics[width=0.7\linewidth]{Cap_RedesIntraChip/figures/MemphisDebugger}
+	\caption[Debugger, uma ferramenta de apoio ao uso da Memphis]{Debugger, uma ferramenta de apoio ao uso da Memphis}
+	\label{fig:memphisdebugger}
+\end{figure}
+
 
 % TODO: desenvolver mais!
 A MEMPHIS, por sua vez, deriva de um outro projeto do GAPH, de nome HEMPS (\textit{HERMES Multiprocessor System on Chip}). Proposta em 2009 \cite{Carara2009}, a HEMPS foi concebida como uma plataforma de simulação que pudesse gerar modelos em VHDL que podem ser usados em processos de síntese diretamente. A contribuição da MEMPHIS é a possibilidade de emular um sistema heterogêneo, enquanto a HEMPS objetivava implementar SoCs homogêneos.
@@ -201,23 +235,20 @@ Os Elementos Processadores (\textit{Processing Element} - PE) podem ser consider
 	\label{fig:pe}
 \end{figure}
 
-Sobre as chaves de interconexão agregadas aos PEs, estas são implementados com o HERMES, interligadas em uma configuração de malha. Um bloco de lógica complementar implementa uma interface de rede, conectada à porta local da chave. De fato, este bloco contém não somente esta interface, mas também um controlador de Acesso Direto à Memória (\textit{Direct Memory Access} - DMA). A \ref{fig:pe} ilustra os blocos básicos de um PE. O roteamento de pacotes é feito segundo o algoritmo XY e, do ponto de vista da organização e transmissão dos \textit{flits}, eles são distribuídos pela rede para posterior agregação no destino, reconstruindo o pacote. Este modo de chaveamento é chamado \textit{wormhole}, utilizado em muitos modelos de NoC e que, apesar de permitir menor latência no encaminhamento do dado, é fortemente dependente da disponibilidade de conexões físicas disponíveis, entre chaves, ao encaminhamento de um \textit{flit}, aumentando o risco de \textit{deadlock} \cite{Pasricha2008}.
+Sobre as chaves de interconexão agregadas aos PEs, estas são implementados com a HERMES, interligadas em uma configuração de malha. Um bloco de lógica complementar implementa uma interface de rede, conectada à porta local da chave. De fato, este bloco contém não somente esta interface, mas também um controlador de Acesso Direto à Memória (\textit{Direct Memory Access} - DMA). A \ref{fig:pe} ilustra os blocos básicos de um PE. O roteamento de pacotes é feito segundo o algoritmo XY e, do ponto de vista da organização e transmissão dos \textit{flits}, eles são distribuídos pela rede para posterior agregação no destino, reconstruindo o pacote. Este modo de chaveamento é chamado \textit{wormhole}, utilizado em muitos modelos de NoC e que, apesar de permitir menor latência no encaminhamento do dado, é fortemente dependente da disponibilidade de conexões físicas disponíveis, entre chaves, ao encaminhamento de um \textit{flit}, aumentando o risco de \textit{deadlock} \cite{Pasricha2008}.
 
+Dentre os parâmetros atinentes à NoC que se pode configurar, na MEMPHIS, há as dimensões da malha, a quantidade de \textit{buffers} por chave e, também, o tamanho dos \textit{clusters} de chaves, se o usuário quiser operar desta forma. 
 
+Além dos recursos, é possível especificar, em SystemC ou VHDL, periféricos, como um dispositivo de entrada e saída ou uma memória externa ao MPSoC. Estes periféricos devem ser conectados, necessariamente, a uma chave nos bordos da MPSoC. Há um periférico que precisa ser obrigatoriamente conectado ao sistema, o AppInjector, responsável pela injeção da carga dos recursos de processamento, notadamente os PEs. Por carga, entendemos aqui os programas que serão alocados aos PEs, chamados tarefas. As tarefas são desenvolvidas e compiladas visando os dispositivos presentes no sistema, à semelhança do que faríamos com MPSoCs físicos. Se as tarefas devem executar em PEs calcados na CPU Plasma, o compilador utilizado pode ser um \textit{cross-compiler} para arquiteturas MIPS.
 
+As tarefas, como explicávamos, são a carga dos PEs, os programas que efetivamente executarão como parte de uma aplicação. Uma aplicação, no escopo da MEMPHIS, é uma coleção de tarefas que implementam suas funcionalidades básicas e que podem ser executadas em paralelo. Há um mecanismo, implementado por meio de uma Interface de Programação de Aplicações (\textit{Application Programming Interface} - API) que permite não somente à tarefa interagir com a plataforma MEMPHIS, tomando dados de relógio (um contador de pulsos de \textit{clock} propagados na MPSoC, em verdade) e ecoar mensagens que são registradas em arquivos de log associados aos PEs como, e principalmente, trocar mensagens com outras tarefas da aplicação. Por \textit{default}, as aplicações constituem domínios fechados de comunicação; significa que uma tarefa só pode trocar mensagens com outras sob a mesma aplicação. Um outro aspecto importante é que as transações de comunicação precisam ser feitas, em código, enunciando os nomes das tarefas em execução na MPSoC, o que implica dizer que é requisito, para iniciarmos uma transação de comunicação na MEMPHIS, que a tarefa consumidora esteja instanciada e rodando, não sendo possível buferizar mensagens para tarefas que ainda não estão instanciadas na MPSoC.
 
-
-
-
-\subsection{\underline{Sobre a alocação dinâmica de Tarefas na SoC}}
-
-
-
+No concernente à alocação de tarefas na MPSoC, há dois modos de trabalho possíveis, na MEMPHIS. É possível especificar, explicitamente, que tarefa deve ser alocada a qual PE, este por sua vez conectado a um nó da rede. A alternativa é deixar que a MEMPHIS faça a alocação das tarefas por si. Neste caso, a MEMPHIS aloca as tarefas aos PEs usando, unicamente, a ordem alfabética atinente aos nomes das tarefas, ``clusterizando-as'' de acordo com a aplicação e afastando-as tanto quanto seja possível. As tarefas de uma mesma aplicação, no entanto, são agrupadas e o algoritmo usado na alocação destas tarefas aos PEs é a Busca em Diamante (\textit{Diamond Search} - DS), o que ajuda a evitar, de antemão, o alinhamento de PEs executando tarefas da mesma aplicação em colunas e linhas, algo eventualmente benéfico em cenários de uso do algoritmo de roteamento XY.
 
 
 \section*{\textbf{Conclusão}}
 
-
+As redes intra-chip, objeto de considerável interesse e investimento, mais do que uma opção de interconexão de blocos em sistemas embutidos, são ferramentas que vieram a resolver problemas múltiplos que assolaram pesadamente a indústria de sistemas microprocessados há duas décadas, tornando-se ainda um importante habilitador em termos de possibilidades construtivas e no desenvolvimento de novos produtos. Grosso modo, as redes intra-chip trazem ao projeto da pastilha conceitos de conectividade já maduros porque frequentemente os mesmos aplicados em sistemas como redes de computadores. Por outro lado, em um momento em que a densidade de transistores em circuitos integrados é alta a ponto de permitir trazer à pastilha os recursos computacionais que outrora precisavam de uma sala, é interessante e um alento constatar que, mais do que uma metáfora, chegamos ao ponto em que mesmo a rede, hoje, está posta na pastilha.
 
 
 
