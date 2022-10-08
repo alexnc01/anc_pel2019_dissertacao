@@ -166,6 +166,20 @@ E dentre os algoritmos de roteamento dinâmico, seriam exemplos:
 
 
 \subsection{\underline{Sobre o algoritmo XY de roteamento de pacotes}}
+Aqui exploramos um pouco mais o algoritmo XY por ser este o implementado pela chave de interconexão HERMES. O algoritmo XY considera que as chaves estão dispostas em topologia malha 2D, implicando dizer que uma chave pode ter até quatro vizinhas, às quais se conectará por meio das quatro portas cujos nomes convencionados seriam Norte, Oeste, Sul e Leste. Considera-se também que uma chave pode ser indicada, no SoC, por suas coordenadas em eixos que nomeamos X, paralelo a um segmento de reta imaginário ligando as portas Leste e Oeste de uma chave e com sentido positivo na direção Leste, e um eixo Y, paralelo a um outro segmento imaginário de reta ligando as portas Norte e Sul de uma chave, sentido positivo na direção Norte. A \ref{fig:roteamentoxy} é uma representação gráfica de uma suposta NoC com 12 chaves dispostas em uma malha 2D 4x3. Arbitramos que a origem de nosso sistema cartesiano imaginário é a posição da chave mais a sudoeste no SoC, cujo endereço grafamos como (0,0).
+
+\begin{figure}[!ht]
+	\centering
+	\includegraphics[width=0.6\linewidth]{Cap_RedesIntraChip/figures/roteamentoXY}
+	\caption[Representação de uma malha 2D e de um pacote sob roteamento XY]{Representação de uma malha 2D e de um pacote sob roteamento XY}
+	\label{fig:roteamentoxy}
+\end{figure}
+
+Se um recurso em (0,0) produz uma mensagem para consumo de um outro em (2,2), a rota computada (\textit{a priori}) levará os pacotes atinentes à mensagem refluirem pela porta Leste da origem e serem comutados das portas Oeste a Leste das chaves em (1,0) e (2,0), ``fazendo uma travessia em X'' até a ordenada correspondente à posição do destino. Em seguinda, uma ``volta'' é feita e cada pacote será roteado pela porta Norte da chave em (2,0), ser roteado das portas Sul a Norte na chave em (2,1) e, finalmente, chegar à porta Sul de (2,2), completando a ``travessia em Y'' e chegando ao seu destino. Uma observação importante é que estas travessias podem ser feitas nos sentidos ``positivo'' ou ``negativo'' dos eixos, desde que observada a sua ordem: primeiro a travessia em X e, depois, em Y.
+
+De implementação simples, o algoritmo de roteamento XY é extremamente popular e a base de outros que vieram a contornar algumas de suas deficiências, como a forte dependência das condições operacionais das chaves nas rotas pré-computadas, incluindo seu grau de congestionamento. Por outro lado, havendo recursos a produzir e despachar, via chave associada, uma quantidade relativamente grande de mensagens, bem como um outro a receber um volume de mensagens grande em relação a outros, implicará grande tráfego e provável congestionamento em chaves que lhes sejam ortogonais porque as rotas computadas com o algoritmo XY tenderão a reusá-las. Em nosso exemplo, um suposto regime intenso de emissão de mensagens de (0,0) a (2,2) tenderá, sem considerarmos qualquer outro fator, a ocupar e, talvez, congestionar as portas Oeste e Leste da chave em (1,0), Oeste e Norte daquela em (2,0) e Sul e Norte de (2,1), além das portas Leste de (0,0) e Sul de (2,2) que, sendo esta uma NoC do tipo direta, pressupõe que as chaves se prestam à conexão do recurso à rede e, também, a roteamento em geral, na NoC.
+
+
 
 
 \section{\textbf{Acerca da plataforma MEMPHIS}}
