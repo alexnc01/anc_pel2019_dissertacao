@@ -148,28 +148,21 @@ Algoritmos estáticos tendem a ser populares não somente porque são mais fáceis d
 	\item \textit{Negative-first} \cite{kariniemi2005arbitration}: constrói rotas priorizando passos em ``direções negativas'', em uma malha 2D (convencionalmente, as conectadas pelas portas Oeste e Sul da chave).
 	\item Valiant's Random \cite{dally2004principles}: constrói rotas randomizando a escolha de chaves intermediárias no caminho como forma de obter uma melhor distribuição de tráfego.
 	\item ALOAS \cite{kim2005arbitration}: procura fazer com que as chaves computem previamente decisões de arbítrio como forma de acelerar o encaminhamento de pacotes, visando obter melhoria em latência, na NoC.
-	% \item Adaptável à topologia \cite{bartic2005topology}: % TODO: é uma metodologia?
 	\item Inundação probabilística \cite{pirretti2004fault}: abordagem visando obter robustez fazendo com que uma chave, em uma malha ortogonal, emita cópias dos pacotes às suas vizinhas, porém mediante sorteio a uma probabilidade arbitrária e fixa.
 	\item Inundação dirigida \cite{pirretti2004fault}: variação do algoritmo de inundação probabilística, onde a probabilidade de que um vizinho da chave emissora seja sorteado para que se emita a ele uma cópia do pacote é função do custo estimado do caminho ao destino da mensagem, e não um valor arbitrário e fixo.
-	\item Redundant Random walk \cite{pirretti2004fault}: baseado nos algoritmos de inundação probabilística e dirigida, visa diminuir o tráfego intenso criado pela abordagem de inundação associando às portas da chave (e as chaves vizinhas correspondentes) diferentes valores de probabilidade para o sorteio para o encaminhamento de cópias do pacote.
+	\item Redundant Random Walk \cite{pirretti2004fault}: baseado nos algoritmos de inundação probabilística e dirigida, visa diminuir o tráfego intenso criado por estes associando às portas da chave (conectadas às chaves suas vizinhas) diferentes valores de probabilidade para o sorteio para o encaminhamento de cópias do pacote.
 \end{itemize}
 
-Dentre os algoritmos dinâmicos, podemos destacar:
+E dentre os algoritmos de roteamento dinâmico, seriam exemplos:
 
 \begin{itemize}
-	\item Minimamente adaptativo \cite{dally2004principles}
-	\item Completamente adaptativo \cite{dally2004principles}
-	\item \textit{Congestion Look-ahead} \cite{kim2005low}
-	\item \textit{Turnaround-turnback} \cite{adriahantenaina2003spin}
-	\item \textit{Turnback when possible} \cite{kariniemi2005arbitration}
-	\item IVAL \cite{kariniemi2005arbitration}
-	\item 2TURN \cite{kariniemi2005arbitration}
-	\item Q \cite{majer2005packet}
-	\item \textit{Odd-even} \cite{hu2004dyad}
-	\item \textit{Slack-time aware} \cite{andreasson2005slack}
-	\item Batata quente \cite{feige1992exact}
+	\item \textit{Turnaround-turnback} \cite{adriahantenaina2003spin}: o algoritmo de roteamento criado para a NoC SPIN, indireta e baseada numa topologia Fat Tree onde as chaves que são antecessoras comuns das fontes e dos destinos dos pacotes têm a prerrogativa de realizar seu roteamento.
+	\item \textit{Turnback when possible} - TBWP \cite{kariniemi2005arbitration}: baseado no Turnaround-turnback, o TBWP permite que níveis superiores às chaves antecessoras comuns a fontes e destinos dos pacotes sejam examinadas, caso o enlace desta chave antecessora ao ramo onde está o destino do pacote esteja ocupado.
+	\item Q \cite{majer2005packet}: prevê comportamento adaptativo em função do estado de congestionamento das chaves vizinhas e testes de diferentes políticas de roteamento, visando determinar uma estratégia ótima no concernente à minimização da latência, na NoC.
+	\item \textit{Odd-even} \cite{hu2004dyad}: algoritmo que procura prevenir \textit{deadlocks} ajustando as regras para encaminhamento de pacotes a depender das coordenadas da chave, em uma malha 2D.
+	\item \textit{Slack-time aware} \cite{andreasson2005slack}: algoritmo que busca otimizar o uso de banda reservada a serviços prioritários e que esteja ociosa na retransmissão de pacotes associados a serviços de prioridade mais baixa e, por isso, submetidos a políticas de ``melhor esforço''.
+	\item Batata quente \cite{feige1992exact}: algoritmo que pressupõe não haver buferização em chaves intermediárias, de modo que os \textit{flits} recebidos por uma chave devem ser imediatamente encaminhados.
 \end{itemize}
-
 
 
 \subsection{\underline{Sobre o algoritmo XY de roteamento de pacotes}}
