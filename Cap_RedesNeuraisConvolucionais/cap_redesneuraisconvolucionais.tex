@@ -1,2 +1,45 @@
 \chapter{Redes Neurais Convolucionais}
 \label{chapter:redesneuraisconvolucionais}
+
+Redes Neurais constituem uma classe de algoritmos de aprendizado supervisionado de máquina que se caracterizam por sua relativamente alta acurácia, baixa explicabilidade e grande potencial na identificação de padrões complexos. Acurácia é uma medida objetiva que explica o quanto um modelo preditivo é capaz de acertar um resultado antevisto dado um sinal ou caso de entrada. Explicabilidade é a característica inerente a um modelo preditivo que denota quão fácil é elicitar o conjunto de operações e decisões realizadas internamente pelo modelo para a qual qual uma certa inferência foi feita, dada uma entrada. 
+
+Redes Neurais também se caracterizam pela necessidade de quantidades substanciais de casos de entrada para o seu treinamento, posto que sua mecânica é baseada na submissão de um grande número de transformações lineares e, do mesmo modo, haverá uma considerável quantidade de parâmetros atinentes a essas transformações a definir em tempo de desenvolvimento do modelo.
+
+Há, entretanto, casos de uso onde as Redes Neurais são aplicadas em domínios que implicam casos de entrada com considerável quantidade de dados que, por sua vez, são sujeitos a variações que não deveriam influenciar fortemente as inferências feitas pelo modelo. Figuram aqui domínios como os problemas em Visão Computacional por exemplo, em que os sinais ou casos de entrada são imagens que, por outro lado, podem estar sujeitas a muitos tipos de variação em suas características basais de vídeo sem que isso tenha qualquer importância no caráter semântico dos elementos ali retratados. De outra maneira, uma laranja retratada em uma imagem pouco deveria ter a ver com as condições de iluminação, posição do objeto ou a tonalidade exata da cor da casca no dia em que a imagem foi feita, no concernente à sua condição de ser uma laranja.
+
+Redes Neurais Convolucionais, ou simplesmente Redes Convolucionais (\textit{Convolutional Neural Network} - CNN) são um tipo especializado de rede neural voltada ao processamento de dados que têm uma organização natural em grade. Imagens seriam um exemplo de conjuntos de dados onde seus elementos seriam valores de intensidade ou luminância associados a uma dada posição na estrutura - um \textit{pixel}. Essas redes são ditas convolucionais porque utilizam convoluções, um tipo especial de operação linear, em ao menos uma de suas camadas, em lugar das tradicionais multiplicações de matrizes.  \cite{Goodfellow-et-al-2016}
+
+Convoluções são operações lineares feitas sobre duas funções de uma variável independente definida em $\mathbb{R}$. Seja então a função $s(t)$, definida como a convolução das funções $x(t)$ e $w(i)$. No contexto de CNNs, a função $x$ seria a nossa entrada, enquanto a função $w$ seria o nosso \textit{kernel} e a saída $s$, o nosso mapa de atributos. Grafando de outra maneira:
+
+\[ s(t) = ( x \ast w )(t)  \]
+
+As operações de convolução não somente flexibilizam os usos de uma CNN no concernente às dimensões da estrutura de dados de entrada como, também, vêm a ajudar em três aspectos importantes em aprendizado de máquina: interações esparsas, compartilhamento de parâmetros e representações equivariantes. Interações esparsas dizem respeito ao modo como o uso de um \textit{kernel} de tamanho comparativamente menor que o dado de entrada permite redução de dimensionalidade e esforço computacional, dentre outras vantagens, trocando um suposto esforço de processamento de todos os \textit{pixels} de uma imagem de entrada (que podem ser milhões) a um só tempo pela detecção de atributos como bordas e cantos, e disso fazer os atributos efetivos a processar. Compartilhamento de parâmetros implica o modo como os parâmetros aprendidos e associados às posições dos \textit{kernels} são relativamente poucos em número e, por sua vez, tendem a ser aplicados sobre todos os dados de entrada, constrastando com redes neurais convencionais onde cada parâmetro aprendido é usado uma única vez e, se relacionados aos dados de entrada, servindo a um único elemento deste. Finalmente, equivariância diz respeito ao modo como a saída de um \textit{kernel} variará de forma solícita à entrada; considerando ser uma imagem o dado de entrada, isso faz com que a detecção de atributos seja pouco sensível a translações posto que o \textit{kernel} visitará a região onde o atributo está presente em algum momento de sua execução.  \cite{Goodfellow-et-al-2016}
+
+
+
+\section{\textbf{Detalhes de funcionamento das Redes Neurais Convolucionais}}
+\label{sec:conceitosbasicos}
+
+Muitos algoritmos de aprendizado de máquina implementam, em lugar de convoluções, correlações cruzadas. Correlações cruzadas, no contexto destes algoritmos, cumprem o papel das convoluções embora não apresentem as mesmas propriedades destas, como a comutatividade. Por outro lado, é comum que outras funções, adicionais, estejam associadas à operação de correlação cruzada. \cite{Goodfellow-et-al-2016} A \ref{fig:correlacaocruzada} mostra um exemplo de correlação cruzada.
+
+% TODO: reproduzir a imagem em Goodfellow, figura 9.1
+\begin{figure}[!ht]
+	\centering
+	\includegraphics[width=0.5\linewidth]{Cap_RedesNeuraisConvolucionais/figures/post-it-verde-com-pino-de-desenho_Devo-teUmaImagem}
+	\caption[Um exemplo de correlação cruzada]{Um exemplo de correlação cruzada}
+	\label{fig:correlacaocruzada}
+\end{figure}
+
+% TODO: confrontar o código com este ponto.
+Após as operações de correlação, os valores gerados são submetidos a funções não-lineares, genericamente chamadas funções de ativação. Tal como nos Perceptrons, elementos básicos de uma rede neural, estas funções se prestam à adição de não-linearidade ao processo. A esta conjunção entre a aplicação do \textit{kernel} de maneira a realizar uma correlação cruzada e, depois, submeter este resultado a uma função não-linear de ativação chamamos, genericamente, de etapa de detecção.
+
+Segue-se à detecção uma outra etapa visando resumir seus resultados segundo uma determinada função ou procedimento. A esta etapa chamamos \textit{pooling} que, junto às outras de detecção, implementam as funcionalidades de uma camada convolucional. De outro modo, uma camada convolucional em uma CNN absorverá dados de entrada através dos \textit{kernels} e produzirá sua saída mediante \textit{pooling}. A operação de \textit{pooling} pode ser de tipos diversos, sendo muito comuns resumos do tipo média aritmética simples e \textit{MaxPooling}, uma preleição dos maiores valores dentre os envolvidos na operação.
+
+
+
+
+\section{\textbf{A arquitetura LeNET-5}}
+\label{sec:conceitosbasicos}
+
+\section*{\textbf{Conclusão}}
+\label{sec:conceitosbasicos}
