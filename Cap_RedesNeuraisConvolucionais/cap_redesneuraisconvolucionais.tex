@@ -50,13 +50,57 @@ Segue-se à detecção uma outra etapa visando resumir seus resultados segundo uma 
 \end{figure}
 
 As arquiteturas de CNNs envolvem, como fase terminal, a injeção dos dados produzidos ou processados pelas camadas convolucionais em uma rede neural totalmente conectada (\textit{Multi-layer Perceptron} - MLP). Assim, as camadas convolucionais solucionam a detecção de atributos no dado de entrada e a MLP subsequente se presta a operá-los com fins de classificação ou regressão logística.
-% TODO: estender
+%TODO: estender
+%TODO: explicar unidades (nos filtros)
+%TODO: explicar stride
+%TODO: explicar padding
+%TODO. inserir expressão que calcula o tamanho do mapa de atributos resultante
+
 
 \section{\textbf{A arquitetura LeNET-5}}
 \label{sec:lenet}
 
+A arquitetura de CNN LeNET foi proposta, inicialmente, visando problemas de reconhecimento de escrita - dígitos de 0 a 9 escritos a mão, primariamente. Sua estrutura é mostrada na figura \ref{fig:arquiteturalenet5}. A entrada é uma imagem de dimensões 32x32 pixels, em escala de cinza. A arquitetura compreende sete camadas, duas delas implementando \textit{kernels} deslizantes e seguidas, cada uma, por uma camada de subamostragem, onde operações de \textit{pooling} são efetuadas. \cite{Lecun1998}
 
+\begin{figure}[!ht]
+		\centering
+		\includegraphics[width=0.7\linewidth]{Cap_RedesNeuraisConvolucionais/figures/post-it-verde-com-pino-de-desenho_Devo-teUmaImagem}
+		\caption{A arquitetura LeNET-5}
+		\label{fig:arquiteturalenet5}
+\end{figure}
 
+C1 é uma camada convolucional com seis canais de detecção, cada qual com seu \textit{kernel} e ativações atinentes. São \textit{kernels} de dimensões 5x5 unidades, operando sob \textit{stride} de 1 e \textit{padding}, 0, produzindo mapas de atributos de dimensões 28x28 unidades. Os parâmetros treináveis são, portanto, 25 por \textit{kernel}, mais um de \textit{bias}, perfazendo 156 ao todo.
+
+S2 é uma camada de subamostragem que operará os seis mapas de atributos produzidos por C1, sumarizando-os em regiões 2x2, \textit{padding} igual a 0 e \textit{stride}, 2, fazendo com que estas regiões sejam disjuntas, sem sobreposição. Esses quatro valores tomados dos mapas de atributos são somados, multiplicados por um parâmetro treinável e, em seguida, somados a um valor de \textit{bias} (implicando dizer que haveria, em S2, dois parâmetros treináveis por mapa de atributos processado, perfazendo 12 parâmetros treináveis), sendo o resultado, finalmente, submetido a uma função de ativação que seria, aqui, a função sigmóide. Os seis mapas de atributos produzidos por S2 terão, dada a vizinhança e o \textit{stride}, dimensões 14x14 unidades. 
+
+C3 é uma camada convolucional com 16 canais de detecção cujos kernels têm dimensão de 5x5 unidades, operando com \textit{padding} 0 e \textit{stride} 1, produzindo 16 mapas de atributos de dimensões 10x10 unidades. A proposição original da arquitetura \cite{Lecun1998} sugere que a conexão dos \textit{kernels} aos mapas de atributos entregues por S2 seja deliberadamente incompleta, visando reduzir o número de conexões e tentar induzir a captura de atributos eventualmente complementares por C3, submetendo seus canais de detecção a uma assimetria deliberada. A distribuição de conexões de mapas de S2 a C3 é proposta como na \ref{S2C3-connection}. C3, sob esta estrutura, tem 1516 parâmetros treináveis (contra 2496, se totalmente conectada aos mapas de S2).
+
+\begin{table}[!ht]
+	\centering
+	\caption{Mapeamento proposto de conexões entre S2 and C3}
+	\label{S2C3-connection}
+	\vspace{0pt}
+	\begin{tabular}{ccccccccccccccccc}
+		\hline
+		$S2 | C3$ & 0& 1& 2& 3& 4& 5& 6& 7& 8& 9&10&11&12&13&14&15\\[-2pt] \hline
+		0 & X&  &  &  & X& X& X&  &  & X& X& X& X&  & X& X\\[-3pt]
+		1 & X& X&  &  &  & X& X& X&  &  & X& X& X& X&  & X\\[-3pt]
+		2 & X& X& X&  &  &  & X& X& X&  &  & X&  & X& X& X\\[-3pt]
+		3 &  & X& X& X&  &  &  & X& X& X&  &  & X&  & X& X\\[-3pt]
+		4 &  &  & X& X& X&  &  & X& X& X& X&  & X& X&  & X\\[-3pt]
+		5 &  &  &  & X& X& X&  &  & X& X& X& X&  & X& X& X\\[-3pt] \hline
+	\end{tabular}
+\end{table}
+
+S4 é uma camada de subamostragem que operará os dezesseis mapas de atributos gerados por C3, sob vizinhanças disjuntas de 2x2 unidades, a \textit{stride} 2 e \textit{padding}, 0. É funcionalmente semelhante a S2, portanto, sendo a função de ativação proposta, igualmente, a sigmóide. Gerará 16 mapas de atributos de dimensões 5x5 unidades. Havendo dois parâmetros treináveis por mapa de atributos de entrada, tal como em S2, temos que haverá, aqui, 32 parâmetros treinados.
+
+C5 é uma camada convolucional com 120 canais de detecção com \textit{kernels} de dimensões 5x5 unidades, operando os 16 mapas de atributos supridos por S4. Uma vez que os \textit{kernels} em C5 têm a mesma dimensão dos mapas de atributos que recebe de S4, temos que esse \textit{kernel} não é deslizante, que o mapa consequente tem dimensões 1x1 unidade e que C5 seria, por assim dizer, ``totalmente conectada'', ainda que tipificada como uma camada convolucional. Sobre esse último aspecto, a justificativa original é a de que este caráter aparente de C5 que a faz funcionalmente similar a uma MLP cuja entrada seriam os $16 \times 5 \times 5 = 400$ atributos entregues por S4 deixa de existir se fizermos os mapas de S4 maiores em consequência de incrementos no tamanho dos dados de entrada, da CNN. \cite{Lecun1998} De todo modo, C5 entrega 120 mapas de atributos de dimensões 1x1 unidades e o número de parâmetros treináveis é $120 \times (5 \times 5 + 1) = 48120$. A soma de 1 aos parâmetros associados ao \textit{kernel} refere-se ao \textit{bias}.
+
+F6 é uma camada totalmente conectada a C5, havendo 84 Perceptrons conectados aos 120 atributos (em verdade, mapas de atributos de dimensões 1x1) recebidos de lá. Aqui, a função de ativação proposta é a Função de Base Radial Euclidiana (\textit{Euclidean Radial Basis Function} - RBF) e sua saída, 84 atributos. O número de parâmetros treináveis será, então, $120 \times 84 + 84 = 10164$, sendo o acréscimo de 84 parâmetros a este cálculo, referente aos \textit{bias} dos 84 Perceptrons nesta camada.
+
+Finalmente, OUTPUT é uma camada totalmente conectada aos 84 atributos gerados por F6, sendo composta por dez Perceptrons cujas funções de ativação propostas seriam a Tangente Hiperbólico. Aqui, o uso de dez Perceptrons se justifica pela intenção primária da LeNET-5, quando proposta, em ser uma arquitetura orientada à identificação dos dígitos de 0 a 9, redigidos à mão. Aqui, portanto, as saídas dos Perceptrons estarão associadas à probabilidade inferida pela CNN de que a imagem de entrada refira-se ao dígito ou à classe especificamente associada àquele Perceptron. Em termos de número de parâmetros treináveis, teríamos $84 \times 10 + 10 = 850$.
+
+Esta estrutura pode se mostrar diferente, a depender da implementação específica. Funções de ativação e tamanhos de estruturas de dados de entrada e mapas de atributos podem mudar, a depender das necessidades do projetista. 
 
 \section*{\textbf{Conclusão}}
 \label{sec:conclusao}
