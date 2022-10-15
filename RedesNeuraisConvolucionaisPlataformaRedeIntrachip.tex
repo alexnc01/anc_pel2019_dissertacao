@@ -16,6 +16,7 @@
 \usepackage{subcaption}
 \usepackage[portuguese, ruled, lined]{algorithm2e}
 \usepackage{algorithmic}
+\usepackage[alf]{abntex2cite}
 
 \newtheorem{example}{Exemplo}%[chapter]
 \theoremstyle{plain}
@@ -26,12 +27,12 @@
 \begin{document}
 
 \thispagestyle{empty}\input{./Anexos/Capa}
-% \pagebreak\thispagestyle{empty}\input{./Anexos/FolhaDeRosto}
-% \pagebreak\thispagestyle{empty}\input{./Anexos/FolhaDeAprovacao}
-% \pagebreak\thispagestyle{empty}\input{./Anexos/Agradecimento}
-% \pagebreak\thispagestyle{empty}\input{./Anexos/Epigrafe}
-% \pagebreak\thispagestyle{empty}\input{./Anexos/Resumo}
-% \pagebreak\thispagestyle{empty}\input{./Anexos/Abstract}
+%\pagebreak\thispagestyle{empty}\input{./Anexos/FolhaDeRosto}
+%\pagebreak\thispagestyle{empty}\input{./Anexos/FolhaDeAprovacao}
+%\pagebreak\thispagestyle{empty}\input{./Anexos/Agradecimento}
+%\pagebreak\thispagestyle{empty}\input{./Anexos/Epigrafe}
+%\pagebreak\thispagestyle{empty}\input{./Anexos/Resumo}
+%\pagebreak\thispagestyle{empty}\input{./Anexos/Abstract}
 
 \fancypagestyle{plain}{
 \fancyhf{} % clear all header and footer fields
@@ -44,7 +45,7 @@
 \def\listfigurename{LISTA DE FIGURAS}\listoffigures
 \def\listtablename{LISTA DE TABELAS}\listoftables
 \input{./Anexos/ListaDeSiglas.tex}
-%\def\contentsname{SUMÁRIO}\tableofcontents
+\def\contentsname{SUMÁRIO}\tableofcontents
 
 \fancypagestyle{plain}{
 \fancyhf{} % clear all header and footer fields
@@ -69,7 +70,7 @@
 
 \pagebreak
 \addcontentsline{toc}{chapter}{\hspace{1.7cm}\bfseries CONCLUSÃO}
-% \input{./Anexos/conclusao.tex}
+%\input{./Anexos/conclusao.tex}
 
 \pagebreak
 \addcontentsline{toc}{chapter}{\hspace{1.7cm}\bfseries REFERÊNCIAS}
