@@ -144,6 +144,38 @@
 	series = {SPAA 2003}
 }
 
+@inproceedings{Sze2017,
+	abstract = {Machine learning plays a critical role in extracting meaningful information out of the zetabytes of sensor data collected every day. For some applications, the goal is to analyze and understand the data to identify trends (e.g., surveillance, portable/wearable electronics); in other applications, the goal is to take immediate action based the data (e.g., robotics/drones, self-driving cars, smart Internet of Things). For many of these applications, local embedded processing near the sensor is preferred over the cloud due to privacy or latency concerns, or hmitations in the communication bandwidth. However, at the sensor there are often stringent constraints on energy consumption and cost in addition to throughput and accuracy requirements. Furthermore, flexibility is often required such that the processing can be adapted for different applications or environments (e.g., update the weights and model in the classifier). In many applications, machine learning often involves transforming the input data into a higher dimensional space, which, along with programmable weights, increases data movement and consequently energy consumption. In this paper, we will discuss how these challenges can be addressed at various levels of hardware design ranging from architecture, hardware-friendly algorithms, mixed-signal circuits, and advanced technologies (including memories and sensors).},
+	archivePrefix = {arXiv},
+	arxivId = {1612.07625},
+	author = {Sze, Vivienne and Chen, Yu-Hsin Hsin and Emer, Joel and Suleiman, Amr and Zhang, Zhengdong and Einer, Joel and Suleiman, Amr and Zhang, Zhengdong},
+	booktitle = {2018 IEEE Cust. Integr. Circuits Conf.},
+	doi = {10.1109/CICC.2018.8357072},
+	eprint = {1612.07625},
+	file = {:home/alexnc/Insync/AlexandreNCardoso_GmailCom/_estudos/UERJ/PEL/_literatura/_papers/1612.07625.pdf:pdf},
+	isbn = {9781509051915},
+	issn = {08865930},
+	pages = {1--8},
+	title = {{Hardware for machine learning: Challenges and opportunities}},
+	volume = {2017-April},
+	year = {2018}
+}
+
+@inproceedings{Suseela2012,
+	abstract = {Low-level design parameters - such as router micro-architecture, switching techniques and packet sizes - have a huge impact on performance and cost of Network on Chip (NoC) implementation. This work proposes a router micro-architecture that has a mechanism for buffer structure, allocation, and arbitration, which minimizes latency, area overhead of the router, and power consumption. The proposed router micro-architecture can be adapted to various switching techniques used in current NoC implementations, and is independent of the topology. The architecture was developed, simulated, and synthesized using hardware description language (HDL). The performance of the architecture was evaluated for hotspot congestion scenarios and compared to classical router micro-architectures. Compared to classical router micro-architectures, this architecture achieves better performance for area, latency and power. {\textcopyright} 2012 IEEE.},
+	author = {Suseela, Jaya and Muthukumar, Venkatesan},
+	booktitle = {2012 Ninth Int. Conf. Inf. Technol. - New Gener.},
+	doi = {10.1109/ITNG.2012.117},
+	isbn = {978-1-4673-0798-7},
+	keywords = {Input buffer allocation,NoC,Virtual Channel,loopback,router mincro-architecture},
+	month = {apr},
+	pages = {534--539},
+	publisher = {IEEE},
+	title = {{Loopback Virtual Channel Router Architecture for Network on Chip}},
+	url = {http://ieeexplore.ieee.org/document/6209228/},
+	year = {2012}
+}
+
 % =======================
 % Article
 % =======================
@@ -326,6 +358,160 @@
 	publisher={APS}
 }
 
+@article{Mittal2018,
+	abstract = {Deep convolutional neural networks (CNNs) have recently shown very high accuracy in a wide range of cognitive tasks, and due to this, they have received significant interest from the researchers. Given the high computational demands of CNNs, custom hardware accelerators are vital for boosting their performance. The high energy efficiency, computing capabilities and reconfigurability of FPGA make it a promising platform for hardware acceleration of CNNs. In this paper, we present a survey of techniques for implementing and optimizing CNN algorithms on FPGA. We organize the works in several categories to bring out their similarities and differences. This paper is expected to be useful for researchers in the area of artificial intelligence, hardware architecture and system design.},
+	author = {Mittal, Sparsh},
+	doi = {10.1007/s00521-018-3761-1},
+	issn = {14333058},
+	journal = {Neural Comput. Appl.},
+	keywords = {Binarized NN,Convolutional NN (CNN),Deep learning,FPGA,Hardware architecture for machine learning,Low power,Neural network (NN),Parallelization,Reconfigurable computing},
+	number = {4},
+	pages = {1109--1139},
+	title = {{A survey of FPGA-based accelerators for convolutional neural networks}},
+	volume = {32},
+	year = {2020}
+}
+
+@article{Li2020,
+	abstract = {The state-of-the-art convolutional neural networks (CNNs) have been widely applied to many deep neural networks models. As the model becomes more accurate, both the number of computation and the data accesses are significantly increased. The proposed design uses the row stationary with network-on-chip and the fast convolution algorithm in process elements to reduce the number of computation and data accesses simultaneously. The experimental evaluation which using the CNN layers of VGG-16 with a batch size of three shows that the proposed design is more energy-efficient than the state-of-the-art work. The proposed design improves the total GOPs of the algorithm by 1.497 times and reduces the on-chip memory and off-chip memory accesses by 1.07 and 1.46 times than prior work, respectively.},
+	author = {Li, W. J. and Ruan, S. J. and Yang, D. S.},
+	doi = {10.1049/el.2019.4188},
+	file = {:home/alexnc/.local/share/data/Mendeley Ltd./Mendeley Desktop/Downloaded/Li, Ruan, Yang - 2020 - Implementation of energy-efficient fast convolution algorithm for deep convolutional neural networks based on FP.pdf:pdf},
+	issn = {00135194},
+	journal = {Electron. Lett.},
+	keywords = {convolution,field programmable gate arrays,pdf auto-generated using review},
+	mendeley-groups = {FPGA},
+	number = {10},
+	pages = {485--488},
+	title = {{Implementation of energy-efficient fast convolution algorithm for deep convolutional neural networks based on FPGA}},
+	volume = {56},
+	year = {2020}
+}
+
+@article{Ovtcharov2015,
+	abstract = {Recent breakthroughs in the development of multi-layer convolutional neural networks have led to stateof-the-art improvements in the accuracy of non-trivial recognition tasks such as large-category image classification and automatic speech recognition. These many-layered neural networks are large, complex, and require substantial computing resources to train and evaluate. Unfortunately, these demands come at an inopportune moment due to the recent slowing of gains in commodity processor performance. Hardware specialization in the form of GPGPUs, FPGAs, and ASICs1 offers a promising path towards major leaps in processing capability while achieving high energy efficiency. To harness specialization, an effort is underway at Microsoft to accelerate Deep Convolutional Neural Networks (CNN) using servers augmented with FPGAs—similar to the hardware that is being integrated into some of Microsoft's datacenters. Initial efforts to implement a single-node CNN accelerator on a mid-range FPGA show significant promise, resulting in respectable performance relative to prior FPGA designs and high-end GPGPUs, at a fraction of the power. In the future, combining multiple FPGAs over a low-latency communication fabric offers further opportunity to train and evaluate models of unprecedented size and quality.},
+	author = {Ovtcharov, Kalin and Ruwase, Olatunji and Kim, Joo-young and Fowers, Jeremy and Strauss, Karin and Chung, Eric S},
+	journal = {Microsoft Res. Whitepaper},
+	pages = {3--6},
+	title = {{Accelerating Deep Convolutional Neural Networks Using Specialized Hardware}},
+	url = {http://research-srv.microsoft.com/pubs/240715/CNN Whitepaper.pdf},
+	year = {2015}
+}
+
+@article{Shawahna2019,
+	abstract = {Due to recent advances in digital technologies, and availability of credible data, an area of artificial intelligence, deep learning, has emerged and has demonstrated its ability and effectiveness in solving complex learning problems not possible before. In particular, convolutional neural networks (CNNs) have demonstrated their effectiveness in the image detection and recognition applications. However, they require intensive CPU operations and memory bandwidth that make general CPUs fail to achieve the desired performance levels. Consequently, hardware accelerators that use application-specific integrated circuits, field-programmable gate arrays (FPGAs), and graphic processing units have been employed to improve the throughput of CNNs. More precisely, FPGAs have been recently adopted for accelerating the implementation of deep learning networks due to their ability to maximize parallelism and their energy efficiency. In this paper, we review the recent existing techniques for accelerating deep learning networks on FPGAs. We highlight the key features employed by the various techniques for improving the acceleration performance. In addition, we provide recommendations for enhancing the utilization of FPGAs for CNNs acceleration. The techniques investigated in this paper represent the recent trends in the FPGA-based accelerators of deep learning networks. Thus, this paper is expected to direct the future advances on efficient hardware accelerators and to be useful for deep learning researchers.},
+	archivePrefix = {arXiv},
+	arxivId = {1901.00121},
+	author = {Shawahna, Ahmad and Sait, Sadiq M and El-Maleh, Aiman},
+	doi = {10.1109/ACCESS.2018.2890150},
+	eprint = {1901.00121},
+	issn = {21693536},
+	journal = {IEEE Access},
+	keywords = {Adaptable architectures,convolutional neural networks (CNNs),deep learning,dynamic reconfiguration,energy-efficient architecture,field programmable gate arrays (FPGAs),hardware accelerator,machine learning,neural networks,optimization,parallel computer architecture,reconfigurable computing},
+	pages = {7823--7859},
+	title = {{FPGA-Based accelerators of deep learning networks for learning and classification: A review}},
+	url = {https://ieeexplore.ieee.org/document/8594633/},
+	volume = {7},
+	year = {2019}
+}
+
+@article{Venkataraman2019,
+	abstract = {Network on Chip (NoC) is a communication sub-system formed among the Intellectual Property (IP) cores in System on Chip (SoC). Routers, Links and network interface are the main components of Application SpecificNetworks-On-Chip(ASNoC).As the number of cores increases, the communication demand between the cores also raised insystem on chip. Especially, routers are the main reason for the power consumption in network on chip. In this paper, an Ant Lion Optimization (ALO) based reliable custom topology is proposed in order to reduce the power consumption, area with high speed. Normally, custom topology uses less number of routers than the regular topology. The planned work includes the design of router and ALO based reliable custom topology. Xilinx ISE design suite 14.5 is used for the design and validation of proposed method. From the implementation result, proposed topology is operated with low power and less area and high speed. The performance of flip flops, LUTs, Slices and frequency are shown in result section. When compared with other existing techniques our proposed method gives better outcomes.},
+	author = {Venkataraman, N L and Kumar, R},
+	doi = {10.1016/j.comnet.2019.03.014},
+	file = {:home/alexnc/Insync/AlexandreNCardoso_GmailCom/_estudos/UERJ/PEL/_PROJETO/_literatura/_papers/_paraDepois/1-s2.0-S1389128618307254-main (2).pdf:pdf},
+	issn = {13891286},
+	journal = {Comput. Networks},
+	keywords = {Ant Lino Optimization (ALO),Application SpecificNetworks-On-Chip (ASNoC),Cross bar switch,Custom topology,Header decoder,Ping Lock Arbiter (PLA),Router},
+	pages = {69--76},
+	publisher = {Elsevier B.V.},
+	title = {{Design and analysis of application specific network on chip for reliable custom topology}},
+	volume = {158},
+	year = {2019}
+}
+
+@article{Yang2019,
+	abstract = {Spin-Torque Transfer Magnetic RAM (STT-RAM), one of the emerging nonvolatile memory (NVM) technologies explored as the replacement for SRAM memory architectures, is particularly promising due to the fast access speed, high integration density, and zero standby power consumption. Recently, hybrid deigns with SRAM and STT-RAM buffers for routers in Network-on-Chip (NoC) systems have been widely implemented to maximize the mutually complementary characteristics of different memory technologies, and leverage the efficiency of intra-router latency and system power consumption. With the realization of Processing-in-Memory enabled by STT-RAM, in this paper, we novelly offload the execution from processors to the STT-RAM based on-chip routers to improve the application performance. On top of the hybrid buffer design in routers, we further present system-level approaches, including an ILP model and polynomial-Time heuristic algorithms, to fine-Tune the application mapping and scheduling on NoCs, with the objectives of improving system performance-energy efficiency. Network overhead caused by flit conflict in conventional communication circumstances can be ideally avoided by computing the contended flits in intermediate routers; meanwhile, the pressure of heavy workload on processors can be relieved by transferring partial operations to routers, such that network latency and system power consumption can be significantly reduced. Experimental results demonstrate that application schedule length and system energy consumption can be reduced by 35.62, 32.87 percent on average, respectively, in extensive evaluation experiments on PARSEC benchmark applications. In particular, the achievements of application performance and energy efficiency, averagely 36.44 and 33.19 percent, for the CNN application AlexNet have verified the practicability and effectiveness of our presented approaches.},
+	author = {Yang, Lei and Liu, Weichen and Guan, Nan and Dutt, Nikil},
+	doi = {10.1109/TC.2018.2864749},
+	issn = {0018-9340},
+	journal = {IEEE Trans. Comput.},
+	keywords = {Network-on-Chip (NoC),STT-RAM,application mapping and scheduling,in-router-buffer computation},
+	number = {8},
+	pages = {1174--1189},
+	title = {{Optimal Application Mapping and Scheduling for Network-on-Chips with Computation in STT-RAM Based Router}},
+	url = {https://ieeexplore.ieee.org/document/8432053/},
+	volume = {68},
+	year = {2019}
+}
+
+@article{Choi2018,
+	abstract = {Convolutional Neural Networks (CNNs) have shown a great deal of success in diverse application domains including computer vision, speech recognition, and natural language processing. However, as the size of datasets and the depth of neural network architectures continue to grow, it is imperative to design high-performance and energy-efficient computing hardware for training CNNs. In this paper, we consider the problem of designing specialized CPU-GPU based heterogeneous manycore systems for energy-efficient training of CNNs. It has already been shown that the typical on-chip communication infrastructures employed in conventional CPU-GPU based heterogeneous manycore platforms are unable to handle both CPU and GPU communication requirements efficiently. To address this issue, we first analyze the on-chip traffic patterns that arise from the computational processes associated with training two deep CNN architectures, namely, LeNet and CDBNet, to perform image classification. By leveraging this knowledge, we design a hybrid Network-on-Chip (NoC) architecture, which consists of both wireline and wireless links, to improve the performance of CPU-GPU based heterogeneous manycore platforms running the above-mentioned CNN training workloads. The proposed NoC achieves 1.8× reduction in network latency and improves the network throughput by a factor of 2.2 for training CNNs, when compared to a highly-optimized wireline mesh NoC. For the considered CNN workloads, these network-level improvements translate into 25 percent savings in full-system energy-delay-product (EDP). This demonstrates that the proposed hybrid NoC for heterogeneous manycore architectures is capable of significantly accelerating training of CNNs while remaining energy-efficient.},
+	author = {Choi, Wonje and Duraisamy, Karthi and Kim, Ryan Gary and Doppa, Janardhan Rao and Pande, Partha Pratim and Marculescu, Diana and Marculescu, Radu},
+	doi = {10.1109/TC.2017.2777863},
+	issn = {0018-9340},
+	journal = {IEEE Trans. Comput.},
+	keywords = {DEA,Deep learning,Energy-efficient computing,Heterogeneous architectures,Manycore systems,Network-on-chip,System-on-chip,Tax Administration,Wireless communication,voluntary compliance},
+	number = {5},
+	pages = {672--686},
+	title = {{On-Chip Communication Network for Efficient Training of Deep Convolutional Networks on Heterogeneous Manycore Systems}},
+	url = {https://ieeexplore.ieee.org/document/8119941/},
+	volume = {67},
+	year = {2018}
+}
+
+@article{M.Wanjari2015,
+	abstract = {Network-on-Chip (NoC) is an advance design method of communication network into System-on-Chip (SoC). It provides solution to the problems of traditional bus-based SoC. It is widely considered that NoC will take the place of traditional bus-based design and will meet the communication requirements of next SoC design. A router is the key component and called as the communication backbone in NoC. This paper presents NoC router architecture which has low latency and requires less area. The design is implemented in VHDL and simulated in Xilinx ISE Design Suite 13.1.},
+	author = {M.Wanjari, Minakshi and Agrawal, Pankaj and {V. Kshirsagar}, R},
+	doi = {10.5120/20139-2238},
+	issn = {09758887},
+	journal = {Int. J. Comput. Appl.},
+	keywords = {element,fig 1,generic noc architecture,network interface,network-on-chip,ni,noc,pe,processing,soc,system-on-chip,vc,virtual channel},
+	number = {4},
+	pages = {18--21},
+	title = {{Design of NoC Router Architecture using VHDL}},
+	url = {http://research.ijcaonline.org/volume115/number4/pxc3902238.pdf},
+	volume = {115},
+	year = {2015}
+}
+
+@article{Carara2008,
+	abstract = {For almost a decade now, Network on Chip (NoC) concepts have evolved to provide an interesting alternative to more traditional intrachip communication architectures (e.g. shared busses) for the design of complex Systems on Chip (SoCs). A considerable number of NoC proposals are available, focusing on different sets of optimization aspects, related to specific classes of applications. Each such application employs a NoC as part of its underlying implementation infrastructure. Many of the mentioned optimization aspects target results such as Quality of Service (QoS) achievement and/or power consumption reduction. On the other hand, the use of NoCs brings about the solution of new design problems, such to the choice of synchronization method to employ between NoC routers and application modules mapping. Although the availability of NoC structures is already rather ample, some design choices are at base of many, if not most, NoC proposals. These include the use of wormhole packet switching and virtual channels. This work pledges against this practice. It discusses trade-offs of using circuit or packet switching, arguing in favor the use of the former with fixed size packets (cells). Quantitative data supports the argumentation. Also, the work proposes and justifies replacing the use of virtual channels by replicated channels, based on the abundance of wires in current and expected deep sub-micron technologies. Finally, the work proposes a transmission method coupling the use of session layer structures to circuit switching to better support application implementation. The main reported result is the availability of a router with reduced latency and area, a communication architecture adapted for high-performance applications.},
+	author = {Carara, Everton and Calazans, Ney and Moraes, Fernando},
+	issn = {18071953},
+	journal = {J. Integr. Circuits Syst.},
+	keywords = {Networks on chip,Session layer,Switching modes,Virtual channels},
+	number = {1},
+	pages = {23--31},
+	title = {{A new router architecture for high-performance intrachip networks}},
+	volume = {3},
+	year = {2008}
+}
+
+@article{Dally1992,
+	abstract = {Network throughput can be increased by dividing the buffer storage associated with each network channel into several virtual channels [11]. Each physical channel is associated with several small queues, virtual channels, rather than a single deep queue. The virtual channels associated with one physical channel are allocated independently but compete with each other for physical bandwidth. Virtual channels decouple buffer resources from transmission resources. This decoupling allows active messages to pass blocked messages using network bandwidth that would otherwise be left idle. This paper studies the performance of networks using virtual channels using both analysis and simulation. These studies show that virtual channels increase network throughput, by a factor of 4 for 10-stage networks, and reduce the dependence of throughput on the depth of the network. {\textcopyright} 1992 IEEE},
+	author = {Dally, William J.},
+	doi = {10.1109/71.127260},
+	issn = {10459219},
+	journal = {IEEE Trans. Parallel Distrib. Syst.},
+	keywords = {communication networks,concurrent computing,flow control},
+	title = {{Virtual-Channel Flow Control}},
+	year = {1992}
+}
+
+@article{Abba2017,
+	abstract = {This research paper proposes a bio-inspired self-aware fault-tolerant routing protocol for network-on-chip architecture using particle swarm optimization (PSO), which considers synchronous, asynchronous, and self-organizing communication mechanisms to intelligently load-balance the traffic on the entire network in the presence of faulty components. By way of experimentation and simulation, this study demonstrates that the proposed scheme can converge to a global optimum, minimal routing path in real time, in the presence of network congestion and faulty routers and links. The basic PSO algorithm was improved to implement the proposed routing scheme, named bio-inspired self-aware fault-tolerant routing protocol (BISFTRP). This scheme uses the synchronous, asynchronous, and self-organizing features of PSO to create a global routing table and intelligent adaptation, which gives rise to scalable, real-time, and dynamic routing decisions with high throughput, low latency, and minimum power consumption. A cycle-accurate simulation system to demonstrate the flexibility and efficiency of the proposed scheme is used. Comparison results with state-of-the-art fault-tolerant routing algorithms show that the BISFTRP routing protocol achieves high routing performance without routing oscillations and throughput degradation. Furthermore, the hardware implementation results show that the BISFTRP router achieves an efficient area and power utilization, compared with state-of-the-art routers.},
+	author = {Abba, Sani and Lee, Jeong A},
+	doi = {10.1016/j.micpro.2017.04.003},
+	issn = {01419331},
+	journal = {Microprocess. Microsyst.},
+	keywords = {Bio-inspired self-aware fault-tolerant routing pro,Intelligent adaptation,Network-on-chip (NoC),Particle Swarm Optimization (PSO),self-organization},
+	pages = {1339--1351},
+	publisher = {Elsevier B.V.},
+	title = {{Bio-inspired self-aware fault-tolerant routing protocol for network-on-chip architectures using Particle Swarm Optimization}},
+	volume = {51},
+	year = {2017}
+}
 
 
 % =======================
