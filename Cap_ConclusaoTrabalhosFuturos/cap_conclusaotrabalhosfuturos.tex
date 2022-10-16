@@ -1,6 +1,14 @@
-\chapter{Conclusão e Trabalhos Futuros}
+\chapter{Últimas Considerações e Trabalhos Futuros}
 \label{chapter:conclusao}
 
+\section{\textbf{Últimas Considerações}}
+A solução de um problema computacional qualquer, quando a intenção é a busca por desempenho ótimo, passa por um processo iterativo de planejamento, implementação e testes que pode iniciar de um protótipo ``canônico'' e simples, porém implica subsequentes e constantes questionamentos visando identificar onde há recursos de computação ociosos, tarefas paralelizáveis e operações que poderiam ser simplificadas, trocadas ou eliminadas. 
+
+Além disso, um exame minucioso sobre o problema e a plataforma preleita para resolvê-lo pode auxiliar na identificação de oportunidades de melhoria e otimização. Em uma CNN, por exemplo, é possível tirar proveito do fato de que \textit{kernels}, correlações cruzadas associadas e a subamostragem que se segue constituírem um ``canal'' onde haverá um fluxo de dados operados sem dependência do trabalho de outros arranjos idênticos em uma mesma camada convolucional, fazendo destas um problema ``embaraçosamente paralelo'' e, deste modo, passível de paralelização.
+
+Por outro lado, a própria NoC, para além das vantagens que lhe são naturais e sobre as quais dissertamos aqui - interconexão de módulos descomplicada, roteamento melhorado e, em alguns casos, adaptativo de tráfego, ideias em comunicação de dados maduras advindas do ``mundo extra-chip'' - pode oferecer vantagens menos evidentes. A buferização de \textit{flits}, por exemplo, pode se tornar um aliado importante quando se tenta fazer uso de obliteração de latência: uma tarefa em execução em um PE pode emitir mensagens a outras tarefas de sua aplicação e imediatamente seguir seu trabalho, se uma resposta imediata não for exigida. No caso de uma CNN, isso é frequentemente possível, posto que as tarefas podem simplesmente ``inundar'' o sistema com mensagens contendo os dados necessários às tarefas subsequentes em um fluxo de dados bem definido e unidirecional.
+
+Finalmente, é importante considerar aspectos laterais do problema, buscando clareza sobre o que é necessário fazer de modo a subsidiar a solução de todo o ferramental necessário à computação atinente. No caso de modelos em Aprendizado de Máquina, o suporte a tipos numéricos de ponto flutuante e aspectos variados de cálculo infinitesimal se tornam importantes e, quando não há suporte em \textit{hardware} ou uma camada de \textit{software} que provisione esse suporte \textit{a priori}, essas tratativas precisam ser consideradas e implementadas ainda em fases preliminares do trabalho, com rigor no concernente à precisão e atenção a compromissos de desempenho, posto que serão basilares ao longo de todo o projeto.
 
 \section{\textbf{Acerca de tipos numéricos e precisão, na MEMPHIS}}
 
