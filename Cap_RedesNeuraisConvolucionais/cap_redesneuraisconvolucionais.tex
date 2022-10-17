@@ -1,11 +1,115 @@
 \chapter{Redes Neurais Convolucionais}
 \label{chapter:redesneuraisconvolucionais}
 
-Redes Neurais constituem uma classe de algoritmos de aprendizado supervisionado de máquina que se caracterizam por sua relativamente alta acurácia, baixa explicabilidade e grande potencial na identificação de padrões complexos. Acurácia é uma medida objetiva que explica o quanto um modelo preditivo é capaz de acertar um resultado antevisto dado um sinal ou caso de entrada. Explicabilidade é a característica inerente a um modelo preditivo que denota quão fácil é elicitar o conjunto de operações e decisões realizadas internamente pelo modelo para a qual qual uma certa inferência foi feita, dada uma entrada. 
+O surgimento das Redes Neurais Artificiais (RNA) constituiu um marco importante na fase contemporânea do campo de estudo nomeado Aprendizado de Máquina. Entretanto são as Redes Neurais Convolucionais a técnica de aprendizado de máquina que melhor mimetiza a neurologia humana e todo o processo de extração e refino de semântica a partir de estímulos complexos. Neste capítulo, falamos um pouco sobre os conceitos básicos de RNAs e Redes Neurais Convolucionais, para depois discorrermos sobre a arquitetura que estudamos especificamente em nosso trabalho, a LeNET-5.
+
+\section{\textbf{Conceitos básicos}}
+\label{sec:conceitosbasicos}
+
+Redes Neurais constituem uma classe de algoritmos de aprendizado supervisionado de máquina que se caracteriza por sua relativamente alta acurácia, baixa explicabilidade e grande potencial na identificação de padrões complexos. Acurácia é uma medida objetiva que explica o quanto um modelo preditivo é capaz de acertar um resultado antevisto dado um sinal ou caso de entrada. Explicabilidade é a característica inerente a um modelo preditivo que denota quão fácil é elicitar o conjunto de operações e decisões realizadas internamente pelo modelo para a qual qual uma certa inferência foi feita, dada uma entrada. 
+
+O elemento básico de uma RNA é o Perceptron, uma estrutura lógica inspirada em neurônios reais, cuja estrutura básica é mostrada na \ref{rosenblatt_perceptron}. 
+
+	\vspace{5mm}
+	\begin{figure}[!ht]
+	\centering		
+	\begin{tikzpicture}
+	[
+	node distance=3mm and 20mm, >=stealth, auto,
+	circulogrande/.style={circle, draw=black!90, fill=black!10, very thick, minimum size=7mm},
+	circulopequeno/.style={circle, draw=black!90, fill=black!10, very thick, minimum size=3mm},
+	quadrado/.style={rectangle, draw=black!90, fill=black!10, very thick, minimum size=7mm},
+	]
+	
+	\node[circulogrande, label={[align=center] \scriptsize f.transferência}]  (combinador)                              {\Huge $\Sigma$};
+	\node[quadrado, label={[align=center] \scriptsize f.ativação}]       (ativacao)  [right=10mm of combinador]      {\Huge $\varphi$};
+	\node[circulopequeno, label={[align=center] \scriptsize pesos}] (w1j)          [above left=of combinador] {$w_{1j}$};
+	\node[circulopequeno] (w2j)          [below=of w1j] {$w_{2j}$};
+	\node[circulopequeno] (w3j)          [below=of w2j] {$w_{3j}$};
+	\node[circulopequeno] (wnj)          [below=7mm of w3j] {$w_{nj}$};
+	\node at ($(w3j)!.45!(wnj)$) {\vdots};
+	\node[draw=none,fill=none] (x1) [left=10mm of w1j] {$x_1$};
+	\node[draw=none,fill=none] (x2) [left=10mm of w2j] {$x_2$};
+	\node[draw=none,fill=none] (x3) [left=10mm of w3j] {$x_3$};
+	\node[draw=none,fill=none] (xn) [left=10mm of wnj] {$x_n$};
+	\node at ($(x3)!.45!(xn)$) {\vdots};
+	\node[draw=none,fill=none, label=below: \scriptsize (bias)] (tetaj) [below=10mm of combinador] {$x_0 \cdot w_{0j}$};
+	\node[draw=none,fill=none, label=below: \scriptsize (saída)] (yj) [right=10mm of ativacao] {$y_j$};
+	
+	\draw[->] (combinador) -- (ativacao)  node[midway,above] {u} ;
+	\draw[->] (w1j) -- (combinador);
+	\draw[->] (w2j) -- (combinador);
+	\draw[->] (w3j) -- (combinador);
+	\draw[->] (wnj) -- (combinador);
+	
+	\draw[->] (x1) -- (w1j);
+	\draw[->] (x2) -- (w2j);
+	\draw[->] (x3) -- (w3j);
+	\draw[->] (xn) -- (wnj);
+	
+	\draw[->] (tetaj) -- (combinador) ;
+	\draw[->] (ativacao) -- (yj) ;
+	
+	\end{tikzpicture}		
+
+	\caption[Um Perceptron de Rosenblatt]{Um Perceptron de Rosenblatt}
+	\label{rosenblatt_perceptron}
+\end{figure}
+
+Grosso modo, um Perceptron combina linearmente um conjunto de entradas, submetendo este resultado a uma função não-linear, gerando sua saída. Conforme explica \cite{Silva2010}, é originalmente chamado ``Perceptron de Rosenblatt'' por conta da pessoa que o desenvolveu e primeiro implementou, Frank Rosenblatt, baseado no trabalho em Cibernética de Walter Pitts e Warren McCulloch ainda na década de 1940 \cite{mcculloch1943logical}. Os sinais $x_{n}$ que compõem a entrada são multiplicados pelos pesos $w_{nj}$ para serem posteriormente combinados segundo uma função de transferência - frequentemente, uma soma. O resultado desta combinação, por vezes chamado ``energia de ativação'' ($u$), é então submetido a uma função não-linear $\varphi$ que, a depender de sua entrada, gerará uma saída específica. A idéia da função não-linear é produzir, como saída $y_{j}$, um ``impulso'' a ser propagado adiante desde que haja energia de ativação suficiente. De outra maneira, o Perceptron ``disparará'' a depender da combinação dos valores ponderados de entrada. Os valores de $w_{nj}$ são os parâmetros ditos ``treináveis'', definidos, como o nome sugere, na fase de treinamento.
+
+Há uma componente especial inserida nesta combinação linear, grafada como $x_0 \cdot w_{0j}$. Esta componente é chamada limiar de ativação. Esta componente se presta a ajustar o Perceptron, definindo o quanto de energia de ativação é necessário para sensibilizar o Perceptron e produzir um ``impulso'' em $y_{j}$. O parâmetro treinável, ou peso, $w_{0j}$, recebe o nome especial de bias. Já a componente $x_{0}$ é frequentemente estática.
+
+A função de ativação $\varphi$, por sua vez, pode ser customizada no desenvolvimento da RNA, havendo alguns tipos ditos ``clássicos''. As funções de ativação podem ser do tipo parcial ou totalmente diferenciáveis \cite{Silva2010}. A \ref{tab:funcoesativacaototalmentediferenciaveis} mostra exemplos de funções totalmente diferenciáveis. A \ref{tab:funcoesativacaoparcialmentediferenciaveis}, contém exemplos de funções parcialmente diferenciáveis.
+
+
+% TODO: resolver a formatação destas tabelas!
+
+\begin{table}[!ht]
+	\centering
+	\caption{Alguns exemplos de funções de ativação totalmente diferenciáveis}
+	\label{tab:funcoesativacaototalmentediferenciaveis}
+	\begin{tabular}{l|c|p{55mm}}	
+		\toprule
+		Tipo & Plotagem & Equação \\
+		\midrule
+		Identidade & \includegraphics[width=.2\linewidth]{Cap_RedesNeuraisConvolucionais/figures/funcativ_Identidade.png}&  $ \displaystyle f(u) = u$ \\
+		\midrule
+		Logística & \includegraphics[width=.2\linewidth]{Cap_RedesNeuraisConvolucionais/figures/funcativ_Logistica.png}&  $ \displaystyle f(u) = \frac{1}{1 + e^{-u}}$ \\
+		\midrule
+		Tangente Hiperbólica & \includegraphics[width=.2\linewidth]{Cap_RedesNeuraisConvolucionais/figures/funcativ_tanh.png}&  $ \displaystyle f(u) = tanh(u) = \frac{2}{1 + e^{-2x}} - 1$ \\
+		\midrule
+		Arcotangente & \includegraphics[width=.2\linewidth]{Cap_RedesNeuraisConvolucionais/figures/funcativ_arctan.png}&  $ \displaystyle f(u) = tan^{-1}(u) $ \\
+		\midrule
+		Softplus & \includegraphics[width=.2\linewidth]{Cap_RedesNeuraisConvolucionais/figures/funcativ_softplus.png} & $ f(u) = log_{e} (1 + e^{x})$ \\
+		\midrule
+		Gaussiana & \includegraphics[width=.2\linewidth]{Cap_RedesNeuraisConvolucionais/figures/funcativ_gaussiana.png} & $ f(u) = e^{\frac{-(u - c)^2}{2 \sigma ^{2}}}$ onde $c$ é a média da distribuição gaussiana de probabilidade e $\sigma$, o desvio padrão. \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+	\centering
+	\caption{Alguns exemplos de funções de ativação parcialmente diferenciáveis}
+	\label{tab:funcoesativacaoparcialmentediferenciaveis}
+	\begin{tabular}{l|c|p{55mm}}	
+		\toprule
+		Tipo & Plotagem & Equação \\
+		\midrule
+		Degrau & \includegraphics[width=.2\linewidth]{Cap_RedesNeuraisConvolucionais/figures/funcativ_degrau.png} & $ \displaystyle f(u) = \left\{ \begin{array}{l} 0 \Leftarrow u < 0 \\ 1 \Leftarrow u \geq 0 \end{array} \right. $ \\
+		\midrule
+		Linear Retificada (ReLu)& \includegraphics[width=.2\linewidth]{Cap_RedesNeuraisConvolucionais/figures/funcativ_relu.png} & $ \displaystyle f(u) = \left\{ \begin{array}{l} 0 \Leftarrow u < 0 \\ u \Leftarrow u \geq 0 \end{array} \right. $ \\
+		\midrule
+		Linear Retificada Paramétrica (PReLU)& \includegraphics[width=.2\linewidth]{Cap_RedesNeuraisConvolucionais/figures/funcativ_prelu.png} & $ \displaystyle f(u) = \left\{ \begin{array}{l} \alpha u \Leftarrow u < 0 \\ u \Leftarrow u \geq 0 \end{array} \right. $ \\
+		\midrule
+		Exponencial Linear (ELU) & \includegraphics[width=.2\linewidth]{Cap_RedesNeuraisConvolucionais/figures/funcativ_elu.png} & $ \displaystyle f(u) = \left\{ \begin{array}{l} \alpha (e^{x} - 1) \Leftarrow u < 0 \\ u \Leftarrow u \geq 0 \end{array} \right. $\\
+		\bottomrule
+	\end{tabular}
+\end{table}
 
 Redes Neurais também se caracterizam pela necessidade de quantidades substanciais de casos de entrada para o seu treinamento, posto que sua mecânica é baseada na submissão de um grande número de transformações lineares que, por sua vez, implicam em uma considerável quantidade de parâmetros, atinentes a essas transformações, a definir em tempo de desenvolvimento (especificamente no ``treinamento'') do modelo.
 
-Há, entretanto, casos de uso onde as Redes Neurais são aplicadas em domínios que implicam casos ou dados de entrada eventualmente estruturados porém volumosos que, por sua vez, são sujeitos a variações que não deveriam influenciar fortemente as inferências feitas pelo modelo. Figuram aqui domínios como os problemas em Visão Computacional por exemplo, em que os sinais ou casos de entrada são imagens que, por outro lado, podem estar sujeitas a muitos tipos de variação em suas características basais de vídeo sem que isso tenha qualquer importância no caráter semântico dos elementos ali retratados. De outra maneira, e à semelhança da maneira bem sucedida como um cérebro humano opera com a Visão, uma laranja retratada em uma imagem pouco deveria ter a ver com as condições de iluminação, posição do objeto ou a tonalidade exata da cor da casca no dia em que a imagem foi feita, no concernente à sua condição de ser uma fruta do tipo laranja.
+Há, entretanto, casos de uso onde as Redes Neurais são aplicadas em cenários que implicam casos ou dados de entrada eventualmente estruturados porém volumosos que, por sua vez, são sujeitos a variações que não deveriam influenciar fortemente as inferências feitas pelo modelo. Figuram aqui domínios como os problemas em Visão Computacional por exemplo, em que os sinais ou casos de entrada são imagens que, por outro lado, podem estar sujeitas a muitos tipos de variação em suas características basais de vídeo sem que isso tenha qualquer importância no caráter semântico dos elementos ali retratados. De outra maneira, e à semelhança da maneira bem sucedida como um cérebro humano opera com a Visão, uma laranja retratada em uma imagem pouco deveria ter a ver com as condições de iluminação, posição do objeto ou a tonalidade exata da cor da casca no dia em que a imagem foi feita, no concernente à sua condição de ser uma fruta do tipo laranja.
 
 De fato, ao pensarmos em dados estruturados em grade, como imagens, não é possível raciocinar sobre eles como meros vetores de dados de entrada. Sendo imagens o exemplo, há que a adjacência dos \textit{pixels} importa. Deste modo, fôssemos construir uma rede neural do tipo totalmente conectada para o processamento de imagens, pouco importará se a rede foi treinada com outras imagens ``não-perturbadas'' ou com outras cujos \textit{pixels} foram embaralhados. Além disso, a depender do tamanho desta imagem de entrada, o número de parâmetros treináveis, ou ``pesos'' associados a esta rede neural, tende a ser bem alto, implicando a necessidade de haver uma quantidade muito grande de casos - imagens - para treinamento do modelo, e muita capacidade computacional alocada ao seu treinamento. \cite{russel2010}. 
 
@@ -61,7 +165,7 @@ As arquiteturas de CNNs envolvem, como fase terminal, a injeção dos dados produz
 \section{\textbf{A arquitetura LeNET-5}}
 \label{sec:lenet}
 
-A arquitetura de CNN LeNET foi proposta, inicialmente, visando problemas de reconhecimento de escrita - dígitos de 0 a 9 escritos a mão, primariamente. Sua estrutura é mostrada na figura \ref{fig:arquiteturalenet5}. A entrada é uma imagem de dimensões 32x32 \textit{pixels}, em escala de cinza. A arquitetura compreende sete camadas, duas delas implementando \textit{kernels} deslizantes e seguidas, cada uma, por uma camada de subamostragem, onde operações de \textit{pooling} são efetuadas. \cite{Lecun1998}
+A arquitetura de CNN LeNET-5 foi proposta, inicialmente, visando problemas de reconhecimento de escrita - dígitos de 0 a 9 escritos a mão, primariamente. Sua estrutura é mostrada na figura \ref{fig:arquiteturalenet5}. A entrada é uma imagem de dimensões 32x32 \textit{pixels}, em escala de cinza. A arquitetura compreende sete camadas, duas delas implementando \textit{kernels} deslizantes e seguidas, cada uma, por uma camada de subamostragem, onde operações de \textit{pooling} são efetuadas. \cite{Lecun1998}
 
 \begin{figure}[!ht]
 		\centering

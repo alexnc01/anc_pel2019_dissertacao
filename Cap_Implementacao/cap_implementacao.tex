@@ -85,25 +85,18 @@ Uma vez identificados os blocos funcionais que compõem uma CNN, podemos buscar r
 %TODO: checar definição de Canais
 Aqui, cabe definir o conceito de Canais, no contexto de uma CNN. Canais são entidades atinentes à visão de uma CNN no concernente a seus fluxos de dados e seriam estruturas, no âmbito de uma camada convolucional, compostas por blocos funcionais dispostos em série, produzindo e consumindo dados entre si. Podemos entender que um Canal deterá, minimamente, um Kernel deslizante e um bloco de Subamostragem, além de blocos de Aquisição e Emissão de Dados, para interfaceamento. Aqui, entendemos que um Canal será uma estrutura transversal às camadas da CNN porque implica agrupamento de blocos funcionais em uma camada convolucional e, também, em uma camada de subamostragem subsequente - camadas diferentes, portanto. Também há que um Canal pode, potencialmente, operar como um \textit{pipeline}, pois seus blocos funcionais constituintes não necessariamente precisam esperar a conclusão de todo o trabalho de outros blocos que os antecedem se os dados atinentes a resultados parciais puderem efluir destes ao longo do processo. A \ref{fig:estrutura-Canais} mostra o arranjo de blocos de Kernel deslizante, Subamostragem e de interface (Aquisição e Emissão de Dados).
 
-\begin{figure}[ht]
+\begin{figure}[!ht]
 	\centering
-	\includegraphics[width=0.3\linewidth]{Cap_Implementacao/figures/post-it-verde-com-pino-de-desenho_Devo-teUmaImagem}
+	\includegraphics[width=0.9\linewidth]{Cap_Implementacao/figures/canais.png}
 	\caption[Estrutura de Canal. Os Canais são estruturas transversais de dados e implicam blocos funcionais serializados.]{Os Canais são estruturas tranversais de dados e implicam blocos funcionais serializados.}
 	\label{fig:estrutura-Canais}
 \end{figure}
 
-Ocorre que uma camada convolucional (e uma camada de subamostragem subsequente, quando existente) pode implicar não apenas em um, mas em vários Canais que, no entanto, por deterem, cada um destes, suas próprias instâncias dos blocos funcionais mencionados, e também por não haver relação de produção e consumo de dados entre instâncias de blocos funcionais em Canais diferentes, permite-nos intuir que é possível executar a estrutura constituinte de um Canal na forma de uma Tarefa independente, induzindo entendermos que é possível, então, executar os Canais em paralelo. Os Canais, por sua vez, serão consumidores e/ou produtores de dados entre si, cabendo aos blocos de Aquisição e Emissão de Dados o interfaceamento entre eles. Os blocos de Aquisição de Dados se responsabilizarão, ainda, pela organização dos dados emitidos pelos Canais que lhe são produtores de fluxos de dados, na CNN. A \ref{fig:estruturaCNN-CanaisParalelos} mostra um conjunto de Canais com seus respectivos blocos funcionais, com especial ênfase nos blocos de interfaceamento (Aquisição e Emissão de Dados). 
+Ocorre que uma camada convolucional (e uma camada de subamostragem subsequente, quando existente) pode implicar não apenas em um, mas em vários Canais que, no entanto, por deterem, cada um destes, suas próprias instâncias dos blocos funcionais mencionados, e também por não haver relação de produção e consumo de dados entre instâncias de blocos funcionais em Canais diferentes, permite-nos intuir que é possível executar a estrutura constituinte de um Canal na forma de uma Tarefa independente, induzindo entendermos que é possível, então, executar os Canais em paralelo. Os Canais, por sua vez, serão consumidores e/ou produtores de dados entre si, cabendo aos blocos de Aquisição e Emissão de Dados o interfaceamento entre eles. Os blocos de Aquisição de Dados se responsabilizarão, ainda, pela organização dos dados emitidos pelos Canais que lhe são produtores de fluxos de dados, na CNN. 
 
-\begin{figure}[ht]
-	\centering
-	\includegraphics[width=0.3\linewidth]{Cap_Implementacao/figures/post-it-verde-com-pino-de-desenho_Devo-teUmaImagem}
-	\caption[Arranjo de blocos funcionais de modo a constituir uma tarefa.]{Arranjo de blocos funcionais de modo a constituir uma tarefa.}
-	\label{fig:estruturaCNN-CanaisParalelos}
-\end{figure}
+Na \ref{fig:dependenciadados}, vemos como os principais blocos funcionais da CNN se relacionam, entre camadas, no concernente à dependência de dados (um importante balizador no projeto de uma versão do experimento que explore paralelismo). De fato, o entendimento, aqui, é que a dependência de dados entre blocos funcionais como os de Kernel Deslizante e de Subamostragem se deve ao fato de que os \textit{kernels} em C3 e C5 necessitam dos mapas de atributos gerados por todas as instâncias de S2 e S4, respectivamente. O mesmo acontece com F6, onde cada Perceptron ali instanciado utilizará atributos contribuídos por todas as instâncias de \textit{kernels} de C5.
 
-Já na \ref{fig:dependenciadados}, vemos como os principais blocos funcionais da CNN se relacionam, entre camadas, no concernente à dependência de dados (um importante balizador no projeto de uma versão do experimento que explore paralelismo). De fato, o entendimento, aqui, é que a dependência de dados entre blocos funcionais como os de Kernel Deslizante e de Subamostragem se deve ao fato de que os \textit{kernels} em C3 e C5 necessitam dos mapas de atributos gerados por todas as instâncias de S2 e S4, respectivamente. O mesmo acontece com F6, onde cada Perceptron ali instanciado utilizará atributos contribuídos por todas as instâncias de \textit{kernels} de C5.
-
-\begin{figure} [ht]
+\begin{figure} [!ht]
 	\centering
 	\includegraphics[width=0.99\linewidth]{Cap_Implementacao/figures/DependenciaDados}
 	\caption[Dependência de dados entre blocos funcionais.]{Dependência de dados entre blocos funcionais.}
@@ -117,7 +110,7 @@ Por outro lado, da parte da tarefa produtora, não é necessário aguardar que todo
 
 \begin{figure}[ht]
 	\centering
-	\includegraphics[width=0.3\linewidth]{Cap_Implementacao/figures/post-it-verde-com-pino-de-desenho_Devo-teUmaImagem}
+	\includegraphics[width=0.7\linewidth]{Cap_Implementacao/figures/kernelSobreDadosIncompletos.png}
 	\caption[O \textit{kernel} pode ser executado sobre um mapa de atributos ainda incompleto.]{O \textit{kernel} pode ser executado sobre um mapa de atributos ainda incompleto.}
 	\label{fig:kernelmapaincompleto}
 \end{figure}
