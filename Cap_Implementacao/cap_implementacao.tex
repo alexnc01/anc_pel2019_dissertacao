@@ -9,13 +9,13 @@ Por fim, detalhamos algumas abordagens utilizadas no intuito de contornarmos dif
 
 
 
-\section{\textbf{Análise Preliminar do Problema}}
+\section{\textbf{Análise preliminar do problema}}
 \label{sec:exemplosecao}
 
 Em face de nosso intento de produzir uma implementação de uma CNN de arquitetura baseada na LeNet-5 explorando paralelismo, iniciamos por uma análise do problema visando verificar a maneira como o fluxo de dados se dá no âmbito da arquitetura de referência, procurando entender onde não haveria co-dependência de dados, o que implicaria oportunidades para paralelização. A abordagem utilizada foi, em primeiro lugar, levantar que funções, ou blocos funcionais, constituiriam a CNN em si. Compreender isto \textit{a priori} seria importante porque, por premissa, se há uma torrente de dados em fluxo pelas diferentes camadas de uma CNN, então há de se ter, em cada camada, blocos funcionais que operem estes de dados, produzindo novos corpos de dados como suas saídas, subsidiando uma camada subsequente, do modelo. Assim, uma vez identificados estes blocos funcionais, seria possível entender que operações estariam ocorrendo ali especificamente e de que modo estariam postos enquanto receptores dos dados produzidos por outros blocos, elicitando que blocos seriam produtores e/ou consumidores de dados em relação aos demais. De outro modo, procuramos transpor nosso entendimento sobre a CNN como uma sucessão de camadas a processar um dado de entrada em uma certa sequência no tempo para uma coleção de canais por onde fluiriam estes dados. Posto este entendimento, seria possível avaliar como e quando estes blocos funcionais deteriam, entre si, dependência de dados. A partir disso, seria possível dizer que blocos funcionais poderiam ser operados em paralelo, a depender dos recursos computacionais à disposição no sistema embutido emulado pela MEMPHIS.
 
 
-\subsection{\underline{Sobre as Funções identificadas na Arquitetura de Referência}}
+\subsection{\underline{Sobre as funções identificadas na arquitetura de referência}}
 
 Embora uma dada arquitetura de CNN possa conter especificidades em termos de blocos funcionais e operações atinentes, de maneira geral (e para a LeNeT-5, em particular), os seguintes blocos funcionais estariam presentes, todos eles especializados segundo a camada ou ponto, no processo, onde são aplicados:
 
