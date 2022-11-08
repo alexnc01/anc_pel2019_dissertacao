@@ -79,6 +79,7 @@ Para avaliações de \textit{speed-up}, uma implementação serial da aplicação foi 
 
 \subsection{\underline{Sobre a agregação de blocos funcionais em tarefas}}
 
+% TODO: revisar SIMD
 Uma vez identificados os blocos funcionais que compõem uma CNN, podemos buscar rearranjá-los de forma a agregá-los em tarefas que constituirão, por sua vez, a carga de trabalho a ser mapeada aos PEs da SoC, na MEMPHIS. Pode-se compreender por tarefa um programa a ser executado em um PE, abrangendo uma coleção de blocos funcionais, incluindo os necessários à operações de comunicação para a troca de dados com outras tarefas. Assim, uma tarefa também pressupõe unidade funcional porque, através da combinação dos blocos que a constituem, também implementam uma funcionalidade completa, com a qual o resto do sistema interage por meio de suas interfaces de comunicação. Também há que, sob parâmetros e dados de entrada diferentes, uma certa tarefa pode ser instanciada muitas vezes, o que implica um regime de processamento paralelo, grosso modo, do tipo Instrução Única e Múltiplos Dados (\textit{Single Instruction, Multiple Data} - SIMD). Para tanto, é necessário entender como estes blocos se configuram no concernente às dependências de dados mútuas pois partirá daí a compreensão sobre que blocos devem ser arranjados de maneira a operarem como produtores e consumidores de fluxos de dados entre si, implicando uma certa orquestração no tempo, e quais poderiam executar de forma paralela, por não deterem interdependência de dados.
 
 %TODO: checar definição de canais
@@ -116,8 +117,10 @@ Por outro lado, algumas oportunidades de otimização decorrerão do fato de que ca
 
 Desta forma, transações de comunicação visando transferir parcelas de mapas de atributos entre tarefas podem ser feitas tão logo haja dados suficientes em \textit{cache} para que se inicie o procedimento, o que auxilia na ocultação de latência imposta pelas transações de comunicação. A ideia é conseguir fazer com que as tarefas consumidoras não fiquem completamente ociosas enquanto aguardam dados para processar, buscando uma operação paralela de configuração \textit{pipeline}. Aqui, vale-se do fato de que, ao menos em nosso ambiente de experimentação, métodos de emissão de mensagens não são bloqueantes e, por outro lado, a buferização em nível de NoC nos permite ``despachar'' dados de forma assíncrona às tarefas consumidoras. De fato, em experimentos preliminares implementando uma arquitetura arbitrária com duas camadas convolucionais e oito canais cada, e usando a abordagem de comunicação descrita, constatou-se o efeito prático, nos tempos tomados, em face de uma virtual obliteração de latência inerente ao aproveitamento do tempo gasto nas transações de comunicação; ali, iniciamos a aplicação do \textit{kernel} sobre o mapa de atributos tão logo pudemos dispor de um número de linhas, do mapa, correspondente à altura do \textit{kernel}, usando este fragmento do mapa como um ``trilho'' à execução do \textit{kernel}, dando seguimento à operação tão logo houvesse mais dados que permitissem outro deslizamento horizontal, condicionado aos valores de \textit{stride}. Em suma, a implementação de \textit{pipelines} é uma oportunidade vislumbrada aqui. 
 
-A \ref{fig:memphisteste03redecompletasembficalocacaolivretemposgrifado} mostra um diagrama de tempos ilustrando a forma como usamos a abordagem descrita visando diminuir o tempo de execução de nosso experimento. No diagrama a abscissa é o tempo em \textit{ticks} (pulsos de \textit{clock}) e cada linha representa a atividade de computação associada a uma tarefa. Os nomes das tarefas estão indicados à esquerda, onde $fint\_0\_0\_*$ são tarefas atinentes canais na camada convolucional e $fint\_0\_1\_*$, na segunda. As partes escuras após a inicialização do sistema (que, aqui, consumiu 233794 \textit{ticks}) indicam computação efetiva, ou seja, trabalho em execução. Logo, a partes claras representam espera. O digrama representa apenas o início do processo, porém permite notar que as tarefas $fint\_0\_1\_*$, após ``trabalharem'' no recebimento de alguns dados, começam a trabalhar mais intensamente, antes que as tarefas $fint\_0\_0\_*$ encerrem a sua entrega. Isso é porque, de posse de parte dos mapas de atributos gerados pelas suas tarefas produtoras, as tarefas $fint\_0\_1\_*$ podem iniciar seu trabalho, executando \textit{kernels} deslizantes e mais.
+% TODO: revisar e melhorar. Falta clareza e detalhamento
+A \ref{fig:memphisteste03redecompletasembficalocacaolivretemposgrifado} mostra um diagrama de tempos ilustrando a forma como usamos a abordagem descrita visando diminuir o tempo de execução de nosso experimento. No diagrama a abscissa é o tempo em \textit{ticks} (pulsos de \textit{clock}) e cada linha representa a atividade de computação associada a uma tarefa. Os nomes das tarefas estão indicados à esquerda, onde $fint\_0\_0\_*$ são tarefas atinentes a canais na camada convolucional e $fint\_0\_1\_*$, na segunda. As partes escuras após a inicialização do sistema (que, aqui, consumiu 233794 \textit{ticks}) indicam computação efetiva, ou seja, trabalho em execução. Logo, a partes claras representam espera. O digrama representa apenas o início do processo, porém permite notar que as tarefas $fint\_0\_1\_*$, após ``trabalharem'' no recebimento de alguns dados, começam a trabalhar mais intensamente, antes que as tarefas $fint\_0\_0\_*$ encerrem a sua entrega. Isso é porque, de posse de parte dos mapas de atributos gerados pelas suas tarefas produtoras, as tarefas $fint\_0\_1\_*$ podem iniciar seu trabalho, executando \textit{kernels} deslizantes e mais.
 
+% TODO: explicar melhor as tarefas
 \begin{figure}[th!]
 	\centering
 	\includegraphics[width=0.95\linewidth]{Cap_Implementacao/figures/memphis_teste03_redecompleta_semBFIC_alocacaoLivre_tempos_grifado}
@@ -130,12 +133,12 @@ Desta maneira, vê-se que há vantagens em agregar alguns blocos funcionais em uma
 Assim, foi-nos possível organizar os blocos funcionais encontrados em cada camada ou fase de processamento, na arquitetura de referência, nas tarefas notadas na \ref{tab:tarefasesuascaracteristicas}, a serem instanciadas em um número de vezes, no SoC, correspondente ao número de canais em cada camada da CNN. Cabe notar que um bloco de Emissão de Dados pressupõe a existência de um bloco de Aquisição de Dados na tarefa consumidora.
 
 \begin{table}[ht]
-	\caption{As tarefas elicitadas, agregando blocos funcionais na CNN.}
+	\caption{As tarefas elicitadas agregando blocos funcionais na CNN}
 	\centering
 	{\scriptsize
-		\begin{tabular}{|c|l|c|}
+		\begin{tabular}{|c|c|c|}
 			\hline
-			\rule[-1.5ex]{0pt}{5ex} Nome da tarefa & Blocos funcionais & Núm.instâncias (previsto)\\
+			\multicolumn{1}{|p{1.5cm}|}{\rule[-1.5ex]{0pt}{5ex} \centering Nome\\da tarefa} & Blocos funcionais & \multicolumn{1}{p{1.8cm}|}{\centering Número previsto\\de instâncias}\\
 			\hline
 			\rule[-1.5ex]{0pt}{5ex} C1S2 & \textit{kernel} de C1, Subamostragem de S2, Emissão de Dados a C3S4 & 6 \\
 			\rule[-1.5ex]{0pt}{5ex} C3S4 & \textit{kernel} de C3, Subamostragem de S4, Emissão de Dados a C5 & 16 \\
@@ -152,17 +155,20 @@ Assim, foi-nos possível organizar os blocos funcionais encontrados em cada camad
 
 
 \subsection{\underline{Sobre fluxos de dados e comunicação entre tarefas}}
-A API da MEMPHIS prevê métodos para o envio e recebimento de mensagens entre tarefas de uma mesma aplicação, além de uma estrutura de dados continente para estas mensagens que prevê um \textit{payload} de até 128 valores inteiros, codificados a 32 bits (\textit{long integers}). Esse mecanismo de comunicação foi usado para transferir, entre tarefas, os valores dos mapas de atributos gerados como resultados do processamento dos dados recebidos e processados pelos canais de cada camada da CNN, despachando estes mapas aos canais na camada subsequente. Naturalmente, a primeira camada convolucional não recebe aporte de dados via mecanismos de comunicação da MEMPHIS porque as imagens de entrada, como explicávamos, são apresentadas à rede mediante o porte direto dos valores dos \textit{pixels} ao código das tarefas atinentes àquela camada. Do mesmo modo, a camada de saída não despachará dados para ninguém, posto que os resultados de classificação, ali, são escritos diretamente em um arquivo de registro, novamente utilizando um método da API da MEMPHIS (a saber, o comando \texttt{Echo()}). 
+A API da MEMPHIS prevê métodos para o envio e recebimento de mensagens entre tarefas de uma mesma aplicação, além de uma estrutura de dados continente para estas mensagens que prevê um \textit{payload} de até 128 valores inteiros, codificados a 32 bits (\texttt{long int}). Esse mecanismo de comunicação foi usado para transferir, entre tarefas, os valores dos mapas de atributos gerados como resultados do processamento dos dados recebidos e processados pelos canais de cada camada da CNN, despachando estes mapas aos canais na camada subsequente. Naturalmente, a primeira camada convolucional não recebe aporte de dados via mecanismos de comunicação da MEMPHIS porque as imagens de entrada, como explicávamos, são apresentadas à rede mediante o porte direto dos valores dos \textit{pixels} ao código das tarefas atinentes àquela camada. Do mesmo modo, a camada de saída não despachará dados para ninguém, posto que os resultados de classificação, ali, são escritos diretamente em um arquivo de registro, novamente utilizando um método da API da MEMPHIS (a saber, o comando \texttt{Echo()}). 
 
 Para a implementação da arquitetura LeNET-5, as decisões de projeto tomadas em relação ao aproveitamento do \textit{payload} das mensagens produzidas pelas tarefas atinentes a cada Camada da CNN estão resumidas na \ref{tab:usosmensagens}. Notar que, no caso de F6, as mensagens produzidas têm 14 valores porque a tarefa foi projetada para processar 14 Perceptrons, serialmente (dos 84 constantes da arquitetura LeNET-5, nesta camada). Também é por isso que o número de tarefas associadas à camada F6 é de seis instâncias. Similarmente, os dez Perceptrons previstos, na arquitetura LeNET-5, na camada OUTPUT são processados em uma única instância da tarefa atinente. 
 
 \begin{table}[ht]
 	\caption{Usos das mensagens pelas tarefas da aplicação}
 	\centering
-	{\scriptsize 
-	\begin{tabular}{|c|c|l|c|c|}
+	{\smaller
+	\begin{tabular}{|c|c|c|c|c|}
 		\hline
-		\rule[-1.5ex]{0pt}{5ex} Tar. produtora & Tar. consumidoras & \textit{Payload} das mensagens & Núm.valores x mensagens & Núm.consumidoras\\
+		\multicolumn{1}{|p{2cm}}{\rule[-1.5ex]{0pt}{5ex} \centering Tarefas\\produtoras} & 
+		\multicolumn{1}{|p{2cm}|}{\centering Tarefas\\consumidoras} & 
+		\textit{Payload} das mensagens &
+		\multicolumn{1}{p{1.9cm}|}{\centering Quantidade\\de valores\\x\\Mensagens} & \multicolumn{1}{p{2cm}|}{\centering Número\\de tarefas\\consumidoras}\\
 		\hline
 		\rule[-1.5ex]{0pt}{5ex} C1S2 & C3S4 & Uma linha de cada mapa de atributos & 14 x 14 & 16 \\
 		\rule[-1.5ex]{0pt}{5ex} C3S4 & C5 & Um mapa de atributos & 25 x 1 & 120 \\
@@ -211,7 +217,7 @@ Sobre o \textit{testcase}, utilizamos o menor tamanho de SoC permitido pela MEMP
 % A referência à Busca em Diamante foi notada no código-fonte da própria MEMPHIS.
 Na versão paralela de nossa aplicação, para o mapeamento das instâncias das tarefas no SoC, experimentamos um recurso, na MEMPHIS, que permite definí-lo mediante configuração manual, visando entender se o posicionamento das instâncias das tarefas influenciaria o tempo de execução do experimento. Entretanto, posto que não encontramos diferenças relevantes nestes tempos nos testes preliminares que realizamos utilizando diferentes configurações de mapeamento, com as tarefas a diferentes distâncias de Manhattan entre si, no SoC, passamos a utilizar, somente, o sistema de mapeamento automático da própria plataforma, cujo algoritmo mapeia as instâncias das tarefas nos PEs segundo o nome destas instâncias, seguindo sua ordem alfabética e utilizando uma Busca em Diamante (\textit{Diamond Search} - DS). A figura \ref{fig:testecommit-7d7a2afb80c20de148b4a01618c95c7728e1be17execucaomemphis142tarefasteste04primeiraexecucaoscreenshot03} mostra um mapa gerado por uma ferramenta que acompanha a MEMPHIS onde se vê as tarefas mapeadas em PEs no SoC. No momento em que este registro foi feito, o experimento já estava em vias de concluir e, por isso, vê-se vários PEs já ``livres''. Importante notar, pelo nome das tarefas, a forma como o mapeamento foi feito, consequente da DS.
 
-\begin{figure}[th!]
+\begin{figure}[ht!]
 	\centering
 	\includegraphics[width=0.95\linewidth]{Cap_Implementacao/figures/teste_commit-7d7a2afb80c20de148b4a01618c95c7728e1be17_execucaoMemphis142Tarefas_teste04PrimeiraExecucao_screenshot03}
 	\caption[Tarefas alocadas em PEs na MEMPHIS]{Tarefas alocadas em PEs na MEMPHIS}
@@ -220,7 +226,84 @@ Na versão paralela de nossa aplicação, para o mapeamento das instâncias das tare
 
 Sobre a acurácia, os testes que realizamos utilizaram uma versão de nossa aplicação que ainda não dispõe de todas as tratativas numéricas necessárias a uma apropriada execução de uma CNN LeNET-5 na MEMPHIS, porém é capaz de ler um dado de entrada e emitir alguns resultados. Assim sendo, não há surpresa em que, neste momento, a acurácia demonstrada por nossa implementação em testes de classificação de imagens esteja em apenas 11,5\%, caracterizando não-funcionamento posto que o valor é próximo do esperado para um sorteio simples, a dez classes (10\%).
 
-Já sobre o tempo de execução, temos que a versão paralela do experimento executa em 141,7ms - contra 313,9ms observados na execução da versão serial, perfazendo um \textit{speed-up} de 2,22 vezes. O resultado nos é importante porque a versão paralela utilizada neste teste ainda não continha nenhuma melhoria específica, como das que tirassem proveito de obliteração da latência decorrente das operações de comunicação, sugerindo que este valor de \textit{speed-up} ainda pode ser melhorado.
+Já sobre o tempo de execução, temos que a versão paralela do experimento executa em 141,7ms - contra 314,6ms observados na execução da versão serial, perfazendo um \textit{speed-up} de 2,22 vezes. O resultado nos é importante porque a versão paralela utilizada neste teste ainda não continha nenhuma melhoria específica, como das que tirassem proveito de obliteração da latência decorrente das operações de comunicação, sugerindo que este valor de \textit{speed-up} ainda pode ser melhorado.
+
+A função primordial da versão serial é gerar valores que permitam avaliar ganhos de desempenho decorrentes da paralelização de partes do problema. Por outro lado, ela ajuda a explicitar oportunidades de aumento de desempenho procurando identificar as partes dos problemas que impõem maior dispêndio de tempo. Em nosso caso, a versão serial foi construída usando a organização que havíamos criado para a geração de tarefas, de forma a processar a rede. Isso nos permite fazer um comparativo entre as versões serial e paralela de nossa implementação considerando a agregação de blocos funcionais em tarefas tal como originalmente concebida para a versão paralela. Este comparativo é visto na \ref{tab:temposcomputacao}, onde os tempos médios despendidos com computação em ambas as versões são mostrados. Ali, por ``custo'', entendemos o número de PEs empregados na implementação das tarefas atinentes ao tipo enunciado, na versão paralela. É necessário entender também que os valores de tempo, para a versão paralela, referem-se apenas aos tempos despendidos com computação, descontados os inerentes às operações de comunicação, portanto.
+
+\vspace{2mm}
+\begin{table}[ht!]
+	\caption{Tempos de execução por função nas versões serial e paralela do experimento}
+	\centering
+	\smaller
+	\begin{tabular}{|c|c|c|c|c|}
+	\hline
+	\rule[-1.5ex]{0pt}{5ex} Tarefa & \multicolumn{1}{p{2cm}|}{\centering Versão \\ serial (ms)} & \multicolumn{1}{p{2.5cm}|}{\centering Versão \\ paralela (ms)} & \textit{Speed-up} & \multicolumn{1}{p{3cm}|}{\centering Custo \\ (número de PEs)}\\
+	\hline
+	\rule[-1.5ex]{0pt}{5ex} C1S2 & 152,04 & 25,10 & 6,1 & 6 \\
+	\rule[-1.5ex]{0pt}{5ex} C3S4 & 85,37 & 5,31 & 16,1 & 16 \\
+	\rule[-1.5ex]{0pt}{5ex} C5 & 63,08 & 0,54 & 116,5 & 120 \\
+	\rule[-1.5ex]{0pt}{5ex} F6 & 12,82 & 2,41 & 5,3 & 6 \\
+	\rule[-1.5ex]{0pt}{5ex} OUTPUT & 1,25 & 1,44 & 0,9 & 1 \\
+	\hline
+\end{tabular}
+	\label{tab:temposcomputacao}
+\end{table}
+
+Aqui, não é surpresa que haja uma relação aproximada de 1:1 entre o \textit{speed-up} obtido na execução do problema decomposto em tarefas, na versão paralela, e o custo em PEs utilizados. É particularmente interessante notar o comportamento específico das tarefas C5 e F6 em nossa implementação. Em C5, optamos por usar um PE por filtro, implicando alto custo em recursos, porém com um rendimento de 116,5:120, ou 97\% de aproveitamento destes PEs no concernente a \textit{speed-up}. Já em F6, agregamos a computação de 14 Perceptrons por tarefa, implicando em aproveitamento de 5,3:6, ou 88\%, dos PEs utilizados. Aqui, pondera-se que, no caso de F6, seções seriais da tarefa, como as necessárias à iteração dos Perceptrons por ela processada, possam ter influenciado negativamente o rendimento por PE, frente o observado em C5 e à luz do Argumento de Amdahl, que postula que o tempo mínimo necessário à execução de uma certa aplicação ou programa é limitado pelas seções não-paralelizáveis deste \cite{SUN2010183}. É importante lembrar aqui que cada tarefa instanciada, de quaisquer dos tipos enumerados, foi mapeada em um PE exclusivo a si. 
+
+A discussão acerca dos tempos associados a computação e o \textit{speed-up} consequente da paralelização precisa ser complementado considerando-se os tempos necessários às transações de comunicação. A \ref{tab:temposemissaodados} mostra o tempo médio despendido por tarefa instanciada na emissão de resultados às suas respectivas consumidoras. Aqui, é importante notar que, nesta implementação da versão paralela do experimento, as tarefas consumidoras permanecem em espera até o recebimento de todos os dados que utilizarão em seu processamento; de outra maneira, não realizarão computação enquanto suas tarefas produtoras estiverem transmitindo-lhes dados.
+
+\vspace{2mm}
+\begin{table}[ht!]
+	\caption{Tempos despendidos em operações de emissão de dados por tarefa instanciada}
+	\centering
+	\smaller
+\begin{tabular}{|c|c|c|c|c|}
+	\hline
+	\rule[-1.5ex]{0pt}{5ex} Tarefa & Consumidoras & Emissão de Dados (ms) & Tempo total (ms) & \textit{Speed-up} revisado \\
+	\hline
+	\rule[-1.5ex]{0pt}{5ex} C1S2 & 16x C3S4 & 3,32 & 28,42 & 5,4 \\
+	\rule[-1.5ex]{0pt}{5ex} C3S4 & 120x C5 & 16,01 & 21,32 & 4,0 \\
+	\rule[-1.5ex]{0pt}{5ex} C5 & 6x F6 & 0,57 & 1,11 & 56,8 \\
+	\rule[-1.5ex]{0pt}{5ex} F6 & 1x OUTPUT & 0,05 & 2,46 & 5,2 \\
+	\hline
+\end{tabular}
+	\label{tab:temposemissaodados}
+\end{table}
+
+Nota-se o impacto das operações de comunicação no \textit{speed-up}, em especial nas tarefas C3S4 e C5. As instâncias de C3S4 precisa transmitir dados a 120 instâncias de C5, o que acaba respondendo por 3/4 do tempo em que a instância não está em espera; algo similar acontece com as instâncias de C5, que realizam computação por pouquíssimo tempo que, por outro lado, pareia com o tempo empregado em operações de emissão de dados. Estes resultados, quando confrontados com o consumo de PEs feito para cada grupo de tarefas, sugerem que, ao menos em relação a C5, a utilização de um PE por instância foi uma decisão pobre em custo-eficiência, erodindo o \textit{speed-up} obtido ao paralelizarmos C3S4 ao impor-lhe maior \textit{overhead} de comunicação. Aqui, a premissa é que as mensagens emitidas entre tarefas podem ter melhor aproveitamento do \textit{payload} se as consumidoras agregam várias instâncias de uma mesma função, como as tarefas F6, onde cada uma das seis instâncias executará 14 dos 84 Perceptrons previstos na arquitetura LeNET-5, para esta camada.
+
+%TODO: checar estes números de C1 e C5; C1 não deveria ser muito maior que C5? Só é 50x, aqui.
+Finalmente, é útil haver um vislumbre do consumo médio de tempo imposto por cada função nas diferentes tarefas, tomando como base a implementação paralela. Estes tempos estão notados na \ref{tab:temposfuncoes}. É fácil perceber que os \textit{kernels} são as funções mais demoradas, porém parecem ser menos dispendiosas em tempo à medida que avançamos pelas camadas convolucionais da arquitetura. Aqui, vale contrapor os tempos para os \textit{kernels} de C1 e C5 para rapidamente percebermos que, a despeito de terem o mesmo tamanho e realizarem as mesmas operações algébricas, em C1 há um mapa de atributos de dimensões 28x28 a construir, enquanto C5 produz um mapa 1x1 (não é deslizante).
+
+\vspace{2mm}
+\begin{table}[ht!]
+	\caption{Tempos despendidos em funções diversas e em diferentes tarefas}
+	\centering
+	\smaller
+	\begin{tabular}{|c|c|c|}
+		\hline
+		\rule[-1.5ex]{0pt}{5ex} Tarefa & Função & Tempo médio (ms)  \\
+		\hline
+		\rule[-1.5ex]{0pt}{5ex} C1S2 & \textit{Kernel} de C1 & 24,98 \\
+		\rule[-1.5ex]{0pt}{5ex} C1S2 & Subamostragem de S2 & 0,10 \\
+		\rule[-1.5ex]{0pt}{5ex} C1S2 & Emissão de Dados a C3S4 & 0,21/consumidora \\
+		\rule[-1.5ex]{0pt}{5ex} C3S4 & \textit{Kernel} de C3 &  5,26 \\
+		\rule[-1.5ex]{0pt}{5ex} C3S4 & Subamostragem de S4 &  0,03 \\
+		\rule[-1.5ex]{0pt}{5ex} C3S4 & Emissão de Dados a C5 &  0,13/consumidora \\
+		\rule[-1.5ex]{0pt}{5ex} C5 & \textit{Kernel} de C5 &  0,54 \\
+		\rule[-1.5ex]{0pt}{5ex} C5 & Emissão de Dados a F6 &  0,10/consumidora \\
+		\rule[-1.5ex]{0pt}{5ex} F6 & Perceptrons de F6 & 0,17 \\
+		\rule[-1.5ex]{0pt}{5ex} F6 & Emissão de dados a OUTPUT & 0,05/consumidora\\
+		\rule[-1.5ex]{0pt}{5ex} OUTPUT & Perceptrons de OUTPUT & 0,13 \\		
+		\hline
+	\end{tabular}
+	\label{tab:temposfuncoes}
+\end{table}
+
+
+
+
 
 
 \section{\textbf{Oportunidades de melhoria}}
@@ -231,7 +314,7 @@ Neste ponto, é útil discorrer sobre oportunidades de melhoria que vislumbramos, 
 \subsection{\underline{Tipos numéricos e precisão na MEMPHIS}}
 \label{sec:tiposnumericosmemphis}
 
-A plataforma de simulação MEMPHIS, em sua versão vigente (a saber, 1.2) e padrão, não suporta, \textit{a priori}, operações com números de ponto flutuante. Embora seja possível especificar como ``float'' o tipo numérico de variáveis usadas no código-fonte das tarefas e obtermos compilação bem-sucedida com o compilador cruzado indicado como parte do kit de desenvolvimento para a plataforma, sua execução acarreta exceções que interrompem o processamento do experimento. Fato é que, da forma como é originalmente distribuída (a que usamos em nosso trabalho experimental), a MEMPHIS efetivamente suporta, em termos de tipos numéricos, os ``long int'' da linguagem C padrão: números inteiros codificados em palavras de 32 bits, havendo a opção de operarmos com um bit para sinal. Deste modo, as opções seriam: contornar essa dificuldade em nível de codificação das tarefas ou procurar utilizar CPUs que já detivessem melhor suporte a outros tipos numéricos. Nossa primeira opção foi a primeira alternativa, porque gostaríamos de tirar o melhor proveito possível da plataforma de simulação da forma como é originalmente distribuída.
+A plataforma de simulação MEMPHIS, em sua versão vigente (a saber, 1.2) e padrão, não suporta, \textit{a priori}, operações com números de ponto flutuante. Embora seja possível especificar como \texttt{float} o tipo numérico de variáveis usadas no código-fonte das tarefas e obtermos compilação bem-sucedida com o compilador cruzado indicado como parte do kit de desenvolvimento para a plataforma, sua execução acarreta exceções que interrompem o processamento do experimento. Fato é que, da forma como é originalmente distribuída (a que usamos em nosso trabalho experimental), a MEMPHIS efetivamente suporta, em termos de tipos numéricos, os \texttt{long int} da linguagem C padrão: números inteiros codificados em palavras de 32 bits, havendo a opção de operarmos com um bit para sinal. Deste modo, as opções seriam: contornar essa dificuldade em nível de codificação das tarefas ou procurar utilizar CPUs que já detivessem melhor suporte a outros tipos numéricos. Nossa primeira opção foi a primeira alternativa, porque gostaríamos de tirar o melhor proveito possível da plataforma de simulação da forma como é originalmente distribuída.
 
 Como as operações aritméticas envolvendo as transformações lineares necessárias ao processamento de uma CNN exigem a manipulação de valores fracionários, tivemos que adaptar nosso experimento de forma a conseguirmos portar estas operações para domínios numéricos de inteiros, unicamente. De fato, todos os parâmetros, treináveis e não treináveis, aplicados à nossa implementação eram, originalmente, números de ponto flutuante normalizados entre -1.0 e 1.0, de forma que só haveria como realizarmos uma tentativa de uso destes se pudéssemos transpô-los a um domínio numérico de inteiros e ali operá-los, deste modo.
 
@@ -244,6 +327,8 @@ Nossa abordagem inicial foi, portanto, transformar todos os parâmetros da CNN pa
  V_{r} = \frac{K_{numerador}}{K_{denominador}} \times A \times V_{e}
 \end{equation}
 
+
+
 \subsection{\underline{Outras oportunidades de melhoria}}
 \label{sec:outrasoportunidadesdemelhoria}
 
@@ -253,6 +338,7 @@ Quatro simplificações, em relação à arquitetura LeNET-5 ``canônica'', foram feit
 
 As três primeiras simplificações enunciadas têm natureza numérica e supõe-se que lançar mão delas contribuiu negativamente para o desempenho do experimento no concernente à classificação de imagens, de maneira que realizá-las constituiu mera solução de compromisso no concernente ao projeto e provavelmente deveriam ser revistas tão logo o ponto sobre tipos numéricos estivesse tratado. E a quarta, diferencia-se das outras por sua natureza operacional em lugar de numérica, relacionando-se, sobretudo, à forma como os conjuntos de pesos sinápticos seriam gerados, no treinamento do modelo.
 
+Finalmente, em face dos resultados de dispêndio de tempo, vê-se que há um relativo desbalanço no uso de PEs frente as contrapartidas em \textit{speed-up}, algo que provavelmente pode ser revisto e otimizado. O melhor exemplo são as instâncias de C5: alocam 120 PEs (um por instância) e executam por tempo comparativamente baixo frente às demais tarefas e ao próprio dispêndio de tempo em operações de comunicação, ainda impondo \textit{overhead} de comunicação às instâncias de C3S4, que precisam enviar dados a cada instância individual de C5. Reorganizar o experimento de forma a reunir o trabalho de tarefas como as C5 em menos instâncias pode contribuir com o aumento do \textit{speed-up} local, se isso puder contrabalancear o aumento do \textit{overhead} de comunicação que um número maior de instâncias impõe. Um menor dispêndio de PEs é uma vantagem óbvia e imediata.
 
 \section{\textbf{Considerações finais}}
 \label{sec:implementacao_consideracoesfinais}
@@ -262,6 +348,7 @@ A solução de um problema computacional qualquer, quando a intenção é a busca por
 
 Um exame minucioso sobre o problema e a plataforma preeleita para resolvê-lo também pode auxiliar na identificação de oportunidades de melhoria e otimização. Em uma CNN, por exemplo, é possível tirar proveito do fato de que \textit{kernels}, correlações cruzadas associadas e a subamostragem que se segue podem ser organizados como um ``canal'' onde haverá um fluxo de dados operados sem dependências de outros, em uma mesma camada convolucional. Isso faz de uma CNN, em alguma medida, um problema ``embaraçosamente paralelo'' e, deste modo, passível de paralelização. 
 
+% TODO: SIMD e pipeline: retirar. Reescrever o parágrafo
 Por outro lado, o trabalho de elicitação de blocos funcionais atinentes à CNN e seu eventual reagrupamento na forma de tarefas permitiu-nos ver que há, ao menos, dois tipos de modalidades de paralelização na implementação de uma Rede Neural Convolucional em uma plataforma multiprocessada com uma NoC que prevê a buferização e roteamento de mensagens: SIMD e \textit{pipeline}. SIMD, posto que os referidos canais de uma CNN não têm interdependência de dados e, por isso, podem ser executados simultaneamente. E \textit{pipeline} porque, uma vez que as funções de comunicação, quando não bloqueantes, permitem que o processamento no PE que executa a tarefa produtora possa seguir após o despacho de uma mensagem ao subsistema de comunicação, obliterando a latência atinente a essas transações.
 
 Também há que a própria NoC, para além de suas vantagens ``populares'' - interconexão de módulos descomplicada, roteamento melhorado e, em alguns casos, adaptativo de tráfego, ideias em comunicação de dados maduras advindas do ``mundo extra-chip'' - pode oferecer vantagens menos evidentes. A buferização de \textit{flits}, por exemplo, pode se tornar um aliado importante quando se tenta fazer uso de obliteração de latência: uma tarefa em execução em um PE pode emitir mensagens a outras tarefas de sua aplicação e imediatamente seguir seu trabalho, se uma resposta imediata não for exigida. No caso de uma CNN, isso é frequentemente possível, posto que as tarefas podem emitir mensagens contendo os dados necessários às tarefas subsequentes sem que seja necessário aguardar por confirmação de seu recebimento pelo destino, em um fluxo de dados bem definido e unidirecional.
