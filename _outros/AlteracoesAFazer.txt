@@ -1,0 +1,261 @@
+ [] Mestre em Engenharia Eletrônica, pag.48 deliberação
+[x] Co-Orientador -> Orientador
+[] Área de Concentração: Sistemas Inteligentes e Automação
+[] Folha de Rosto e Folha de Aprovação: corrigir
+[] Segundo membro da banca: Lançar Nadia
+[x] D.Sc. -> PhD (para Luiza e Nadia)
+
+O nome dos capítulos: "Capítulo 1:  (tamanho maior)
+Uma Introdução ao assunto (tamanho menor) 
+"
+
+[] Checar tamanhos dos títulos junto aos exemplos
+[] Colocar o apontamento dos demais capítulos no documento-mestre para ordenação correta dos capítulos
+[] "Sobre Redes Neurais Convolucionais" -> "Redes Neurais Convolucionais"
+[x] Pag.13: um parêntese sobrando em ") - MLP"; um parágrafo "órfão" mencionando a Tabela 1
+[] A Conclusão É um capítulo, ao contrário do apontado na template.
+[] Implementação <- "Por que não usamos o reaproveitamento de PEs?": escrever sobre
+[] Implementação <- "Como está sendo feita a alocação dinâmica? Há reaproveitamento de PEs? Todas as tarefas são alocadas?"
+
+Aprovada com restrições: 90 dias para resolver
+Aprovada sem restrições: 60 dias para correções
+
+---
+2022-08-22
+Implementação:
+A estrutura dos capítulos está OK.
+Em Redes Intra-chip: alguma ênfase à MEMPHIS, porém resgatando o histórico (desde HEMPS)
+Algoritmo de roteamento XY, ...
+
+4.4.1 - mesclar a outro tópico
+
+Depois de Implementação, seguir para Redes Intra-chip (+ MEMPHIS)
+
+26.08 checkpoint para experimentação e artigo.
+
+---
+2022-09-06
+[x] Objetividade; cuidado ao elaborar.
+[x] Mover seção da descrição da MEMPHIS para o capítulo de Redes Intrachip (e freezar)
+[x] No capítulo de Redes Intrachip, roteamento XY.
+[] LeNet, descrição - vai para o capítulo sobre CNNs (dúvida: refere-se à análise preliminar do problema? Se sim. contextualiza a implementação)
+[x] Trocar os capítulos 2 (trabalhos relacionados) com o 3 (CNNs)
+[x] Capítulo 5: porque não temos muitos resultados, pode tornar-se uma seção para o capítulo 4, depois da construção da versão serial (acrescentar) e versão paralela (acrescentar).
+[x] "Sobre tipos numéricos" (4.6): a seção pode ser inútil, posto que não houve resultados (e freezar)(mover para Trabalhos Futuros?)
+[x] Seção 4.6.1, remover ou mover para o resto do descritivo da MEMPHIS (Alocação dinâmica no SoC)
+[] freezar seção 4.5 (Sobre o treinamento do modelo preditivo)
+[x] Experimento: freezar.
+[] Priorizar: seções 4.4, 
+[] Finalizar o capítulo 4 com alguma consideração sobre desempenho
+[x] Considerações finais (capítulo 4): manter, posterior a resultados
+[] Checar referências do Bazyl e citá-las, em lugar da seção 4.5 (treinamento)(no Lattes, não consta)
+[x] Acrescentar seção sobre a organização intermediária dos dados e a estrutura da troca de mensagens.
+[] Atualizar referências bibliográficas (em Trabalhos Relacionados, principalmente)
+[] Separar os PDFs dos capítulos. Enviar apenas os capítulos prontos.
+
+---
+2022-09-12
+Conceitos básicos
+-> redes intrachip é um conceito em redes de interconexão
+- Chave de interconexão (o nó)
+- Redes diretas e indiretas  <- Recursos (em lugar de PEs)
+- Configurações: malhas 2D
+- Barramentos: pode-se mencionar no início, porém sem elaborar.
+- Exemplos de redes intra-chip: Nostrum etc.
+- Algoritmos de Roteamento: falar sobre, e com ênfase ao XY
+-> Depois de conceitos básicos, a MEMPHIS
+Pacotes e flits
+
+Algoritmos de Roteamento: falar sobre, e com ênfase ao XY
+
+
+Duatto: Interconncetion Networks: an Engineering Approach
+José Duatto, Sudhakar Yalamanchili, Lionel Ni
+
+Networks on Chip
+Giovanni De Micheli, Luca Benini
+
+On-Chip Communication Architectures: Systems on Chip Interconnect
+Sudeep Pasricha, Nikil Dut
+---
+2022-09-28
+
+Direto ao ponto!
+Texto horizontal, embora estruturado
+
+[x] Conceitos básicos (seção 1.1):
+[x] Mencionar a Hermes como exemplo (pois é fundamental e, por outro lado, é um exemplo genérico e suficiente)
+[x] A figura 3 não bate com a chave usada na Memphis. Finalizar a seção 1.1 com a chave, para não ter que mencioná-la na Memphis. 
+[x] Construção do entendimento, que veio de breve histórico até o elemento roteador
+
+[x] Seção 1.2: Topologias (!)
+[x] "Geometria da rede" <- trocar por Topologia
+[x] Falando  sobre exemplos de topologias diretas e indiretas.
+
+[x]  Seção 1.3: Algoritmos de Roteamento
+[] Ênfase no XY, porém dentre outros.
+
+[] Entrando na Memphis (seção 1.3), sobre falar sobre o recurso! Pois elemento roteador e topologias já foram descritas.
+[] Mencionar alocação estática e dinâmica
+
+[x] Árbitro: não necessariamente implementa a lógica de roteamento. Em verdade, resolve a priorização das requisições. 
+[] Na Memphis, checar round robin. 
+[] A chave da Memphis é a Hermes. Checar se ele se apresenta como Elemento Roteador. "O Roteador é a Chave de Interconexão ou a Chave de Interconexão é o Roteador?"
+[] Checar onde está implementado o algoritmo de roteamento, afinal.
+
+[x] Afirmativas sem referências : vasculhar e subsidiar com referências, ou decidir o que fazer.
+
+[x] "Na grande indústria" <- "indústria de semicondutores" (especificar ou retirar) (ajeitar a posição da referência)
+
+- [ ] Sexta-feira 30.09: freeze do capítulo, finalização
+---
+2022-10-03
+[x] FIgura 3, ancorar logo após o parágrafo. Retirar a referência da legenda.
+[x] Switcher: trocar por "chave de interconexão"
+[x] Item 1.1 : juntar os dois últimos parágrafos e revisar o texto (chave... elemento roteador) -falam da mesma coisa (HERMES)
+[x] Eleger: "chave" em lugar de "elemento roteador"
+[x] Citação em cores: trocar por sublegenda (a, b, c...) (Topologias)
+[x] Refazer a ilustração de topologias
+[x] Página 8 - há um espaço em branco; resolver 
+[x] Nomes - não vêm em itálico (nomes de topologias)
+[x] "Recurso", "Aplicação" <- não são nomes próprios
+[x] Legendas de tabelas e figuras <- não recebem ponto final (são títulos)
+[x] Nomes de seção, sem dois pontos
+[x] Figura 5, ancorar [!ht]
+[x] "O Plasma é melhor descrito em [10]" <- rever.
+[x] Hermes, HERMES <- as duas formas estão grafadas
+[] A descrição da HERMES está em redundância
+[x] "A sigla BUF" <- "O Buffer (BUF)"
+[x] Item 1.4 "testcase" <- está "jogado"
+[x] Na  descrição do HERMES, "uma quinta porta (local)"
+[x] MIPS, citado sem referências
+[x] Dennard, citado sem referências.
+---
+2022-10-14
+escrita
+2.1 cuidado 
+
+Redividir, o preâmbulo está muito grande
+"SObre
+
+"Conceitos Básicos
+
+Uma frase gigante no item LeNET
+-> Uma vírgula depois de "arestas"
+
+Redes Neurais Convolucionais ou Redes Convolucionais - redundante, remover
+
+Perceptron - foi usado mas não foi definido. Necessário definir, bem como MLP, função de ativação, pesos...  Descrição básica de redes neurais
+
+"deslocamenteo"
+
+A esta conjun ̧c ̃ao
+entre a aplica ̧c ̃ao do kernel (vírgula) de maneira a realizar uma correla ̧c ̃ao cruzada (vírgula) e a submiss ̃ao
+deste resultado a uma fun ̧c ̃ao n ̃ao-linear de ativa ̧c ̃ao chamamos, genericamente, de etapa
+de detec ̧c ̃ao.
+
+Segue-se `a detec ̧c ̃ao uma outra etapa visando resumir seus resultados segundo uma
+determinada fun ̧c ̃ao ou procedimento de sumariza ̧c ̃ao estat ́ıstica envolvendo os valores sob
+uma dada vizinhan ̧ca, ilustrada na Figura 2. A esta etapa chamamos subamostragem ou
+pooling que, junto `as outras de detec ̧c ̃ao, completam o elenco de funcionalidades ne-
+cess ́arias `a implementa ̧c ̃ao de uma camada convolucional.
+(encurtar)
+
+"Após a etapa de detecção, temos a etapa de subamostragem ou pooling"
+
+etapa de detecção
+
+MaxPooling - não fica em itálico porque é um nome próprio
+
+Primeiro parágrafo, seção "A Arquitetura LeNET-5"
+LeNET - especificar LeNET-5 e mover referência
+
+Explicar melhor as figuras 1 e 2 (em uma frase)
+
+Figura 2, muito longe da imagem em si. Rebaixá-la no parágrafo.
+
+"Sendo comuns" ou "Sendo comum"?
+
+Quebrar parágrafo em "a fase de pooling..."
+
+"e padding de 0" ou "padding 0" - não usar vírgula
+
+Usar separadores de milhar (o ponto)
+
+C3 ́e uma camada convolucional com 16 canais de detec ̧c ̃ao (0 a 15) ... a distribuição de mapas de S2 (0 a 5)...
+
+a  Sigmoide
+
+, contra 2.496     <- em lugar de parênteses
+
+Na tabela 1: S2|C3 <- resolver sem $$, para não ficar em itálico
+
+Último parágrafo: "esta estrutura" <- esclarecer que estamos falando da LeNET-5 :   "A arquitetura descrita aqui
+
+funções de ativação e ... e... (último parágrafo)
+
+"necessidade do projetista" <- trocar para "características do problema"
+
+Conclusão <- substituir por Considerações Finais
+
+As Redes Neurais Convolucionais tˆem m ́eritos dos quais derivam vantagens in ́umeras,   verificar justificação
+
+---
+____________________________________
+e-mail de Professora Luiza, no CNPq
+ldmm@pq.cnpq.br
+---
+Em conversa com os mantenedores da plataforma (retirar)
+
+Conclusões
+Em lugar da Média <- letra minúscula
+---
+- [ ] o tiítulo dos capítulos tem uma formatação especial;
+- [x] no ABSTRACT, incluir a tua apresentação, como feito no RESUMO;
+- [x] faltou incluir no SUMÁRIO a seção 1.3.1, 4.1.1, 4.3.1, 4.3.2, etc, que devem aparecer sublinhadas;
+- [x] ora você escreve o título da seção com as palavras começando em maiúscula ora somente a primeira aparece em maiúscula: somente a primeira palavra do título da seção deve estar em maiúscula;
+- [ ] deve haver um espaçamento maior entre INTRODUÇÃO e o parágrafo seguinte;
+- [ ] em cada página, incluímos o número e o título da seção;
+- [ ] Considerações finais é uma seção;
+- [x] não há seções em TRABALHOS RELACIONADOS?
+- [ ] REFERÊNCIAS fica alinhado à esquerda.
+---
+- [ ] Minimizar o uso de : ; ""
+- [x] "sistemas Inteligentes" é a linha; "Sistemas Inteligentes e Automação" é a ênfase.
+- [ ] Trabalhos relacionados: BNN !
+- [ ] Trabalhos relacionados: ASIC & FPGA (vêm do texto de Luiza)
+- [x] "Buferização": a palavra existe?
+- [ ] Trabalhos relacionados: abertura, um parágrafo apenas
+- [ ] SIMD e pipeline: repensar.. (multiprocessamento!)
+- [ ] Tempos: separar convoluções de pooling
+- [x] Destacar 149 PEs
+- [ ] Agregar detalhes sobre o aproveitamento do payload das mensagens (figura)
+- [ ] Send() Receive() <- agregar algoritmo das funções de Aquisição e Envio de dados, para explicitar comunicação
+- [ ] Agregar algoritmos das outras tarefas
+- [ ] Gráficos!
+- [x] Nomes das tarefas: "fint", o que são?
+- [ ] Nomes das tarefas para a versão vigente da aplicação.
+- [ ] Apêndice: código (?) Envio/Recebimento de Dados? Scripts de porte de pesos? Sim
+---
+[] MNIST: colocar referência e sigla
+[] Checar referência LECUN CORTES BURGES (falta ano), pag.12 *.2
+[] MNIST: acrescentar imagem, para ilustrar e dar materialidade
+[] Página 13, Alexandre Bazyl: deslocar para agradecimentos. Checar se os pesos foram utilizados no FRANÇA 2021
+[] Trabalhos relacionados: agregar FRANÇA 2021
+[] fint ("Filtro Integrado"): explicar bem!
+[] Ler o texto de Bazyl
+[] *.3.2  Reforçar Send() e Receive()   (já está citado na página 16, mas é salutar citar aqui)(incluir diagramas de conversação)
+[x] pág.16 : "aguardará" em itálico - normalizar, não se usa.
+[] Faltam figuras e algoritmos para dar substância ao texto.
+[] Figura 7: alocação mapeamento
+[] Busca em Diamante: especificar bem, no capítulo sobre a MEMPHIS, e citar referências
+[] Item *.4 "livres" - remover aspas
+[] Página 25, tabela 5: reforçar o vínculo das colunas com o texto. E escrever didaticamente sua anteposição em relação à tabela 4 ("é necessário ajudar o leitor").
+[] "E por ...": conjunção aditiva abrindo uma frase.
+[] Distância de Manhattan: adicionar referência
+
+
+
+
+
+ 
