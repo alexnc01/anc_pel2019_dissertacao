@@ -7,24 +7,21 @@ Listamos aqui partes do código-fonte do experimento que julgamos serem represent
 
 A íntegra da implementação serial do experimento feito com a arquitetura de referência.
 
-\tiny
-\lstinputlisting{./Apendices/serial_listagem.c}
+{\tiny \lstinputlisting{./Apendices/serial_listagem.c}}
 
-
+\pagebreak
 \section{Uma função de emissão de dados}
 
-Esta é uma função das tarefas C1S2 da versão paralela da experimento que prepara e emite dados para as instâncias de C3S4.
+Esta é uma função das tarefas C1S2 da versão paralela da experimento que prepara e emite dados para as instâncias de C3S4. Destaque para a função \texttt{Send()}, da API da MEMPHIS, que recebe como primeiro parâmetro um ponteiro para a estrutura de dados que contém o \textit{payload} e alguns parâmetros da mensagem a enviar e, em seguida, o nome da tarefa que consumirá o dado.
 
-\tiny
-\lstinputlisting{./Apendices/fint_0_1_dispatchResults_listagem.c}
+{\tiny \lstinputlisting{./Apendices/fint_0_1_dispatchResults_listagem.c}}
 
-
+\pagebreak
 \section{Uma função de aquisição de dados}
 
-Estas são funções usadas nas instâncias das tarefas C3S4 da versão paralela do experimento para a aquisição de dados das instâncias de C2S2.
+Estas são funções usadas nas instâncias das tarefas C3S4 da versão paralela do experimento para a aquisição de dados das instâncias de C2S2. Destaca-se aqui o uso da função \texttt{Receive()}, parte da API da MEMPHIS. O primeiro parâmetro é um ponteiro para a estrutura de dados onde os campos da mensagem que chega - incluindo seu \textit{payload} - serão dispostos. O segundo parâmetro é o nome da tarefa produtora, da mensagem. A função \texttt{insertLine()} popula a estrutura de dados que servirá de entrada à computação a ser feita na instância de C3S4.
 
-\tiny
-\lstinputlisting{./Apendices/fint_1_0_acquireData.c}
+{\tiny \lstinputlisting{./Apendices/fint_1_0_acquireData.c}}
 
 
 

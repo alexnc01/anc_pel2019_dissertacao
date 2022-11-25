@@ -57,7 +57,8 @@ unsigned int c1_value_from_activation = 0;
 
 // Intermediary structures, to receive data
 int c1_conv_result[C1_NUMBER_OF_FILTERS][C1_DIM_SQUARE_PADDED_IMAGE][C1_DIM_SQUARE_PADDED_IMAGE];
-int c1_pooling_result[C1_NUMBER_OF_FILTERS][(C1_DIM_SQUARE_PADDED_IMAGE - C1_DIM_SQUARE_PADDED_IMAGE_PADDING * 2)/C1_POOLING_STRIDE][(C1_DIM_SQUARE_PADDED_IMAGE - C1_DIM_SQUARE_PADDED_IMAGE_PADDING * 2)/C1_POOLING_STRIDE];
+int c1_pooling_result[C1_NUMBER_OF_FILTERS][(C1_DIM_SQUARE_PADDED_IMAGE - C1_DIM_SQUARE_PADDED_IMAGE_PADDING * 2)/C1_POOLING_STRIDE]
+    [(C1_DIM_SQUARE_PADDED_IMAGE - C1_DIM_SQUARE_PADDED_IMAGE_PADDING * 2)/C1_POOLING_STRIDE];
 
 int c3_conv_result[C3_NUMBER_OF_FILTERS][C3_DIM_SQUARE_PADDED_IMAGE * C3_DIM_SQUARE_PADDED_IMAGE];
 int c3_pooling_result[C3_NUMBER_OF_FILTERS][C3_DIM_SQUARE_POOLING_RESULT][C3_DIM_SQUARE_POOLING_RESULT];
@@ -81,8 +82,9 @@ int c1_kernel(int identifier_convlayer_filter) {
                     index_image = (C1_DIM_SQUARE_PADDED_IMAGE * (lin + j)) + (col + k);
 					result += 
 					aSimpleIntegerDivision(serialized_input_data[index_image] * C1_MUL_NUMERATOR,
-                                           1 * C1_MUL_DENOMINATOR, weights_C1[identifier_convlayer_filter][C1_DIM_SQUARE_KERNEL * j + k][0], 
-                                           weights_C1[identifier_convlayer_filter][C1_DIM_SQUARE_KERNEL * j + k][1]);
+                                            1 * C1_MUL_DENOMINATOR, 
+                                            weights_C1[identifier_convlayer_filter][C1_DIM_SQUARE_KERNEL * j + k][0], 
+                                            weights_C1[identifier_convlayer_filter][C1_DIM_SQUARE_KERNEL * j + k][1]);
                 }
             }
 			c1_conv_result[identifier_convlayer_filter][lin][col] = 
@@ -99,7 +101,9 @@ int c3_kernel(int identifier_convlayer_filter) {
       for (int j = 0; j < C3_DIM_SQUARE_KERNEL; j++) {  // line, on kernel
         for (int k = 0; k < C3_DIM_SQUARE_KERNEL; k++) {  // column, on kernel
           for (int c = 0; c < C1_NUMBER_OF_FILTERS; c++) {  // number of channels on C0, which determines the depth of kernel and the convolution data
-            result += aSimpleIntegerDivision(c1_pooling_result[c][lin + j][col + k] * C3_MUL_NUMERATOR, 1 * C3_MUL_DENOMINATOR, *weights_C3[c][C3_DIM_SQUARE_KERNEL * j + k][0], *weights_C3[c][C3_DIM_SQUARE_KERNEL * j + k][1]);
+            result += aSimpleIntegerDivision(c1_pooling_result[c][lin + j][col + k] * C3_MUL_NUMERATOR,
+                                             1 * C3_MUL_DENOMINATOR, *weights_C3[c][C3_DIM_SQUARE_KERNEL * j + k][0],
+                                             *weights_C3[c][C3_DIM_SQUARE_KERNEL * j + k][1]);
           }
         }
       }
@@ -117,11 +121,14 @@ int c5_kernel(int identifier_convlayer_filter) {
       for (int j = 0; j < C5_DIM_SQUARE_KERNEL; j++) {  // line, on kernel
         for (int k = 0; k < C5_DIM_SQUARE_KERNEL; k++) {  // column, on kernel
           for (int c = 0; c < C3_NUMBER_OF_FILTERS; c++) {  // number of channels on C3, which determines the depth of kernel and the convolution data
-            result += aSimpleIntegerDivision(c3_pooling_result[c][lin + j][col + k] * C5_MUL_NUMERATOR, 1 * C5_MUL_DENOMINATOR, *weights_C5[c][C5_DIM_SQUARE_KERNEL * j + k][0], *weights_C5[c][C5_DIM_SQUARE_KERNEL * j + k][1]);
+            result += aSimpleIntegerDivision(c3_pooling_result[c][lin + j][col + k] * C5_MUL_NUMERATOR,
+                                             1 * C5_MUL_DENOMINATOR, *weights_C5[c][C5_DIM_SQUARE_KERNEL * j + k][0],
+                                             *weights_C5[c][C5_DIM_SQUARE_KERNEL * j + k][1]);
           }
         }
       }
-      c5_conv_result[identifier_convlayer_filter] = aSimpleReLu(result + aSimpleIntegerDivision(1 * C5_MUL_NUMERATOR, 1 * C5_MUL_DENOMINATOR, bias_C5[identifier_convlayer_filter][0], bias_C5[identifier_convlayer_filter][1]));  // TODO: checar; neutraliza bias muito pequenos
+      c5_conv_result[identifier_convlayer_filter] = aSimpleReLu(result + aSimpleIntegerDivision(1 * C5_MUL_NUMERATOR,
+            1 * C5_MUL_DENOMINATOR, bias_C5[identifier_convlayer_filter][0], bias_C5[identifier_convlayer_filter][1]));  
     }
   }
   return 0;
@@ -160,7 +167,8 @@ int c3_maxpooling(int identifier_convlayer_filter) {
       value_from_activation = 0;
       for (int j = 0; j < C3_POOLING_STRIDE; j++) {
         for (int k = 0; k < C3_POOLING_STRIDE; k++) {
-            if (c3_conv_result[identifier_convlayer_filter][C3_DIM_SQUARE_PADDED_IMAGE * (lin + j) + col + k] > value_from_activation) value_from_activation = c3_conv_result[identifier_convlayer_filter][C3_DIM_SQUARE_PADDED_IMAGE * (lin + j) + col + k];  
+            if (c3_conv_result[identifier_convlayer_filter][C3_DIM_SQUARE_PADDED_IMAGE * (lin + j) + col + k] > value_from_activation)
+                value_from_activation = c3_conv_result[identifier_convlayer_filter][C3_DIM_SQUARE_PADDED_IMAGE * (lin + j) + col + k];  
         }
       }
       c3_pooling_result[identifier_convlayer_filter][poolingresult_lin][poolingresult_col] = value_from_activation;
@@ -176,7 +184,8 @@ int f6_perceptron(int perceptron_number) {
   for (int i=0; i < C5_NUMBER_OF_FILTERS; i++) {
     result += aSimpleIntegerDivision(c5_conv_result[i] * F6_MUL_NUMERATOR, 1 * F6_MUL_DENOMINATOR, weights_F6[perceptron_number][i][0], weights_F6[perceptron_number][i][1]);
   }
-  result = aSimpleReLu(result + aSimpleIntegerDivision(1 * F6_MUL_NUMERATOR, 1 * F6_MUL_DENOMINATOR, bias_F6[perceptron_number][0], bias_F6[perceptron_number][1]));  
+  result = aSimpleReLu(result + aSimpleIntegerDivision(1 * F6_MUL_NUMERATOR, 1 * F6_MUL_DENOMINATOR, bias_F6[perceptron_number][0],
+                                                       bias_F6[perceptron_number][1]));  
   f6_output[perceptron_number] = result;
   return 0;
 }
@@ -184,9 +193,11 @@ int f6_perceptron(int perceptron_number) {
  int output_perceptron(int perceptron_number) {
    int result = 0;
    for (int i=0; i < F6_NUMBER_OF_PERCEPTRONS; i++) {
-     result += aSimpleIntegerDivision(f6_output[i] * OUTPUT_MUL_NUMERATOR, 1 * OUTPUT_MUL_DENOMINATOR, weights_OUTPUT[perceptron_number][i][0], weights_OUTPUT[perceptron_number][i][1]);
+     result += aSimpleIntegerDivision(f6_output[i] * OUTPUT_MUL_NUMERATOR, 1 * OUTPUT_MUL_DENOMINATOR,
+                                      weights_OUTPUT[perceptron_number][i][0], weights_OUTPUT[perceptron_number][i][1]);
    }
-   result = aSimpleReLu(result + aSimpleIntegerDivision(1 * OUTPUT_MUL_NUMERATOR, 1 * OUTPUT_MUL_DENOMINATOR, bias_OUTPUT[perceptron_number][0], bias_OUTPUT[perceptron_number][1]));  
+   result = aSimpleReLu(result + aSimpleIntegerDivision(1 * OUTPUT_MUL_NUMERATOR, 1 * OUTPUT_MUL_DENOMINATOR,
+                                                        bias_OUTPUT[perceptron_number][0], bias_OUTPUT[perceptron_number][1]));  
    output_output[perceptron_number] = result;
    return result;
  }
