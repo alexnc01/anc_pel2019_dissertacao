@@ -2,6 +2,33 @@
 % Conference
 % =======================
 
+@inproceedings{umuroglu2017finn,
+	title={Finn: A framework for fast, scalable binarized neural network inference},
+	author={Umuroglu, Yaman and Fraser, Nicholas J and Gambardella, Giulio and Blott, Michaela and Leong, Philip and Jahre, Magnus and Vissers, Kees},
+	booktitle={Proceedings of the 2017 ACM/SIGDA international symposium on field-programmable gate arrays},
+	pages={65--74},
+	year={2017}
+}
+
+@inproceedings{park2016fpga,
+	title={FPGA based implementation of deep neural networks using on-chip memory only},
+	author={Park, Jinhwan and Sung, Wonyong},
+	booktitle={2016 IEEE International conference on acoustics, speech and signal processing (ICASSP)},
+	pages={1011--1015},
+	year={2016},
+	organization={IEEE}
+}
+
+@inproceedings{alwani2016fused,
+	title={Fused-layer CNN accelerators},
+	author={Alwani, Manoj and Chen, Han and Ferdman, Michael and Milder, Peter},
+	booktitle={2016 49th Annual IEEE/ACM International Symposium on Microarchitecture (MICRO)},
+	pages={1--12},
+	year={2016},
+	organization={IEEE}
+}
+
+
 @inproceedings{de2021non,
 	title={Non-Memoryless vs. Memoryless Hardware Architectures for Convolutional Neural Networks},
 	author={de Fran{\c{c}}a, Alexandre BZ and Oliveira, Fernanda DVR and Gomes, Jos{\'e} Gabriel RC and Nedjah, Nadia},
@@ -196,6 +223,47 @@
 % =======================
 % Article
 % =======================
+
+@article{courbariaux2016binarized,
+	title={Binarized neural networks: Training deep neural networks with weights and activations constrained to+ 1 or-1},
+	author={Courbariaux, Matthieu and Hubara, Itay and Soudry, Daniel and El-Yaniv, Ran and Bengio, Yoshua},
+	journal={arXiv preprint arXiv:1602.02830},
+	year={2016}
+}
+
+@article{zhang2018caffeine,
+	title={Caffeine: Toward uniformed representation and acceleration for deep convolutional neural networks},
+	author={Zhang, Chen and Sun, Guangyu and Fang, Zhenman and Zhou, Peipei and Pan, Peichen and Cong, Jason},
+	journal={IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems},
+	volume={38},
+	number={11},
+	pages={2072--2085},
+	year={2018},
+	publisher={IEEE}
+}
+
+@article{abdelouahab2017tactics,
+	title={Tactics to directly map CNN graphs on embedded FPGAs},
+	author={Abdelouahab, Kamel and Pelcat, Maxime and Serot, Jocelyn and Bourrasset, Cedric and Berry, Fran{\c{c}}ois},
+	journal={IEEE Embedded Systems Letters},
+	volume={9},
+	number={4},
+	pages={113--116},
+	year={2017},
+	publisher={IEEE}
+}
+
+@article{li2018gpu,
+	title={A GPU-outperforming FPGA accelerator architecture for binary convolutional neural networks},
+	author={Li, Yixing and Liu, Zichuan and Xu, Kai and Yu, Hao and Ren, Fengbo},
+	journal={ACM Journal on Emerging Technologies in Computing Systems (JETC)},
+	volume={14},
+	number={2},
+	pages={1--16},
+	year={2018},
+	publisher={ACM New York, NY, USA}
+}
+
 
 @article{SUN2010183,
 	title = {Reevaluating Amdahl's law in the multicore era},
@@ -624,6 +692,35 @@
 	year = {2021}
 }
 
+@article{Moini2017,
+	abstract = {In this brief, we introduce an architecture for accelerating convolution stages in convolutional neural networks (CNNs) implemented in embedded vision systems. The purpose of the architecture is to exploit the inherent parallelism in CNNs to reduce the required bandwidth, resource usage, and power consumption of highly computationally complex convolution operations as required by real-time embedded applications. We also implement the proposed architecture using fixed-point arithmetic on a ZC706 evaluation board that features a Xilinx Zynq-7000 system on-chip, where the embedded ARM processor with high clocking speed is used as the main controller to increase the flexibility and speed. The proposed architecture runs under a frequency of 150 MHz, which leads to 19.2 Giga multiply accumulation operations per second while consuming less than 10 W in power. This is done using only 391 DSP48 modules, which shows significant utilization improvement compared to the state-of-the-art architectures.},
+	author = {Moini, Shayan and Alizadeh, Bijan and Emad, Mohammad and Ebrahimpour, Reza},
+	doi = {10.1109/TCSII.2017.2690919},
+	file = {:home/alexnc/Insync/AlexandreNCardoso_GmailCom/_estudos/UERJ/PEL/_PROJETO/_literatura/_papers/_suplementares/ETSES008-2017.pdf:pdf},
+	issn = {15583791},
+	journal = {IEEE Trans. Circuits Syst. II Express Briefs},
+	keywords = {Convolutional neural network,FPGA,embedded systems,hardware accelerator},
+	mendeley-groups = {_suplementares},
+	number = {10},
+	pages = {1217--1221},
+	title = {{A Resource-Limited Hardware Accelerator for Convolutional Neural Networks in Embedded Vision Applications}},
+	volume = {64},
+	year = {2017}
+}
+@article{Motamedi2017,
+	abstract = {Deep Convolutional Neural Networks (DCNNs) exhibit remarkable performance in a number of pattern recognition and classification tasks. Modern DCNNs involve many millions of parameters and billions of operations. Inference using such DCNNs, if implemented as software running on an embedded processor, results in considerable execution time and energy consumption, which is prohibitive in many mobile applications. Field-programmable gate array (FPGA)-based acceleration of DCNN inference is a promising approach to improve both energy consumption and classification throughput. However, the engineering effort required for development and verification of an optimized FPGA-based architecture is significant. In this article, we present PLACID, an automated PLatform for Accelerator CreatIon for DCNNs. PLACID uses an analytical approach to characterization and exploration of the implementation space. PLACID enables generation of an accelerator with the highest throughput for a given DCNN on a specific target FPGA platform. Subsequently, it generates an RTL level architecture in Verilog, which can be passed onto commercial tools for FPGA implementation. PLACID is fully automated, and reduces the accelerator design time from a few months down to a few hours. Experimental results show that architectures synthesized by PLACID yield 2× higher throughput density than the best competing approach.},
+	author = {Motamedi, Mohammad and Gysel, Philipp and Ghiasi, Soheil},
+	doi = {10.1145/3131289},
+	file = {:home/alexnc/Insync/AlexandreNCardoso_GmailCom/_estudos/UERJ/PEL/_PROJETO/_literatura/_papers/_suplementares/3131289.pdf:pdf},
+	issn = {15516865},
+	journal = {ACM Trans. Multimed. Comput. Commun. Appl.},
+	keywords = {Accelerator design,Convolutional neural networks,Deep learning,Design automation},
+	mendeley-groups = {_suplementares},
+	title = {{PLACID: A platform for FPGA-based accelerator creation for DCNNs}},
+	year = {2017}
+}
+
+
 
 % =======================
 % Book
@@ -777,7 +874,8 @@
 	mendeley-tags = {machine learning,pattern recognition,artificial vision},
 	title = {{The MNIST Database}},
 	url = {http://yann.lecun.com/exdb/mnist/},
-	urldate = {2022-09-09}
+	urldate = {2022-09-09},
+	year = {1998}
 }
 
 @misc{Rhoads2001,

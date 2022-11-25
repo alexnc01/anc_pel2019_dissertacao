@@ -59,7 +59,14 @@ Outro aspecto importante a pontuar em nossa implementação é o de que, nesta vers
 \section{\textbf{Sobre os dados de entrada e a carga de parâmetros treináveis da CNN}}
 \label{sec:dadosentrada}
 
-O banco de dados MNIST reúne imagens de dígitos de 0 a 9 escritos à mão, servindo, primariamente, ao desenvolvimento e teste de algoritmos e técnicas de reconhecimento de imagens e padrões ou outras aplicações afins \cite{Lecun}. Originalmente, reúne 60 mil imagens para fins de \textit{design} e 10 mil para testes. Embora não restrita a aplicações orientadas ao reconhecimento de caracteres, a arquitetura de CNN \mbox{LeNET-5} foi originalmente proposta usando o MNIST como base de dados, como comentado em \cite{Lecun1998}.
+O banco de dados MNIST (\textit{Modified National Institute of Standards and Technology}) reúne imagens de dígitos de 0 a 9 escritos à mão, servindo, primariamente, ao desenvolvimento e teste de algoritmos e técnicas de reconhecimento de imagens e padrões ou outras aplicações afins \cite{Lecun}. Originalmente, reúne 60 mil imagens para fins de \textit{design} e 10 mil para testes. Embora não restrita a aplicações orientadas ao reconhecimento de caracteres, a arquitetura de CNN \mbox{LeNET-5} foi originalmente proposta usando o MNIST como base de dados, como comentado em \cite{Lecun1998}.
+
+\begin{figure}[th!]
+	\centering
+	\includegraphics[width=0.7\linewidth]{Cap_Implementacao/figures/MnistExamples}
+	\caption[Exemplo de casos contidos do conjunto de dados MNIST]{Exemplo de casos contidos do conjunto de dados MNIST}
+	\label{fig:mnistexamples}
+\end{figure}
 
 Em nosso experimento, utilizamos 200 imagens do conjunto de testes do MNIST, 20 exemplares por dígito (de 0 a 9). As imagens foram tratadas de forma a serem dispostas em um retículo de 32x32 \textit{pixels}, em atenção às especificações originais da arquitetura \mbox{LeNET-5}. As imagens são codificadas a um único canal de cor (\textit{grayscale}), um \textit{byte} por \textit{pixel}. Assim, o nível de luminância associado ao \textit{pixel} será codificado com um valor variando entre 0 (luminância neutra) e 255 (luminância máxima). 
 
