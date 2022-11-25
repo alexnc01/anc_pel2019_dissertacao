@@ -1,0 +1,31 @@
+\chapter{Código-fonte} 
+\label{appendix:codigofonte}
+
+Listamos aqui partes do código-fonte do experimento que julgamos serem representativas em relação à forma como o construímos.
+
+\section{A versão serial do experimento com a arquitetura LeNET-5}
+
+A íntegra da implementação serial do experimento feito com a arquitetura de referência.
+
+\tiny
+\lstinputlisting{./Apendices/serial_listagem.c}
+
+
+\section{Uma função de emissão de dados}
+
+Esta é uma função das tarefas C1S2 da versão paralela da experimento que prepara e emite dados para as instâncias de C3S4.
+
+\tiny
+\lstinputlisting{./Apendices/fint_0_1_dispatchResults_listagem.c}
+
+
+\section{Uma função de aquisição de dados}
+
+Estas são funções usadas nas instâncias das tarefas C3S4 da versão paralela do experimento para a aquisição de dados das instâncias de C2S2.
+
+\tiny
+\lstinputlisting{./Apendices/fint_1_0_acquireData.c}
+
+
+
+
