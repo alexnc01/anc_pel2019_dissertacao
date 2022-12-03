@@ -191,7 +191,7 @@ Usa-se, como fases finais de uma CNN, redes MLP. Assim, as camadas convolucionai
 \section{\textbf{A arquitetura LeNET-5}}
 \label{sec:lenet}
 
-A arquitetura de CNN LeNET-5 \cite{Lecun1998} foi proposta, inicialmente, visando problemas de reconhecimento de escrita à mão - dígitos de 0 a 9, primariamente. Sua estrutura é mostrada na figura \ref{fig:arquiteturalenet5}. A entrada é uma imagem de dimensões 32x32 \textit{pixels}, em escala de cinza - informação de luminância somente, portanto. A arquitetura compreende sete camadas, duas delas implementando \textit{kernels} deslizantes e seguidas, cada uma, por uma camada de subamostragem, onde operações de \textit{pooling} são efetuadas.
+A arquitetura de CNN LeNET-5 \cite{Lecun1998} foi proposta, inicialmente, visando problemas de reconhecimento de escrita à mão - dígitos de 0 a 9, primariamente. Sua estrutura é mostrada na  \ref{fig:arquiteturalenet5}. A entrada é uma imagem de dimensões 32x32 \textit{pixels}, em escala de cinza - informação de luminância somente, portanto. A arquitetura compreende sete camadas, duas delas implementando \textit{kernels} deslizantes e seguidas, cada uma, por uma camada de subamostragem, onde operações de \textit{pooling} são efetuadas.
 
 \begin{figure}[!ht]
 		\centering
@@ -234,7 +234,7 @@ Finalmente, OUTPUT é uma camada totalmente conectada aos 84 atributos gerados po
 
 A arquitetura descrita aqui pode se mostrar diferente, a depender de especificidades da forma como é implementada: funções de ativação, tamanhos de estruturas de dados de entrada e mapas de atributos podem mudar, a depender das características do problema. 
 
-\section*{\textbf{Considerações Finais}}
+\section{\textbf{Considerações Finais}}
 \label{sec:consideracoesfinais}
 
 As Redes Neurais Convolucionais têm méritos que derivam vantagens inúmeras, habilitando aplicações em domínios onde outras técnicas não aderem bem. A natureza espacial de seu tratamento de entradas, combinada com sua capacidade em destilar semântica a partir de padrões geométricos e a possibilidade de lidar, de forma eficiente, com dados de entrada de grande tamanho, tornaram as CNNs protagonistas de casos bem-sucedidos de uso em domínios vários, sendo hoje uma ponte importante ao campo de Aprendizado de Máquina, quando não um divisor de águas, a disciplinas como Processamento de Sinais e Visão Computacional. Isto posto, é natural que o interesse pela técnica seja elevado e que os esforços em tornar seu uso mais eficiente e disseminado constitua um vetor importante em pesquisa científica e industrial. 
