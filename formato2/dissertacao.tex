@@ -36,6 +36,7 @@
  \usepackage{array}
  \usepackage{tabularx}
  \usepackage{booktabs}
+ \usepackage{listings}
  
 
  
@@ -253,6 +254,7 @@
 \newcounter{tabelas}
 \newcounter{equacoes}
 \newcounter{definicoes}
+
 %
 %% Paginas iniciais (sem numeração)
 \frontmatter
@@ -336,10 +338,10 @@
 \setlength{\baselineskip}{1.5\baselineskip}
 
 \include{Anexos/introducao}
-%\include{Cap_RedesNeuraisConvolucionais/cap_redesneuraisconvolucionais}
-%\include{Cap_RedesIntraChip/cap_redesintrachip}
-%\include{Cap_TrabalhosRelacionados/cap_trabalhosrelacionados}
-%\include{Cap_Implementacao/cap_implementacao}
+\include{Cap_RedesNeuraisConvolucionais/cap_redesneuraisconvolucionais}
+\include{Cap_RedesIntraChip/cap_redesintrachip}
+\include{Cap_TrabalhosRelacionados/cap_trabalhosrelacionados}
+\include{Cap_Implementacao/cap_implementacao}
 \include{Cap_ConclusaoTrabalhosFuturos/cap_conclusaotrabalhosfuturos}
 
 
@@ -356,7 +358,7 @@
 
 \appendix
 \renewcommand{\thetable}{\thechapter.\arabic{table}}
-\include{./Apendices/apendiceA.tex}
+\include{Apendices/apendiceA}
 
 	
 \end{document}

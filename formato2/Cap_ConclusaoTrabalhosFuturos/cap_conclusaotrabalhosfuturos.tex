@@ -1,9 +1,20 @@
-\chapter{Conclusão e Trabalhos Futuros}
+\cchapter {CONCLUSÃO E TRABALHOS FUTUROS} % Title of the chapter
+\renewcommand{\contentsname}{\bf\Large\hspace{7.0cm} CAPÍTULO}
+\markboth{\thechapter. CONCLUSÃO E TRABALHOS FUTUROS}{} % Chapter mark (CAPITAL CHARACTERS PLEASE)
 \label{chapter:conclusao}
+\thispagestyle{empty}
+
+\setcounter{figure}{\value{figuras}}
+\setcounter{table}{\value{tabelas}}
+\setcounter{equation}{\value{equacoes}}
+\setcounter{defin}{\value{definicoes}}
+
+%\chapter{Conclusão e Trabalhos Futuros}
+
 
 Esta dissertação é sobre a implementação de Redes Neurais Convolucionais em plataformas de \textit{hardware} do tipo MPSoC, sistemas multiprocessados e integrados em um \textit{chip}. A justificativa primeira desse trabalho é investigar aspectos de interesse na implementação de soluções em Aprendizado de Máquina usando \textit{hardware} especializado. Procuramos sintetizar nossas conclusões e deixamos sugestões para trabalhos futuros.
 
-\section{\textbf{Conclusão}}
+\ssection{Conclusão}
 \label{sec:exemplosecao}
 
 Neste trabalho, abordamos aspectos inerentes à implementação de uma Rede Neural Convolucional (CNN) em um sistema embarcado cujos recursos são conectados por meio de uma Rede Intra-chip (NoC). Primeiramente, discutimos o tema Redes Neurais Convolucionais: o que são, como se diferenciam de Redes Neurais comuns, quais seriam suas aplicações mais frequentes e quais seus aspectos funcionais básicos. Discorremos sobre princípios básicos relacionados às NoCs, assim como sobre sua importância à indústria de semicondutores desde sua popularização em projetos de sistemas multiprocessados, em meados dos anos 2000. Em seguida, dissertamos sobre nossa investigação experimental, no intuito de implementar uma CNN baseada na arquitetura clássica LeNET-5: descrevemos a maneira como decompusemos a arquitetura em blocos funcionais básicos, explicamos a forma como os organizamos de maneira a lançar mão de computação paralela como forma de acelerar a execução da CNN, dissertamos sobre os detalhes da implementação dessa CNN e experimentos relacionados usando a plataforma de simulação MEMPHIS, expusemos os resultados que conseguimos obter e comentamos rapidamente sobre o que aprendemos, no processo.
@@ -12,7 +23,7 @@ As Redes Intra-chip são um potente habilitador e facilitador na concepção de sis
 
 Sobre o problema estudado, uma CNN, entendemos que sua implementação não somente é viável sem o suporte de uma larga coleção de camadas de \textit{software} a subsidiá-la como, ainda, que há oportunidades tremendas na execução de modelos calcados em Redes Neurais em \textit{hardware} especializado, sobretudo pela grande quantidade de operações algébricas que, ao mesmo tempo que simples, são de natureza que justifica considerar tais modelos como ``embaraçosamente paralelos'', justificando a investigação e o desenvolvimento de soluções em Aprendizado de Máquina calcadas em \textit{hardware} especializado. 
 
-\section{\textbf{Trabalhos futuros}}
+\ssection{Trabalhos futuros}
 \label{sec:exemplosecao}
 
 Vislumbramos, posto o nosso esforço em retrospectiva, ao menos três oportunidades para trabalhos futuros. 
@@ -23,3 +34,7 @@ A segunda é sobre o potencial interesse associado ao uso de \textit{hardware} es
 
 Finalmente, cogita-se que, deste trabalho, além de seu aperfeiçoamento, a via natural para dar-lhe continuidade seria a investigação e implementação de outros modelos de Aprendizado de Máquina no mesmo contexto que o nosso. Mesmo sob a classe de Redes Neurais Artificiais, há uma miríade de subclasses onde, tal como percebemos ao trabalhar com CNNs, encontrariam nesta proposta ressonância, pela afinidade que há entre o modelo estudado e estes outros. Por outro lado, há modelos de Aprendizado de Máquina concebidos para, especificamente, tirar o melhor proveito possível dos recursos de computação, talvez do \textit{hardware} em si. Um exemplo imediato seriam as BNNs, cuja natureza adere imediatamente a esta premissa. 
 
+\setcounter{figuras}{\value{figure}}
+\setcounter{tabelas}{\value{table}}
+\setcounter{equacoes}{\value{equation}}
+\setcounter{definicoes}{\value{defin}}
