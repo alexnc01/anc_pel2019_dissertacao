@@ -1,0 +1,1 @@
+makeindex dissertacao.nlo -s nomencl.ist -o dissertacao.nls

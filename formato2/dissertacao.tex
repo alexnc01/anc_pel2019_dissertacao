@@ -1,0 +1,360 @@
+\documentclass[A4paper,12pt,openright,oneside]{book}
+
+ \usepackage[portuges, brazil]{babel}    % hiphenização em portugues
+ \usepackage[latin1]{inputenc} % permite digitar acentos diretamente
+ \usepackage{amsmath,epsfig}
+ 
+ \usepackage{times}
+ \usepackage{graphicx,graphics}
+ \usepackage{fancyheadings}
+ \usepackage{pifont}
+ \usepackage{textcomp}      % \texttrademark
+ \usepackage{nomencl}    % glossario
+ \usepackage{url}
+ \usepackage{multirow}
+ \usepackage{setspace,ifsym}
+ \usepackage{tipa}
+ \usepackage{index}	% Specifies the index style.
+ \usepackage{graphics}
+ \usepackage{cite}
+ \usepackage{comment}
+ \usepackage{algorithm,algorithmic}
+ \usepackage{amssymb}
+ \usepackage{latexsym}
+ \usepackage{rotating}
+ \usepackage{subfigure}
+ \usepackage[T1]{fontenc} %necessário para que os caracteres acentuados sejam considerados como um bloco só e possa ser hifenizado pelo LATEX
+ \usepackage{ae}          % corrigir efeito colateral do T1, qdo da geração de PDFs
+ \usepackage[table]{xcolor}
+ \usepackage{amsthm,amsfonts,mathrsfs}
+ \usepackage{scalefnt}
+ \usepackage{physics}
+ \usepackage{placeins}
+ \usepackage{array}
+ \usepackage{tabularx}
+ \usepackage{booktabs}
+ 
+
+ 
+ \usepackage[titletoc]{appendix}
+ \renewcommand{\appendixname}{Apêndice}
+ \renewcommand{\appendixtocname}{Apêndice}
+ %\renewcommand*\cftappendixname{\appendixname\enspace}
+   
+ \usepackage{arydshln}
+ \usepackage{type1cm}
+ \usepackage{rotating}
+ \usepackage[alf]{abntcite} % ABNT - Citações no formato alfanumérico[alf] ou numérico[num]
+ \usepackage{xspace}
+ 
+ \let\OldTexttrademark\texttrademark
+ \renewcommand{\texttrademark}{\OldTexttrademark\xspace}%
+ 
+ \usepackage{pgfplots}
+ \usepackage{tikz}
+ \usetikzlibrary{positioning}
+ \usetikzlibrary{calc,arrows,decorations,automata,backgrounds,petri,topaths,shadows,decorations.markings,backgrounds,patterns}
+% \pgfplotsset{compat=newest}
+ 
+ %TAMANHO DA FOLHA
+ \usepackage[left=3.0cm,top=3.0cm,right=2.0cm,head=0.3cm,foot=2.0cm]{geometry}
+ 
+%%%%%%%%%%%%%%%%TOC%%%%%%%%%%%%%%%%%%%%%%%%%%
+\makeatletter
+ \@ifpackageloaded{subfigure}
+     {\usepackage[titles,subfigure]{tocloft}}
+     {\usepackage[titles]{tocloft}}
+\makeatother
+%%%%%%%%%%%%%%%%%%%%TOC%%%%%%%%%%%%%%%%%%%%%
+
+
+%TAMANHO DA FOLHA
+\setlength{\paperwidth}{21.0cm}
+\setlength{\paperheight}{29.7cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\textwidth}{16.0cm}
+
+%
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+\setlength{\parindent}{1.3cm}
+%
+%Permite numerar sequencialmente todos as Fig, Tab, Eq., Def etc re-inicializando no começo de cada capitulo
+\renewcommand{\thefigure}{\arabic{figure}}
+\renewcommand{\thetable}{\arabic{table}}
+\renewcommand{\theequation}{\arabic{equation}}
+\renewcommand{\thesection}{\thechapter.\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+\newtheorem{teo}{Teorema}
+\newtheorem{defin}{Definição}
+%
+
+
+%%%%%%%%%%%%%%%%%%%%%----TOC------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+ \renewcommand{\cftdotsep}{0}
+ \newlength{\mylength}
+ \settowidth{\mylength}{\bf\cftsecpresnum\cftsecaftersnum}
+ \addtolength{\cftsecnumwidth}{\mylength}
+
+ \renewcommand{\cftchapfont}{\bf}
+ \renewcommand{\cftchapleader}{\bf\cftdotfill{\cftdotsep}}
+ \setlength{\mylength}{2.5em}
+ \renewcommand{\cftchappresnum}{}
+ \renewcommand{\cftchapaftersnum}{\hspace*{\mylength}}
+ \addtolength{\cftchapnumwidth}{\mylength}
+
+ \renewcommand{\cftsecfont}{\bf}
+ \renewcommand{\cftsecleader}{\bf{\cftdotfill{\cftdotsep}}}
+ \setlength{\mylength}{0.2em}
+ %\renewcommand{\cftsecafterpnum}{\cftparfillskip}
+ \renewcommand{\cftsecpresnum}{\hspace*{-1.5em}}
+ \renewcommand{\cftsecaftersnum}{\hspace*{\mylength}}
+ \addtolength{\cftsecnumwidth}{\mylength}
+
+ \newlength\tocsubseclength
+ \setlength\tocsubseclength{\textwidth-\cftsubsecnumwidth-10em}
+ \renewcommand\cftsubsecaftersnumb{\rlap{\underline{\hbox to
+ \the\tocsubseclength{\hfil}}}}
+ \renewcommand\cftsubsecpresnum{\hspace*{\mylength}\underlinenumber}
+ \makeatletter
+ \def\underlinenumber#1\@cftasnum{\underline{#1}}
+ \renewcommand{\cftsubsecpagefont}{\normalfont}
+ \makeatother
+
+ \renewcommand{\cftdot}{\textcolor{white}{\underline{\textcolor{black}{.\hspace*{0.3em}}}}}
+ \renewcommand{\cftsubsecfont}{\normalfont}
+ \renewcommand{\cftsubsecleader}{\bf{\cftdotfill{\cftdotsep}}}
+ \setlength{\mylength}{-3em}
+ \renewcommand{\cftsubsecpresnum}{\hspace*{-3.9em}}
+ \renewcommand{\cftsubsecaftersnum}{\hspace*{\mylength}}
+ \addtolength{\cftsubsecnumwidth}{\mylength}
+
+ \renewcommand{\cftsubsubsecfont}{\normalfont}
+ \renewcommand{\cftsubsubsecleader}{\bf\cftdotfill{\cftdotsep}}
+ \setlength{\mylength}{-7.1em}
+ \renewcommand{\cftsubsubsecpresnum}{\hspace*{-7em}}
+ \renewcommand{\cftsubsubsecaftersnum}{\hspace*{\mylength}}
+ \addtolength{\cftsubsubsecnumwidth}{\mylength}
+%%%%%%%%%%%%%%%%%%%%%----TOC------%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\newcommand{\cchapter}[1]{\chapter[#1]{\raggedright\normalfont\bf\uppercase{#1}}}
+\newcommand{\ssection}[1]{\section[#1]{\raggedright\normalfont\bf #1}}
+\newcommand{\ssubsection}[1]{\subsection[#1]{\raggedright\normalfont\underline{#1}}}
+\newcommand{\ssubsubsection}[1]{\subsubsection[#1]{\raggedright\normalfont{#1}}}
+
+
+%%Define símbolo 'registered' e 'TM'
+\newcommand{\registered}{$^{\text{\textcircled{\tiny R}}}$\hspace{3pt}}  %registered 1
+\newcommand{\TM}{\leavevmode\hbox{$\rm {}^{TM}$}}
+
+
+%% Estilo da página corrente e demais páginas
+\pagestyle{fancyplain}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\ #1}}
+\lhead[\fancyplain{}{\bfseries\thepage}]{\fancyplain{}{\bfseries\rightmark}}
+\rhead[\fancyplain{}{\bfseries\leftmark}]{\fancyplain{}{\bfseries\thepage}}
+\cfoot{}
+
+
+%\SpecialCoor
+\widowpenalty=10000 
+\clubpenalty=10000
+
+
+\begin{document}
+%
+\def\PARstart#1#2{
+	\begingroup\def\par%
+	{\endgraf\endgroup\lineskiplimit=0pt}
+	\setbox2=\hbox{\uppercase{#2} }
+	\newdimen\tmpht
+	\tmpht \ht2
+	% by making it 1.1\baselineskip,
+	% we get a first letter that drops a
+	% little below the baseline.
+	% The result is extremely close to what
+	% IEEE uses.
+	\advance\tmpht by 1.1\baselineskip
+	\font\hhuge=ptmr at \tmpht
+	\setbox1=\hbox{{\hhuge #1}}
+	\count7=\tmpht
+	\count8=\ht1
+	\divide\count8 by 1000
+	\divide\count7 by\count8
+	\tmpht=.001\tmpht
+	\multiply\tmpht by \count7
+	\font\hhuge=ptmb at \tmpht
+	\setbox1=\hbox{{\hhuge #1}}
+	\noindent \hangindent1.05\wd1
+	\hangafter=-2
+	{\hskip-\hangindent% 
+		\lower1\ht1\hbox{\raise1.0\ht2\copy1}%
+		\kern-0\wd1}\copy2\lineskiplimit=-1000pt}\def\parstart#1#2{
+	\begingroup\def\par{\endgraf\endgroup\lineskiplimit=0pt}
+	\setbox2=\hbox{#2 }
+	\setbox3=\hbox{I}
+	\newdimen\tmpht
+	\tmpht\ht3
+	\advance\tmpht by 3\baselineskip
+	\font\hhuge=pagd8t at \tmpht
+	\setbox1=\hbox{{\hhuge #1}}
+	\count7=\tmpht
+	\count8=\ht1
+	\divide\count8 by 1000
+	\divide\count7 by\count8
+	\tmpht=.001\tmpht
+	\multiply\tmpht by \count7
+	\font\hhuge=pagd8t at \tmpht
+	\setbox1=\hbox{{\hhuge \color{HeadingsFont}#1}}
+	\noindent
+	\hangindent=\wd1
+	\hangafter=-4
+	{\hskip-\hangindent%
+		\lower1\ht1\hbox{\raise1.0\ht3\copy1}}%
+	\setbox4=\hbox{ }%
+	\ifdim\wd2=\wd4%
+	\else%
+	\advance \hangindent by \wd2%
+	\copy2%
+	\advance \hangindent by -\wd2%
+	\fi%
+	\lineskiplimit=-1000pt%
+}
+%% Abrevia figuras e tabelas
+\def\figurename{Figura}
+\def\tablename{Tabela}
+%\renewcommand{\listalgorithmname}{LISTA DE ALGORITMOS}
+\renewcommand{\algorithmicdo}{\textbf{faça}}
+\renewcommand{\algorithmicwhile}{\textbf{enquanto}}
+\renewcommand{\algorithmicend}{\textbf{fim}}
+\renewcommand{\algorithmicif}{\textbf{se}}
+\renewcommand{\algorithmicthen}{\textbf{então}}
+\renewcommand{\algorithmicelse}{\textbf{senão}}
+\renewcommand{\algorithmicelsif}{\textbf{senão se}}
+\renewcommand{\algorithmicfor}{\textbf{para}}
+\renewcommand{\algorithmicforall}{\textbf{início}} %Para todo
+\renewcommand{\algorithmicforeach}{\textbf{para cada}}
+\renewcommand{\algorithmicreturn}{\textbf{retorna}}
+\renewcommand{\algorithmicrequire}{\textbf{entrada}}
+\renewcommand{\algorithmicrepeat}{\textbf{repita}}
+\renewcommand{\algorithmicuntil}{\textbf{até}}
+%\newcommand{\algorithmicensure}{\textbf{Início}}
+%\newcommand{\algorithmicloop}{\textbf{Início}}
+%\newcommand{\algorithmicendloop}{\textbf{Fim}}
+
+%
+\newcounter{figuras}
+\newcounter{tabelas}
+\newcounter{equacoes}
+\newcounter{definicoes}
+%
+%% Paginas iniciais (sem numeração)
+\frontmatter
+%%Página de rosto externo
+\include{Anexos/Capa}
+
+%% Página de rosto
+%  COMENTADO EM 01 OUTUBRO DE 2012 POR ESTAR EM CONFLITO COM O TIKZ
+\include{Anexos/FolhaDeRosto}
+%
+%% Ficha Catalográfica
+%\include{orgfichacatalog/ficha-catal}  % TODO: gerar ficha junto à Sirius
+%
+%% Aprovacao
+%\setcounter{page}{2}
+\include{Anexos/FolhaDeAprovacao}
+%
+%% Agradecimentos
+\include{Anexos/Agradecimento}
+%
+%% Epígrafe
+\include{Anexos/Epigrafe}
+%
+%% Resumo
+\include{Anexos/Resumo}
+%
+%% Abstract
+\include{Anexos/Abstract}
+%
+%% Lista de figuras (gerada automaticamente)
+\cleardoublepage
+%\def\listfigurename{LISTA DE FIGURAS}
+%\addcontentsline{toc}{chapter}{LISTA DE FIGURAS}
+\markboth{Listas de Figuras}{Listas de Figuras}
+\renewcommand{\listfigurename}{\bf\Large\hspace{5.0cm} LISTA DE FIGURAS}
+\listoffigures
+%
+%% Lista de tabelas (gerada automaticamente)
+\cleardoublepage
+%\def\listtablename{LISTA DE TABELAS}
+%\addcontentsline{toc}{chapter}{LISTA DE TABELAS}
+\markboth{LISTA DE TABELAS}{LISTA DE TABELAS}
+\renewcommand{\listtablename}{\bf\Large\hspace{5.0cm} LISTA DE TABELAS}
+\listoftables
+%
+%% Lista de algoritmos (gerada automaticamente)
+\cleardoublepage
+%\def\listalgoritmname{LISTA DE ALGORITMOS}
+%\addcontentsline{toc}{chapter}{LISTA DE TABELAS}
+\markboth{LISTA DE ALGORITMOS}{LISTA DE ALGORITMOS}
+\renewcommand{\listalgorithmname}{\bf\Large\hspace{5.0cm} LISTA DE ALGORITMOS}
+\listofalgorithms
+% 
+%% Lista de siglas (gerada automaticamente)
+\cleardoublepage
+%\def\listalgoritmname{LISTA DE SIGLAS}
+%\addcontentsline{toc}{chapter}{LISTA DE SIGLAS}
+%\markboth{LISTA DE SIGLAS}{LISTA DE SIGLAS}
+\renewcommand{\nomname}{\bf\Large\hspace{5.0cm} LISTA DE SIGLAS} 
+%\makenomenclature
+\markboth{Lista de Siglas}{Lista de Siglas}
+\include{Anexos/ListaDeSiglas}
+\printnomenclature[2.5cm]
+%
+%
+
+%% Lista de conteúdo (sumário)
+%\def\contentsname{SUMÁRIO}
+\renewcommand{\contentsname}{\bf\Large\hspace{7.0cm} SUMÁRIO}
+\markboth{Sumário}{Sumário}
+\thispagestyle{empty}
+\setcounter{tocdepth}{2}
+\tableofcontents
+\newcounter{paginas}
+\setcounter{paginas}{\value{page}} 
+
+%
+\mainmatter
+\pagenumbering{arabic}
+\setcounter{page}{\value{paginas}+1}
+\setlength{\baselineskip}{1.5\baselineskip}
+
+\include{Anexos/introducao}
+\include{Cap_RedesNeuraisConvolucionais/cap_redesneuraisconvolucionais}
+\include{Cap_RedesIntraChip/cap_redesintrachip}
+%\include{Cap_TrabalhosRelacionados/cap_trabalhosrelacionados}
+%\include{Cap_Implementacao/cap_implementacao}
+%\include{Cap_ConclusaoTrabalhosFuturos/cap_conclusaotrabalhosfuturos}
+
+
+% Incluindo a Referência
+% TODO: checar ordenação	
+	\renewcommand{\bibname}{REFERÊNCIAS}
+	\markboth{Referências}{Referências}
+	\addcontentsline{toc}{chapter}{REFERÊNCIAS}
+	\label{comeco-biblio}
+	\bibliography{bibliografia.bib}
+	%\citeoption{minhasopcoes}
+	\label{termino-biblio}
+	\label{ultima-pagina}
+
+\appendix
+\renewcommand{\thetable}{\thechapter.\arabic{table}}
+\include{./Apendices/apendiceA.tex}
+
+	
+\end{document}
+

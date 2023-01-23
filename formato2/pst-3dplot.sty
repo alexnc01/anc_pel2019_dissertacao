@@ -1,0 +1,13 @@
+%% $Id: pst-3dplot.sty 50 2008-11-12 13:44:21Z herbert $
+\RequirePackage{pstricks}
+\ProvidesPackage{pst-3dplot}[2006/02/07 package wrapper for 
+  pst-3dplot.tex (hv)]
+\input{pst-3dplot.tex}
+\IfFileExists{pst-3dplot.pro}{%
+  \ProvidesFile{pst-3dplot.pro}
+    [2008/11/12 v. 0.27,  PostScript prologue file (hv)]
+    \@addtofilelist{pst-3dplot.pro}}{}%
+\ProvidesFile{pst-3dplot.tex}
+  [\filedate\space v\fileversion\space `PST-3dplot' (hv)]
+\endinput
+

@@ -1,0 +1,269 @@
+\cchapter {REDES NEURAIS CONVOLUCIONAIS} % Title of the chapter
+\renewcommand{\contentsname}{\bf\Large\hspace{7.0cm} CAPÍTULO}
+\markboth{\thechapter. REDES NEURAIS CONVOLUCIONAIS}{} % Chapter mark (CAPITAL CHARACTERS PLEASE)
+\label{cap01}
+\thispagestyle{empty}
+
+\setcounter{figure}{\value{figuras}}
+\setcounter{table}{\value{tabelas}}
+\setcounter{equation}{\value{equacoes}}
+\setcounter{defin}{\value{definicoes}}
+
+%\chapter{Redes Neurais Convolucionais}
+%\label{chapter:redesneuraisconvolucionais}
+
+\PARstart{O}{} surgimento das Redes Neurais Artificiais (RNA) constituiu um marco importante na fase contemporânea do campo de estudo nomeado Aprendizado de Máquina. Entretanto, há domínios onde a aplicação de RNAs convencionais, se puder ser feita, pode se mostrar difícil de implementar ou pouco eficaz. Um exemplo é o reconhecimento de elementos em uma imagem, onde todos os \textit{pixels} do sinal de entrada precisariam ser conectados às entradas desta RNA tradicional, e variações de luminosidade e posição dos elementos de imagem poderia afetar o desempenho do modelo. Neste contexto, surgem as Redes Neurais Convolucionais, que se baseiam na detecção de padrões geométricos neste sinal de entrada usando uma abordagem iterativa que não implica a conexão simultânea de todos os valores deste sinal. Neste capítulo, apresentamos alguns conceitos básicos de RNAs e Redes Neurais Convolucionais, para depois discorrermos sobre a arquitetura que estudamos especificamente em nosso trabalho, a LeNET-5.
+
+\ssection{Conceitos básicos}
+\label{sec:conceitosbasicos}
+
+As técnicas de Aprendizado de Máquina são numerosas e se prestam a objetivos variados. Há técnicas que se prestam a encontrar valores ótimos para conjuntos de funções que modelem um sistema. Outras se propõem a determinar como um certo grupo de casos pode ser agrupado, dados alguns parâmetros de referência. E existem técnicas que se prestam à regressão, inferindo um valor para uma variável objetivo com base em relações aprendidas entre esta e outras, usadas como parâmetros de entrada. 
+
+No caso das regressões, estas podem ser do tipo linear, em que os valores a serem inferidos pelo modelo são de um domínio numérico contínuo, ou logística, quando o objetivo é atribuir ao caso de entrada uma dentre um conjunto finito de classes. Regressão logística é também chamada regressão categórica, por seu caráter de classificação de casos de entrada.
+
+Redes Neurais constituem uma classe de algoritmos de aprendizado supervisionado com fins de regressão. Caracteriza-se, quando comparada a outros modelos de Aprendizado de Máquina, por sua alta acurácia, baixa explicabilidade e grande potencial na identificação de padrões complexos. 
+
+Técnicas de aprendizado supervisionado são aquelas cujo treinamento do modelo preditivo é feito com base em uma coleção de observações anotadas acerca de um fenômeno de interesse. Na fase de treinamento, um conjunto de casos onde a variável objetivo já está populada, seja porque se trata de algum histórico acerca do fenômeno estudado, seja porque um especialista já o teria feito, é avaliado. Nesta fase, o modelo é ajustado de maneira a conseguir a melhor performance preditiva possível, frente padrões apreendidos deste conjunto de casos de treinamento e considerando um segundo conjunto de casos anotados, separado, usado para testes. Contrapõem-se às técnicas de aprendizado não-supervisionado, onde o algoritmo de treinamento precisa inferir padrões não com base em casos previamente anotados, mas em densidades de probabilidade relacionadas a estes padrões\footnote{Existem ainda as técnicas de aprendizado semi-supervisionado, onde apenas uma parte dos casos de treinamento é anotada, e o aprendizado por reforço, onde o aprendizado se dá por meio da atribuição de graus numéricos às inferências feitas pelo modelo, na fase de treinamento.}.
+
+Acurácia é uma medida objetiva que explica o quanto um modelo preditivo é capaz de acertar um resultado antevisto dado um sinal ou caso de entrada. Explicabilidade é a característica inerente a um modelo preditivo que denota quão fácil é elicitar o conjunto de operações e decisões realizadas internamente pelo modelo para a qual uma certa inferência foi feita, dada uma entrada. 
+
+O elemento básico de uma RNA é o Perceptron, uma estrutura lógica inspirada em neurônios reais, cuja estrutura básica é mostrada na \ref{rosenblatt_perceptron}. Grosso modo, um Perceptron combina linearmente um conjunto de entradas, submetendo este resultado a uma função não-linear, gerando sua saída. É chamado ``Perceptron de Rosenblatt'' por conta de quem o desenvolveu e implementou primeiro, Frank Rosenblatt, baseado no trabalho em Cibernética de Walter Pitts e Warren McCulloch ainda na década de 1940 \cite{mcculloch1943logical} \cite{Silva2010}. Os sinais $x_{n}$ que compõem a entrada são multiplicados pelos pesos $w_{nj}$ para serem posteriormente combinados segundo uma função de transferência, normalmente uma soma. O resultado desta combinação, chamado ``potencial de ativação'' ($u$), é então submetido a uma função não-linear $\varphi$. A idéia da função não-linear é produzir, como saída $y_{j}$, um ``impulso'' a ser propagado adiante desde que haja potencial de ativação suficiente. De outra maneira, o Perceptron ``disparará'' a depender da combinação dos valores ponderados de entrada. Os valores de $w_{nj}$ são os parâmetros ditos ``treináveis'', definidos, como o nome sugere, na fase de treinamento.
+
+	\vspace{5mm}
+	\begin{figure}[!ht]
+	\centering		
+	\begin{tikzpicture}
+	[
+	node distance=3mm and 20mm, >=stealth, auto,
+	circulogrande/.style={circle, draw=black!90, fill=black!10, very thick, minimum size=7mm},
+	circulopequeno/.style={circle, draw=black!90, fill=black!10, very thick, minimum size=3mm},
+	quadrado/.style={rectangle, draw=black!90, fill=black!10, very thick, minimum size=7mm},
+	]
+	
+	\node[circulogrande, label={[align=center] \scriptsize f.transferência}]  (combinador)                              {\Huge $\Sigma$};
+	\node[quadrado, label={[align=center] \scriptsize f.ativação}]       (ativacao)  [right=10mm of combinador]      {\Huge $\varphi$};
+	\node[circulopequeno, label={[align=center] \scriptsize pesos}] (w1j)          [above left=of combinador] {$w_{1j}$};
+	\node[circulopequeno] (w2j)          [below=of w1j] {$w_{2j}$};
+	\node[circulopequeno] (w3j)          [below=of w2j] {$w_{3j}$};
+	\node[circulopequeno] (wnj)          [below=7mm of w3j] {$w_{nj}$};
+	\node at ($(w3j)!.45!(wnj)$) {\vdots};
+	\node[draw=none,fill=none] (x1) [left=10mm of w1j] {$x_1$};
+	\node[draw=none,fill=none] (x2) [left=10mm of w2j] {$x_2$};
+	\node[draw=none,fill=none] (x3) [left=10mm of w3j] {$x_3$};
+	\node[draw=none,fill=none] (xn) [left=10mm of wnj] {$x_n$};
+	\node at ($(x3)!.45!(xn)$) {\vdots};
+	\node[draw=none,fill=none, label=below: \scriptsize (bias)] (tetaj) [below=10mm of combinador] {$x_0 \cdot w_{0j}$};
+	\node[draw=none,fill=none, label=below: \scriptsize (saída)] (yj) [right=10mm of ativacao] {$y_j$};
+	
+	\draw[->] (combinador) -- (ativacao)  node[midway,above] {u} ;
+	\draw[->] (w1j) -- (combinador);
+	\draw[->] (w2j) -- (combinador);
+	\draw[->] (w3j) -- (combinador);
+	\draw[->] (wnj) -- (combinador);
+	
+	\draw[->] (x1) -- (w1j);
+	\draw[->] (x2) -- (w2j);
+	\draw[->] (x3) -- (w3j);
+	\draw[->] (xn) -- (wnj);
+	
+	\draw[->] (tetaj) -- (combinador) ;
+	\draw[->] (ativacao) -- (yj) ;
+	
+	\end{tikzpicture}		
+
+	\caption[Um Perceptron de Rosenblatt]{Um Perceptron de Rosenblatt}
+	\label{rosenblatt_perceptron}
+\end{figure}
+
+Há uma componente especial inserida nesta combinação linear, $x_0 \cdot w_{0j}$. Esta componente é chamada limiar de ativação. Ela se presta a ajustar o Perceptron, definindo o quanto de energia de ativação é necessário para sensibilizá-lo e produzir um ``impulso'' em $y_{j}$. O parâmetro treinável, ou peso, $w_{0j}$, recebe o nome especial de \textit{bias}. Já a componente $x_{0}$ é frequentemente estática.
+
+A função de ativação $\varphi$, por sua vez, pode ser customizada no desenvolvimento da RNA, havendo alguns tipos ditos ``clássicos''. As funções de ativação podem ser dos tipos definidas por partes ou totalmente diferenciáveis \cite{Silva2010}. A \ref{tab:funcoesativacaototalmentediferenciaveis} mostra exemplos de funções totalmente diferenciáveis. A \ref{tab:funcoesativacaoparcialmentediferenciaveis} contém exemplos de funções definidas por partes.
+
+\begin{table}[!ht]
+	\centering
+	\caption{Alguns exemplos de funções de ativação totalmente diferenciáveis}
+	\label{tab:funcoesativacaototalmentediferenciaveis}
+	\begin{tabular}{l l c}
+		\toprule
+		Tipo & Equação & Plotagem \\
+		\midrule		
+		Identidade & $ \displaystyle f(u) = u$ & \includegraphics[width=.1\linewidth]{Cap_RedesNeuraisConvolucionais/figures/funcativ_Identidade.png} \\
+		%\midrule
+		Logística (ou Sigmóide) & $ \displaystyle f(u) = \frac{1}{1 + e^{-u}}$ & \includegraphics[width=.1\linewidth]{Cap_RedesNeuraisConvolucionais/figures/funcativ_Logistica.png}  \\
+		%\midrule
+		Tangente Hiperbólica    & $ \displaystyle f(u) = tanh(u) = \frac{2}{1 + e^{-2x}} - 1$ & \includegraphics[width=.1\linewidth]{Cap_RedesNeuraisConvolucionais/figures/funcativ_tanh.png} \\
+		%\midrule
+		Arcotangente            & $ \displaystyle f(u) = tan^{-1}(u) $    & \includegraphics[width=.1\linewidth]{Cap_RedesNeuraisConvolucionais/figures/funcativ_arctan.png}                                                                                                       \\
+		%\midrule
+		Softplus                & $ f(u) = log_{e} (1 + e^{x})$   & \includegraphics[width=.1\linewidth]{Cap_RedesNeuraisConvolucionais/figures/funcativ_softplus.png}                                                                                                             \\
+		%\midrule
+		Gaussiana              & $ f(u) = e^{\frac{-(u - c)^2}{2 \sigma ^{2}}}$   & \includegraphics[width=.1\linewidth]{Cap_RedesNeuraisConvolucionais/figures/funcativ_gaussiana.png}  \\
+		& {\scriptsize onde $c$ é a média da distribuição gaussiana } & \\
+		& {\scriptsize  de probabilidade e $\sigma$, o desvio padrão.} & \\
+		\bottomrule	
+	\end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+	\centering
+	\caption{Alguns exemplos de funções de ativação definidas por partes}
+	\label{tab:funcoesativacaoparcialmentediferenciaveis}
+	\begin{tabular}{llc}	
+		\toprule
+		Tipo & Equação & Plotagem \\
+		\midrule
+		Degrau & $ \displaystyle f(u) = \left\{ \begin{array}{l} 0 \Leftarrow u < 0 \\ 1 \Leftarrow u \geq 0 \end{array} \right. $ & \includegraphics[width=.1\linewidth]{Cap_RedesNeuraisConvolucionais/figures/funcativ_degrau.png} \\
+		%\midrule
+		Linear Retificada (ReLu)& $ \displaystyle f(u) = \left\{ \begin{array}{l} 0 \Leftarrow u < 0 \\ u \Leftarrow u \geq 0 \end{array} \right. $ & \includegraphics[width=.1\linewidth]{Cap_RedesNeuraisConvolucionais/figures/funcativ_relu.png} \\
+		%\midrule
+		Linear Retificada Paramétrica (PReLU)& $ \displaystyle f(u) = \left\{ \begin{array}{l} \alpha u \Leftarrow u < 0 \\ u \Leftarrow u \geq 0 \end{array} \right. $ & \includegraphics[width=.1\linewidth]{Cap_RedesNeuraisConvolucionais/figures/funcativ_prelu.png} \\
+		%\midrule
+		Exponencial Linear (ELU) & $ \displaystyle f(u) = \left\{ \begin{array}{l} \alpha (e^{x} - 1) \Leftarrow u < 0 \\ u \Leftarrow u \geq 0 \end{array} \right. $ & \includegraphics[width=.1\linewidth]{Cap_RedesNeuraisConvolucionais/figures/funcativ_elu.png} \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+Outros tipos de funções podem ser usadas como funções de ativação. Um exemplo é a Função de Base Radial Euclidiana (\textit{Euclidean Radial Basis Function} - RBF), que serve ao cômputo de distâncias entre um conjunto de valores e um outro de referência, dada pela Expressão \ref{eq:rbf}. Seja $D_{RBF}$ a distância entre os valores da amostra e a referência, $x$ o valor de referência e $w_{j}$, um valor da amostra:
+
+\begin{equation}\label{eq:rbf}
+  D_{RBF} = \sum_{j} (x - w_{j})^2
+\end{equation}
+
+Uma RNA consiste em um arranjo de Perceptrons organizados em grupos ou ``camadas'', onde um sinal ou dado de entrada é sucessivamente processado por estas camadas até que se gere o sinal de saída. As Redes de Múltiplas Camadas (\textit{Multi-layer Perceptron} - MLP) consistem em um tipo de organização interna das mais comuns, para RNAs. É frequentemente aplicada na construção de modelos de classificação. A \ref{fig:mlpsimples} mostra o diagrama de uma MLP simples. Em uma MLP, toma-se sinais que, processados por uma camada ``de entrada'', sensibilizarão diferentes Perceptrons ali postos que, por sua vez, gerarão ou não impulsos que servirão de entrada a uma camada subsequente de perceptrons em paralelo. Essa camada é dita ``escondida'' porque é inerente ao modelo, e poderá haver várias delas que, sucessivamente, processarão estímulos injetados por Perceptrons da camada anterior. Finalmente, sinais de saída são gerados por uma última camada. Todo o ``conhecimento'' da rede está implicitamente definido pelos pesos sinápticos a ponderar os sinais de entrada de cada Perceptron e esta saída é consequência direta do estímulo inicial -- o sinal de entrada -- e tudo o que ele acarretou ao longo da rede. Os Perceptrons nomeados como $p0n$ constituem a camada de entrada, o Perceptron $pOut$ produziria a saída desta rede e os demais compõem as camadas escondidas.
+
+\begin{figure}[!ht]
+	\centering
+	\includegraphics[width=0.6\linewidth]{Cap_RedesNeuraisConvolucionais/figures/MLP_simples}
+	\caption[Uma MLP hipotética.]{Uma MLP hipotética}
+	\label{fig:mlpsimples}
+\end{figure}
+
+Redes Neurais também se caracterizam pela necessidade de quantidades substanciais de casos de exemplo para o seu treinamento dada a grande quantidade de parâmetros treináveis a definir. O processamento de treinamento é iterativo e baseia-se em retro-propagação de erro, implicando ajustes progressivos nos pesos sinápticos de todos os Perceptrons da rede buscando um desempenho preditivo o melhor possível em cenários de teste que visam emular condições de produção.
+
+Há, entretanto, casos de uso onde as Redes Neurais são aplicadas em cenários que implicam dados de entrada organizados em estruturas grandes ou especiais que, por sua vez, são sujeitos a variações que podem influenciar fortemente as inferências feitas pelo modelo. Figuram aqui domínios como os problemas em Visão Computacional por exemplo, em que os sinais ou casos de entrada são imagens que podem estar sujeitos a muitos tipos de variação em suas características sem que isso tenha qualquer importância no caráter semântico dos elementos ali retratados. De outro modo, e à semelhança da maneira bem sucedida como um cérebro humano opera com a Visão, uma laranja retratada em uma imagem pouco deveria ter a ver com as condições de iluminação, posição do objeto ou a tonalidade exata da cor da casca no dia em que a imagem foi feita, no concernente à sua condição de ser uma fruta do tipo laranja.
+
+De fato, ao pensarmos em dados estruturados em grade, como imagens, não é possível raciocinar sobre eles como meros vetores de dados de entrada, pois sua posição relativa é importante. Sendo imagens, o exemplo, há que a adjacência dos \textit{pixels} importa. Além disso, a depender do tamanho desta imagem de entrada, o número de parâmetros treináveis, ou ``pesos'' associados a esta rede neural, tende a ser bem alto, implicando a necessidade de haver uma quantidade muito grande de casos -- imagens -- para treinamento do modelo, e muita capacidade computacional alocada ao seu treinamento \cite{russel2010}. Neste contexto, vêm a ajudar as chamadas Redes Neurais Convolucionais.
+
+\ssection{Redes Neurais Convolucionais}
+\label{sec:redesneuraisconvolucionais}
+
+Redes Neurais Convolucionais (\textit{Convolutional Neural Network} - CNN) são um tipo especializado de rede neural voltada ao processamento de dados que têm uma organização natural em grade, para fins de classificação. Imagens seriam um exemplo típico, porque podem ser compreendidas como conjuntos de dados onde seus elementos seriam os valores de luminância associados a uma dada posição na estrutura -- um \textit{pixel}, grosso modo. Essas redes são ditas convolucionais porque, em algumas de suas camadas, o dado ali recebido como entrada será processado mediante a aplicação de um procedimento algébrico inspirado na convolução. A rigor, a operação efetivamente aplicada é o produto interno entre os valores de uma dada região do dado de entrada e uma matriz de parâmetros denominada \textit{kernel}. Essa operação será a utilizada em lugar das multiplicações de matrizes usadas em redes neurais convencionais \cite{Goodfellow-et-al-2016}. 
+
+Convoluções são operações lineares feitas sobre duas funções de uma variável independente definida em $\mathbb{R}$ pela Expressão \ref{eq:convolucao}. A convolução é um tipo de operação linear cujo resultado é uma integral decorrente da aplicação de uma função sobre uma outra, combinando-as. Seja $s(t)$ a convolução das funções $x(t)$ e $w(i)$. A função $x$ é a entrada, enquanto a função $w$ é o \textit{kernel} e $s$, o mapa de atributos resultante:
+
+\begin{equation}\label{eq:convolucao}
+s(t) = ( x \ast w )(t)  
+\end{equation}
+
+Essas operações são realizadas iterativamente, usando pequenos pedaços do dado de entrada por vez. Uma matriz de dimensões consideravelmente menores que as do dado de entrada será ``movida'' por sobre o dado de entrada, em um movimento de varredura. Esta matriz conteria o equivalente aos pesos sinápticos de um Perceptron comum. A ideia é que um ``recorte'' do dado de entrada, de dimensões compatíveis com a desta matriz -- o chamado \textit{kernel} -- seja usado em operações de produto interno, de forma similar ao que acontece em uma RNA típica. De outra maneira, o \textit{kernel} é uma janela que deslizará ao longo do dado de entrada ou resultados contribuídos por uma camada anterior do modelo, conectando as entradas de um Perceptron a diferentes pontos dessa estrutura ao longo do tempo. A saída deste Perceptron é coletada a cada iteração e compõe um elemento em uma nova estrutura bidimensional de dados, chamado mapa de atributos. Os mapas de atributos gerados constituirão dados de entrada para a camada subsequente, no modelo. A \ref{fig:deteccao} ilustra, funcionalmente, um \textit{kernel} genérico de tamanho 3x3.
+
+\begin{figure}[!ht]
+	\centering
+	\includegraphics[width=0.7\linewidth]{Cap_RedesNeuraisConvolucionais/figures/deteccao}
+	\caption[Um canal de detecção]{Um canal de detecção}
+	\label{fig:deteccao}
+\end{figure}
+
+Quando há mais de um \textit{kernel} em execução em uma dada camada, a coleção de mapas de atributos produzida será o dado de entrada aos \textit{kernels} da camada seguinte. A \ref{fig:varioskernels} mostra alguns \textit{kernels} varrendo, simultaneamente, um dado de entrada, produzindo cada qual seu mapa de atributos.
+
+\begin{figure}[ht!]
+	\centering
+	\includegraphics[width=0.8\linewidth]{Cap_RedesNeuraisConvolucionais/figures/variosKernels}
+	\caption[Um grupo de \textit{kernels} percorrendo um dado de entrada]{Um grupo de \textit{kernels} percorrendo um dado de entrada}
+	\label{fig:varioskernels}
+\end{figure}
+
+
+As operações de produto interno entre uma região do dado de entrada e um \textit{kernel} deslizante não somente flexibilizam os usos de uma CNN no concernente às dimensões da estrutura de dados de entrada como, também, são interessantes em relação a três outros aspectos: implicam iterações esparsas, permitem compartilhamento de parâmetros e lidam bem com representações equivariantes. 
+
+Iterações esparsas dizem respeito ao modo como o uso de um \textit{kernel} de tamanho comparativamente menor que o dado de entrada permite redução de dimensionalidade e esforço computacional ante o necessário ao processamento do mesmo dado de entrada em uma MLP, por exemplo. Isso se dá porque trocamos, aqui, um suposto esforço de processamento de todos os \textit{pixels} de uma imagem de entrada (que podem ser milhões) a um só tempo pela detecção de artefatos geométricos como bordas e cantos, disso fazendo os atributos efetivos a processar. Dizemos iterações esparsas porque, diferente de redes com camadas completamente conectadas, em uma camada onde se opera a convolução da entrada com um \textit{kernel}, itera-se apenas as entradas abordadas por este \textit{kernel}, cujas dimensões são inferiores às da entrada em algumas ordens de grandeza, tipicamente. De outra maneira, o volume de parâmetros a processar, por iteração, é limitado pelas dimensões do \textit{kernel}. Isto traz pontos de interesse do ponto de vista computacional, por facilitar o porte dos parâmetros a processar para regiões da hierarquia de memória mais próximas ao processador, o que normalmente implica tempos de acesso menores e, por conseguinte, melhor desempenho. 
+
+Compartilhamento de parâmetros implica o modo como os parâmetros aprendidos e associados às posições dos \textit{kernels} são relativamente poucos em número e, por sua vez, tendem a ser aplicados sobre todos os dados de entrada, contrastando com redes neurais convencionais onde cada parâmetro aprendido é usado uma única vez e é necessariamente associado a um elemento do dado de entrada. Em uma imagem, um peso sináptico por pixel, por exemplo. Assim, por \textit{compartilhamento de parâmetros} nos referimos ao fato de que os parâmetros usados nas transformações lineares feitas pelo \textit{kernel} -- os pesos -- não serão usados apenas para uma entrada particular, mas por todo o dado de entrada. Novamente, oportunidades, do ponto de vista computacional também surgem aqui: o compartilhamento de parâmetros proporciona o uso de estratégias de \textit{cache} que viabilizam melhor desempenho, dado que um conjunto reduzido de parâmetros será recorrentemente aplicado às entradas.
+
+Finalmente, equivariância diz respeito ao modo como a saída de um \textit{kernel} varia de forma solícita à entrada; considerando ser uma imagem o dado de entrada, isso faz com que a detecção de atributos seja, em princípio, menos sensível a translações destes dados na estrutura de entrada, posto que o \textit{kernel} visitará a região onde o atributo está presente em algum momento de sua execução do que se estivéssemos usando um modelo totalmente conectado \cite{Goodfellow-et-al-2016}. Isso é crucial não somente no concernente à busca de um melhor resultado a partir do enriquecimento dos dados de entrada da CNN, durante a fase de treinamento, permitindo a síntese de novos casos de entrada mediante a submissão de outros pré-existentes a transformações lineares (translações, rotações e redimensionamentos, por exemplo). Representações equivariantes permitem que a CNN seja capaz de identificar atributos, no dado de entrada, de forma independente de sua posição específica, implicando relativa invariância espacial no processo. Assim, em uma imagem, um objeto como uma folha de grama poderá ser identificado sem importar tanto se é visto no terço superior ou inferior desta \cite{russel2010}.
+
+Uma observação importante sobre a operação das CNNs é a de que, embora seu nome sugira que operações algébricas de convolução são realizadas em algumas de suas camadas, a operação efetivamente feita entre os parâmetros do \textit{kernel} e uma vizinhança do mapa de atributos visitada é o produto interno. Produtos internos cumprem a função das convoluçõe,s embora não apresentem as mesmas propriedades destas, como a comutatividade (o que não invalida esta abordagem porque esta e outras propriedades da convolução não são exploradas nas CNNs). Adicionalmente, é comum que outras funções sejam usadas em adição à operação de produto interno \cite{Goodfellow-et-al-2016}. As operações de produto interno combinam linearmente os valores de entrada, ponderadas segundo um conjunto de parâmetros e gerando um valor único, de saída. A \ref{fig:correlacaocruzada} mostra um exemplo de produto interno.
+
+% TODO: reproduzir a imagem em Goodfellow, figura 9.1
+\begin{figure}[!ht]
+	\centering
+	\includegraphics[width=0.5\linewidth]{Cap_RedesNeuraisConvolucionais/figures/crosscorrelation_goodfellow.png}
+	\caption[Um exemplo de produto interno]{Um exemplo de produto interno}
+	\label{fig:correlacaocruzada}
+\end{figure}
+
+Para melhor ilustrar a conceituação associada ao \textit{kernel} deslizante, pode-se fazer um paralelo entre este e os olhos de um leitor em um idioma pictográfico a varrer um texto buscando reconhecer ideogramas e imediatamente associá-los às idéias que representam. Os \textit{kernels} varrem o dado de entrada e ``sensibilizam-se'' ao encontrar elementos aprendidos na fase de treinamento. Alguns termos, concernentes a esta dinâmica, são importantes. Por unidades, em um \textit{kernel}, entendemos o valor em posição específica, dado que é uma matriz, que será combinado a um valor no dado ``escaneado'' de entrada, como os bastonetes nos olhos de nosso leitor fictício. É em ``unidades'' que as dimensões de \textit{kernels}, nas camadas convolucionais, ou vizinhanças, em camadas de subamostragem, são dados. Há também o \textit{padding}, que denota uma ``moldura'' à volta dos dados de entrada ou mapas de atributos em exame pelo \textit{kernel} que permite que sua varredura possa tirar maior proveito de todo o espaço denotado pela estrutura do dado em exame, com o consequente aumento das dimensões dos mapas de atributos derivados e provável enriquecimento, prevenindo também que atributos detectáveis próximo às ``bordas'' do dado de entrada se percam. Desta maneira, a forma específica de implementar o \textit{padding} é relacionada às decisões de projeto inerentes ao funcionamento da CNN em implementação, sendo frequentemente criadas com molduras de valores que não intereferirão no funcionamento do modelo\footnote{Muitas vezes, valores zero, neutralizando termos do produto interno entre os dados nas molduras e as unidades no \textit{kernel}}. Igualmente importante é o \textit{stride}, que denota o ``passo'' ou ``deslocamento'' associado ao processo de varredura, em se tratando dos \textit{kernels} nas camadas convolucionais, ou das vizinhanças se nas camadas de subamostragem, definindo quanto do dado em exame será usado no cômputo de um elemento no mapa de atributos, em uma iteração de um \textit{kernel} ou de subamostragem, explicada adiante.  
+
+Após as operações de produto interno, os valores gerados são submetidos a funções não-lineares, genericamente chamadas funções de ativação. Tal como nos Perceptrons, estas funções se prestam à adição de não-linearidade ao processo de identificação de atributos no dado de entrada iterado. A esta conjunção entre a aplicação do \textit{kernel}, de maneira a realizar produtos internos, e a submissão deste resultado a uma função não-linear de ativação chamamos, genericamente, de fase de detecção.
+
+Segue-se, à fase de detecção, uma outra etapa visando resumir seus resultados segundo uma determinada função ou procedimento de sumarização estatística envolvendo os valores sob uma dada vizinhança. A esta etapa chamamos subamostragem ou \textit{pooling} -- que, junto às outras que implementam a fase de detecção, completam o elenco de funcionalidades necessárias à implementação de uma camada convolucional. Um exemplo de procedimento de subamostragem seria a operação de MaxPooling, a preleição dos maiores valores em uma vizinhança iterada, conforme ilustrado na \ref{fig:pooling}. A operação MaxPooling retorna o maior valor na vizinhança sob escopo da iteração. 
+
+\begin{figure}[!ht]
+	\centering
+	\includegraphics[width=0.5\linewidth]{Cap_RedesNeuraisConvolucionais/figures/pooling.png}
+	\caption[Um exemplo de MaxPooling]{Um exemplo de MaxPooling}
+	\label{fig:pooling}
+\end{figure}
+
+A operação de subamostragem, ou \textit{pooling}, consiste na aplicação de um cômputo de resumo estatístico sobre regiões do mapa de atributos gerado pelo \textit{kernel}. Visitando regiões do mapa de atributos gerado pela fase de detecção, de forma muito semelhante ao que é feito na fase convolucional, a operação de \textit{pooling} gera um novo mapa de atributos que constituirá a entrada de uma próxima camada, no modelo. A operação de \textit{pooling} pode ser de tipos diversos, sendo muito comum resumos do tipo média aritmética simples e MaxPooling. A fase de \textit{pooling} tem, como objetivo, tornar a coleta de atributos menos suscetível a pequenas translações nos dados de entrada. Segmentar os mapas de atributos gerados pela fase de detecção e gerar resumos estatísticos produzindo, por sua vez, novos mapas de atributos tem duas vantagens imediatas: permite obter atributos mais calcados na presença de elementos de interesse na imagem e menos em sua posição exata na estrutura de dados de entrada sem, contudo, deixar de conservar alguma informação sobre sua posição relativa, nesta estrutura. Seja esta a imagem de um rosto humano: a depender da aplicação, provavelmente será mais útil saber que há dois olhos na imagem e que eles estão em posição relativa tal que implica haver uma face ali, do que identificar a posição exata do elemento, na imagem \cite{russel2010}.
+
+As dimensões dos mapas gerados pelos canais que efetuam a detecção de atributos em uma camada convolucional e pelas operações de \textit{pooling} podem ser calculados usando a Expressão \ref{eq:dimensoesmapaatributos}. Considerando-os bidimensionais e de mesma medida nas duas dimensões (quadrados), seja $D$ a dimensão da aresta do mapa produzido; $L$ a dimensão da aresta da estrutura dos dados de entrada (suposta quadrada); $K$ a aresta de uma seção reta do \textit{kernel} (considerando que, ainda que um prisma reto, sua seção reta paralela a um mapa de atributos ou dado de entrada é quadrada); $P$ o valor de \textit{padding} (supondo ser uniforme em todas as direções do dado ou mapa de entrada); e $S$, o valor de \textit{stride} (supondo ser igualmente uniforme em quaisquer direções do dado ou mapa de entrada):
+
+\begin{equation}\label{eq:dimensoesmapaatributos}
+	D = \frac{L - K + 2(P)}{S} + 1
+\end{equation}
+
+Usa-se, como fases finais de uma CNN, redes MLP. Assim, as camadas convolucionais solucionam a detecção de atributos no dado de entrada e a MLP subsequente se presta a operá-los com fins de classificação.
+
+Neste trabalho, cujo escopo é a aceleração do processamento de um modelo de Aprendizado de Máquina, as CNNs se mostram particularmente interessantes enquanto objetos de estudo pela forma como operam. São calcadas em processos iterativos intensos onde, por outro lado, há grande reuso de parâmetros, operações repetitivas e, em um exame mais próximo, pouca dependência de dados entre alguns de seus elementos funcionais -- \textit{kernels} deslizantes, em uma mesma camada convolucional, podem operar de forma independente, por exemplo. Isso sugere haver extensas oportunidades para a exploração de processamento paralelo na execução de uma CNN.
+
+
+\ssection{A arquitetura LeNET-5}
+\label{sec:lenet}
+
+A arquitetura de CNN LeNET-5 foi proposta, inicialmente, visando resolver problemas de reconhecimento de escrita à mão -- dígitos de 0 a 9, primariamente. Sua estrutura é mostrada na  \ref{fig:arquiteturalenet5} \cite{Lecun1998}. A entrada é uma imagem de dimensões 32x32 \textit{pixels}, em escala de cinza -- informação de luminância somente, portanto. A arquitetura, tal como originalmente descrita, compreende sete camadas, duas delas implementando \textit{kernels} deslizantes e seguidas, cada uma destas, por uma camada de subamostragem, ou ``\textit{pooling}''.
+
+\begin{figure}[!ht]
+		\centering
+		\includegraphics[width=1.0\linewidth]{Cap_RedesNeuraisConvolucionais/figures/Lecun1998_LeNET-5_Architecture_portugues.png}
+		\caption{A arquitetura LeNET-5}
+		\label{fig:arquiteturalenet5}
+\end{figure}
+
+C1 é uma camada convolucional com seis canais de detecção de atributos, cada qual com seu \textit{kernel} e ativações atinentes. São \textit{kernels} de dimensões 5x5 unidades, operando sob \textit{stride} de 1 e \textit{padding} 0, produzindo mapas de atributos de dimensões 28x28 unidades. Os parâmetros treináveis são, portanto, 25 por \textit{kernel}, mais um de \textit{bias}, perfazendo 156 ao todo.
+
+S2 é uma camada de subamostragem que operará os seis mapas de atributos produzidos por C1, sumarizando-os em regiões 2x2, \textit{padding} igual a 0 e \textit{stride} 2, fazendo com que estas regiões, ou ``vizinhanças'', sejam disjuntas, sem sobreposição. Esses quatro valores tomados dos mapas de atributos são somados, multiplicados por um parâmetro treinável e, em seguida, somados a um valor de \textit{bias} (implicando dizer que haveria, em S2, dois parâmetros treináveis por mapa de atributos processado, perfazendo 12 parâmetros treináveis), sendo o resultado, finalmente, submetido a uma função de ativação Sigmóide. Os seis mapas de atributos produzidos por S2 terão, dada a vizinhança e o \textit{stride}, dimensões 14x14 unidades. 
+
+C3 é uma camada convolucional com 16 canais de detecção (0 a 15) de atributos cujos \textit{kernels} têm dimensão de 5x5 unidades, operando com \textit{padding} 0 e \textit{stride} 1, produzindo 16 mapas de atributos de dimensões 10x10 unidades. A proposição original da arquitetura \cite{Lecun1998} sugere que a conexão dos \textit{kernels} aos mapas de atributos entregues por S2 seja deliberadamente incompleta, visando reduzir o número de conexões e tentar induzir a captura de atributos eventualmente complementares por C3, submetendo seus canais de detecção de atributos a uma assimetria deliberada. A distribuição de conexões de mapas de S2 (0 a 5) a C3 é proposta como na \ref{S2C3-connection}. C3, sob esta estrutura, tem 1516 parâmetros treináveis, contra 2496 se totalmente conectada aos mapas de S2.
+
+\begin{table}[!ht]
+	\centering
+	\caption{Mapeamento proposto de conexões entre S2 and C3}
+	\label{S2C3-connection}
+	\vspace{0pt}
+	\begin{tabular}{lcccccccccccccccc}
+		\hline
+		S2: $\rightarrow$ C3: & 0& 1& 2& 3& 4& 5& 6& 7& 8& 9&10&11&12&13&14&15\\[-2pt] \hline
+		0 & X&  &  &  & X& X& X&  &  & X& X& X& X&  & X& X\\[-3pt]
+		1 & X& X&  &  &  & X& X& X&  &  & X& X& X& X&  & X\\[-3pt]
+		2 & X& X& X&  &  &  & X& X& X&  &  & X&  & X& X& X\\[-3pt]
+		3 &  & X& X& X&  &  &  & X& X& X&  &  & X&  & X& X\\[-3pt]
+		4 &  &  & X& X& X&  &  & X& X& X& X&  & X& X&  & X\\[-3pt]
+		5 &  &  &  & X& X& X&  &  & X& X& X& X&  & X& X& X\\[-3pt] \hline
+	\end{tabular}
+\end{table}
+
+S4 é uma camada de subamostragem que operará os dezesseis mapas de atributos gerados por C3, sob vizinhanças disjuntas de 2x2 unidades, com \textit{stride} 2 e \textit{padding} 0. É funcionalmente semelhante a S2, portanto, sendo a função de ativação proposta, como em S2, a Sigmóide. Gerará 16 mapas de atributos de dimensões 5x5 unidades. Havendo dois parâmetros treináveis por mapa de atributos de entrada, tal como em S2, haverá, aqui, 32 parâmetros treináveis.
+
+C5 é uma camada convolucional com 120 canais de detecção de atributos com \textit{kernels} de dimensões 5x5 unidades, operando os 16 mapas de atributos supridos por S4. Uma vez que os \textit{kernels} em C5 têm a mesma dimensão dos mapas de atributos que recebe de S4, temos que esse \textit{kernel} não é deslizante, que o mapa consequente tem dimensões 1x1 unidade e que C5 seria, por assim dizer, ``totalmente conectada a S4'', ainda que tipificada como uma camada convolucional. Sobre esse último aspecto, a justificativa é a de que este caráter aparente de C5, uma ``camada convolucional que se porta como um Perceptron'' fazendo-a funcionalmente similar a uma camada de uma MLP cuja entrada seriam os $16 \times 5 \times 5 = 400$ atributos entregues por S4, não é mais válido se fizermos os mapas de S4 maiores em consequência de incrementos no tamanho dos dados de entrada apresentados a C1, quando os próprios mapas de atributos apresentados a C5 teriam dimensões maiores do que as de seus \textit{kernels} \cite{Lecun1998}. De todo modo, C5 entrega 120 mapas de atributos de dimensões 1x1 unidades à camada seguinte no fluxo de dados, F6, e o número de parâmetros treináveis é $120 \times (5 \times 5 + 1) = 48.120$. A soma de 1 aos parâmetros associados ao \textit{kernel} refere-se ao \textit{bias}.
+
+F6 é uma camada totalmente conectada a C5, havendo 84 Perceptrons conectados aos 120 atributos (em verdade, mapas de atributos de dimensões 1x1) recebidos desta última. Aqui, a função de ativação proposta originalmente pelo autor é a RBF. A saída da camada consiste em um conjunto de 84 atributos. O número de parâmetros treináveis será, então, $120 \times 84 + 84 = 10.164$, sendo o acréscimo de 84 parâmetros a este cálculo, referente aos \textit{bias} dos 84 Perceptrons nesta camada. A função de ativação RBF é usada para realizar um cômputo de distância média entre os valores recebidos por C5 e versões codificadas dos caracteres de 0 a 9. Quanto menores as distâncias entre os atributos gerados por C5 e aqueles atinentes aos caracteres codificados, mais provável que o sinal de entrada corresponda àquele caractere.
+
+Finalmente, OUTPUT é uma camada totalmente conectada aos 84 atributos gerados por F6, sendo composta por dez Perceptrons cujas funções de ativação propostas seriam a Tangente Hiperbólico. Estes dez Perceptrons gerarão as saídas que expressam a inferência feita pela CNN em relação ao dígito apresentado na imagem de entrada. Portanto, as saídas destes Perceptrons estão associadas à probabilidade inferida pela CNN de que a imagem de entrada refira-se ao dígito ou à classe especificamente associada àquele Perceptron. Em termos de número de parâmetros treináveis, teríamos aqui $84 \times 10 + 10 = 850$.
+
+A arquitetura descrita, como explicávamos, é a originalmente proposta pelo autor. Entretanto, visto que é uma arquitetura de referência, pode se mostrar diferente, a depender de especificidades na forma como é implementada: funções de ativação, tamanhos de estruturas de dados de entrada e mapas de atributos podem mudar, a depender das características do projeto.
+
+\ssection{Considerações Finais}
+\label{sec:consideracoesfinais}
+
+As Redes Neurais Convolucionais têm méritos que derivam vantagens inúmeras, habilitando aplicações em domínios onde outras técnicas não aderem bem. A natureza espacial de seu tratamento de entradas, combinada à sua capacidade em detectar atributos a partir de padrões geométricos, além da maneira como pode lidar, de forma eficiente, com dados de entrada com organização espacial e de dimensões grandes sem uma necessária contrapartida no número de parâmetros treináveis no modelo, tornam as CNNs protagonistas de casos bem-sucedidos de uso em domínios vários, sendo hoje uma ponte importante ao campo de Aprendizado de Máquina a disciplinas como Processamento de Sinais e Visão Computacional, justificando o interesse pela técnica. 
