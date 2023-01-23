@@ -1,17 +1,27 @@
-
-\chapter{Redes Intra-chip}
+\cchapter {REDES INTRA-CHIP} % Title of the chapter
+\renewcommand{\contentsname}{\bf\Large\hspace{7.0cm} CAPÍTULO}
+\markboth{\thechapter. REDES INTRA-CHIP}{} % Chapter mark (CAPITAL CHARACTERS PLEASE)
 \label{chapter:redesintrachip}
+\thispagestyle{empty}
 
-Redes intra-chip são sistemas de interconexão de módulos em circuitos integrados, de popularidade crescente desde meados dos anos 2000, que implementam metáforas em comunicação de dados semelhantes às já conhecidas em redes de computadores. São um importante habilitador no projeto de sistemas embarcados multiprocessados modernos. Neste capítulo, discorremos brevemente sobre sua conceituação básica, topologias típicas e algoritmos de roteamento. Terminamos o capítulo apresentando a MEMPHIS, a plataforma de simulação usada em nosso trabalho experimental.
+\setcounter{figure}{\value{figuras}}
+\setcounter{table}{\value{tabelas}}
+\setcounter{equation}{\value{equacoes}}
+\setcounter{defin}{\value{definicoes}}
 
-\section{\textbf{Conceitos básicos}}
+%\chapter{Redes Intra-chip}
+
+
+\PARstart{A}{s} redes intra-chip são sistemas de interconexão de módulos em circuitos integrados, de popularidade crescente desde meados dos anos 2000, que implementam metáforas em comunicação de dados semelhantes às já conhecidas em redes de computadores. São um importante habilitador no projeto de sistemas embarcados multiprocessados modernos. Neste capítulo, discorremos brevemente sobre sua conceituação básica, topologias típicas e algoritmos de roteamento. Terminamos o capítulo apresentando a MEMPHIS, a plataforma de simulação usada em nosso trabalho experimental.
+
+\ssection{Conceitos básicos}
 \label{sec:conceitosbasicos}
 
 Em meados dos anos 2000, a chamada Lei de Moore encontrou seu limiar de saturação por problemas impostos pelos limites físicos dos materiais. Aumentar o número de transistores e as frequências de \textit{clock} aplicados aos sistemas integrados em um \textit{chip} não configuravam mais solução suficiente para incrementar o desempenho do sistema em si. O Escalonamento de Dennard \cite{Dennard1974} não mais se confirmava: postulava que a potência dissipada pelos transistores componentes do sistema diminui conforme sua área é reduzida, o que sugeria que as frequências de \textit{clock} poderiam crescer sem uma contrapartida térmica importante desde que a tecnologia garantisse a redução do tamanho dos componentes. O que houve é que barreiras materiais foram atingidas quando as frequências de \textit{clock} alcançaram valores na faixa de 3 a 4GHz.  
 
 Considerações sobre o consumo energético e dissipação de potência também crescem em relevância: o incremento da densidade de transistores por unidade de área nos \textit{chips}, objeto da Lei de Moore, implicou à industria um caminho onde o mero incremento das frequências de \textit{clock} não configurava mais solução para acréscimos de desempenho. De fato, já quando as dimensões dos transistores figuravam na ordem de dezenas de nanômetros e as frequências de \textit{clock}, na ordem de alguns gigahertz, as operações de chaveamento desempenhadas por estes componentes eletrônicos facilmente se encontravam à mercê de mudanças no comportamento físico dos materiais semicondutores que os compõem. Fatores como a inércia associada ao trânsito de portadores de carga nestes materiais, a reatância das junções PN, indução mútua, considerações ligadas ao regime de \textit{clock} e o calor gerado por efeito Joule mostraram-se mais importantes porque suas consequências passaram a ser experimentadas mais intensamente, dadas as modificações que infligem ao caráter semicondutor destes materiais. Deste modo, duas limitações físicas estavam postas: um teto às frequências de \textit{clock} e a necessidade de equipar os circuitos integrados de sistemas de resfriamento capazes de dissipar o calor gerado por eles da forma mais veloz possível, sob pena de danificarem-se ou apenas sofrer mudanças em seu comportamento elétrico, com consequente mau funcionamento lógico \cite{Ilatikhameneh2016}.
 
-Nesse momento em que a capacidade computacional inerente aos \textit{chips} não pode mais ser acrescida por mero aumento das frequências de \textit{clock} e, também, as tecnologias de integração permitiam agregar um grande conjunto de módulos e funcionalidades aos componentes, popularizam-se os sistemas integrando diversos Elementos Processadores (\textit{Processing Elements} - PE) em um único \textit{chip}. Inaugura-se um capítulo na história dos sistemas microprocessados em que a computação paralela passa a ser mais acessível e frequente em dispositivos ditos ``de consumo''. A \ref{fig:42-years-processor-trend} mostra a evolução dos microprocessadores comerciais frente a evolução das frequências de \textit{clock} e da dissipação de potência. É importante notar a inflexão das curvas de potência dissipada e frequência de clock em meados da década de 2000 \cite{rupp42years}.
+Nesse momento em que a capacidade computacional inerente aos \textit{chips} não pode mais ser acrescida por mero aumento das frequências de \textit{clock} e, também, as tecnologias de integração permitiam agregar um grande conjunto de módulos e funcionalidades aos componentes, popularizam-se os sistemas integrando diversos Elementos Processadores (\textit{Processing Elements} - PE) em um único \textit{chip}. Inaugura-se um capítulo na história dos sistemas microprocessados em que a computação paralela passa a ser mais acessível e frequente em dispositivos ditos ``de consumo''. A figura \ref{fig:42-years-processor-trend} mostra a evolução dos microprocessadores comerciais frente a evolução das frequências de \textit{clock} e da dissipação de potência. É importante notar a inflexão das curvas de potência dissipada e frequência de clock em meados da década de 2000 \cite{rupp42years}.
 
 \begin{figure}[!ht]
 	\centering
@@ -22,7 +32,7 @@ Nesse momento em que a capacidade computacional inerente aos \textit{chips} não 
 
 A interligação dos PEs, por outro lado, passa a ser objeto de crescente interesse posto que, à medida em que o número de unidades disponíveis no sistema aumenta, sistemas de interconexão clássicos, como barramentos, se tornam uma limitação. Ocorre que, em esquemas de interligação por barramentos, a disputa pelo meio de transmissão é um fator limitante e importante no concernente ao dispêndio de tempo, impondo grande \textit{overhead} por conta de transações de comunicação. Esquemas de interligação visando diminuir a disputa pelo meio, como barramentos hierarquizados, vêm a ajudar mas não resolvem por completo a questão. Desta forma, esquemas de comutação de circuitos, como matrizes de barramentos, começam a surgir. 
 
-Pouco depois, no entanto, começam a ser propostas, em trabalhos como \cite{Benini2002}, as chamadas Redes Intra-Chip (\textit{Network-on-Chip} - NoC), abordagem que implementa, no âmbito de um sistema embarcado (\textit{System-on-Chip} - SoC), uma rede de comutação de pacotes, à semelhança das já maduras redes de comunicação de dados usadas na interconexão de computadores calcadas no protocolo TCP (\textit{Transfer Control Protocol}). A \ref{fig:evolucaoarquiteturascomunicacao} ilustra a evolução das tendências em sistemas de interconexão \textit{intra-chip}, na manufatura de sistemas embarcados \cite{Pasricha2008}.
+Pouco depois, no entanto, começam a ser propostas, em trabalhos como \cite{Benini2002}, as chamadas Redes Intra-Chip (\textit{Network-on-Chip} - NoC), abordagem que implementa, no âmbito de um sistema embarcado (\textit{System-on-Chip} - SoC), uma rede de comutação de pacotes, à semelhança das já maduras redes de comunicação de dados usadas na interconexão de computadores calcadas no protocolo TCP (\textit{Transfer Control Protocol}). A figura \ref{fig:evolucaoarquiteturascomunicacao} ilustra a evolução das tendências em sistemas de interconexão \textit{intra-chip}, na manufatura de sistemas embarcados \cite{Pasricha2008}.
 
 \begin{figure}[!ht]
 	\centering
@@ -37,7 +47,7 @@ As redes intra-chip representam não somente oportunidade na obtenção de um desem
 
 Em uma NoC, o nó de interconexão é o principal ator no concernente à implementação de funcionalidades de comunicação. Sua função é implementar o roteamento de pacotes de dados em tramitação na rede configurando-se, desta forma, como uma chave de interconexão. Como elementos que o compõem, temos as portas de comunicação e os respectivos \textit{buffers} associados, conectados a uma matriz que, por sua vez, é controlada pela lógica de roteamento, conjugada a um elemento árbitro. Este elemento árbitro decide sobre a priorização na liberação das vias de interconexão quando vários pacotes, advindos de diferentes fontes, necessitam utilizá-las. Já a matriz, é frequentemente do tipo \textit{crossbar}. Sua função primária é realizar as conexões momentâneas entre as portas, permitindo o fluxo de dados entre elas segundo o encaminhamento que determinado pacote deve tomar, dada a sua rota para daquela chave em diante \cite{Pasricha2008}.
 
-O nó de interconexão implementado pela plataforma de simulação que utilizamos é baseado na HERMES, uma chave para a comutação de pacotes \cite{Moraes2004}. Sua estrutura básica, mostrada na \ref{fig:elementoroteadordetalhe}, consiste em uma lógica de controle e chaveamento e um conjunto de portas de comunicação. As portas de comunicação, bidirecionais e identificadas como Norte, Oeste, Sul e Leste, se prestam à interconexão de uma chave com outras, ``vizinhas''. Já a porta local é aquela à qual se conectará o recurso alocado ao nó, podendo ser um Elemento Processador ou um periférico, como um controlador de memória ou interface de comunicação. Os \textit{buffers} (``BUF'') associados a estas portas fazem a salvaguarda temporária de pacotes de dados que aguardam transmissão ou processamento, se recebidos.
+O nó de interconexão implementado pela plataforma de simulação que utilizamos é baseado na HERMES, uma chave para a comutação de pacotes \cite{Moraes2004}. Sua estrutura básica, mostrada na figura \ref{fig:elementoroteadordetalhe}, consiste em uma lógica de controle e chaveamento e um conjunto de portas de comunicação. As portas de comunicação, bidirecionais e identificadas como Norte, Oeste, Sul e Leste, se prestam à interconexão de uma chave com outras, ``vizinhas''. Já a porta local é aquela à qual se conectará o recurso alocado ao nó, podendo ser um Elemento Processador ou um periférico, como um controlador de memória ou interface de comunicação. Os \textit{buffers} (``BUF'') associados a estas portas fazem a salvaguarda temporária de pacotes de dados que aguardam transmissão ou processamento, se recebidos.
 
 \begin{figure}[!ht]
 	\centering
@@ -47,7 +57,7 @@ O nó de interconexão implementado pela plataforma de simulação que utilizamos é 
 \end{figure}
 
 
-Cabe também definir alguns termos inerentes à organização dos dados no concernente à comunicação, conforme ilustrado na \ref{fig:mensagempacoteflit}. 
+Cabe também definir alguns termos inerentes à organização dos dados no concernente à comunicação, conforme ilustrado na figura \ref{fig:mensagempacoteflit}. 
 
 \begin{figure}[!h]
 	\centering
@@ -59,12 +69,12 @@ Cabe também definir alguns termos inerentes à organização dos dados no concernen
 
 As mensagens são os corpos de dados efetivamente trocados entre as tarefas em execução nos recursos presentes no sistema. As mensagens são posteriormente quebradas em pacotes, que são blocos de dados organizados de maneira a serem transmitidos por um sistema de comunicação. Os pacotes, por sua vez, têm duas grandes seções: uma reservada ao dado que é efetivamente transmitido pela tarefa, chamada seção de carga útil ou \textit{payload}, e uma outra com dados de controle, chamada cabeçalho. O cabeçalho contém informações usadas na ordenação e roteamento dos pacotes de maneira a permitir a transmissão e posterior reconstrução do dado em seu destino. Um pacote, por sua vez, é dividido em \textit{flits} (de \textit{flow units}). Um \textit{flit} é um bloco básico de dados sobre os quais as operações de roteamento são efetivamente implementadas, em nível de enlace. Há então os \textit{flits} de cabeçalho, contendo informações gerais de roteamento; os \textit{flits} de cauda, delimitando o final do pacote e, também, dados de correção prévia de erro (\textit{Forward Error Correction} - FEC); e há os \textit{flits} destinados ao ``corpo'' da mensagem, estes contendo os dados ``reais'' e que compõem, com os \textit{flits} de cauda, a carga útil (\textit{payload}) do pacote. Por sua vez, os \textit{flits} são divididos em \textit{phits} (de \textit{physical units}), estes constituindo a porção de dados, em bits, encaminhada em um único ciclo físico de comunicação. O tamanho dos \textit{phits} normalmente é definido pela largura da via de dados conectando as chaves de interconexão, na NoC \cite{Pasricha2008}.
 
-\section{\textbf{Topologias}}
+\ssection{Topologias}
 \label{sec:topologias}
 
 A quantidade e a configuração física das conexões da chave de interconexão com outros em sua vizinhança e ao próprio PE, realizadas por meio de conexões diretas, definem, grosso modo, a arquitetura (ou topologia) da rede. Podemos dividir as topologias de NoC em duas classes distintas, a depender se sempre haverá ou não recursos alocados nos nós da rede. Temos as ditas redes diretas, onde cada nó da rede é, ao mesmo tempo, o lugar de um recurso como um PE, por exemplo, e o de um elemento de roteamento, a chave de interconexão. E temos as redes indiretas, onde os nós são o lugar de um recurso ou de uma chave, porém não as duas coisas simultaneamente. É importante notar que, em redes diretas, uma mensagem precisa ser veiculada por uma série de nós, na rede, onde também há recursos de computação a eles conectados. Isso é relevante na medida em que a chave de interconexão emum dado nó precisa processar não somente o roteamento de mensagens advindas de lugares diversos da rede como, ainda, as operações de comunicação do recurso a ele conectado. Em redes indiretas, haverá chaves dedicadas exclusivamente às operações de roteamento na NoC, permitindo a construção de rotas que tendem a permitir fluxos de dados maiores, podendo servir à interconexão de grupamentos de recursos, por exemplo. 
 
-A \ref{fig:arquiteturasnocexemplos} mostra alguns exemplos de topologias de NoCs. Dentre as topologias diretas, temos: Ponto a Ponto (a), Malha 2D (b), Anel (c), Torus (d), Folded Torus (e) e Octogonal (f). Também há arquiteturas indiretas: Fat Tree (i), Borboleta (j), Clos (k) e Benes (l). E há também topologias que são ditas irregulares. Os exemplos seriam: uma malha reduzida (ou ``otimizada'') (g) e uma outra, dita ``híbrida'', baseada em grupamentos e combinando malhas e anéis (h). Topologias irregulares, tipicamente, combinam configurações diretas e indiretas, e também barramentos, às vezes. 
+A figura \ref{fig:arquiteturasnocexemplos} mostra alguns exemplos de topologias de NoCs. Dentre as topologias diretas, temos: Ponto a Ponto (a), Malha 2D (b), Anel (c), Torus (d), Folded Torus (e) e Octogonal (f). Também há arquiteturas indiretas: Fat Tree (i), Borboleta (j), Clos (k) e Benes (l). E há também topologias que são ditas irregulares. Os exemplos seriam: uma malha reduzida (ou ``otimizada'') (g) e uma outra, dita ``híbrida'', baseada em grupamentos e combinando malhas e anéis (h). Topologias irregulares, tipicamente, combinam configurações diretas e indiretas, e também barramentos, às vezes. 
 
 	\begin{figure}[!ht]
 	\centering	
@@ -129,12 +139,12 @@ A utilização desta ou aquela topologia dependerá, sobretudo, de critérios de pro
 Com o aumento do interesse pela pesquisa e desenvolvimento de arquiteturas de NoC, várias foram propostas na década de 2000, usando estas topologias como base. Uma delas é a \textit{Nostrum}, uma arquitetura de NoC do tipo malha 2D \cite{Millberg2004}. A \textit{Nostrum} prevê que as chaves de interconexão sejam dispostas em uma malha regular onde cada um destes têm vizinhança com até quatro outras chaves. Há também a \AE thereal \cite{aethereal2005}, calcada em comutação de circuitos e implementada primariamente sobre uma topologia indireta e com forte ênfase em garantia de serviço; a MANGO \cite{bjerregaard2005mango}, baseada em circuitos assíncronos e topologias diretas; e a Spidergon \cite{Coppola2004}, uma NoC de topologia ponto a ponto. Há muitas outras: a própria HERMES é citada em \cite{Pasricha2008} como exemplo da NoC calcada em malha 2D homônima da chave de interconexão com a qual é implementada -- por sinal, a base do ambiente de simulação que usamos em nosso trabalho experimental. 
 
 
-\section{\textbf{Algoritmos de roteamento}}
+\ssection{Algoritmos de roteamento}
 \label{sec:algroteamento}
 
 Os algoritmos de roteamento são responsáveis pelo encaminhamento correto e eficiente de pacotes de informação ou a formação de circuitos de comunicação entre uma fonte e um destino, em uma transação de comunicação \cite{Pasricha2008}. A escolha de um algoritmo de roteamento envolve algum compromisso entre diferentes métricas, frequentemente conflitantes, como dispêndio de energia, dispêndio de área no \textit{chip} para lógicas de controle e tabelas de roteamento, minimização de atrasos de transmissão, uso ótimo de banda passante e adaptatividade frente a mudanças nas condições da rede. Os algoritmos de roteamento também precisam evitar condições degradantes de desempenho e funcionalidade, como a circulação indiscriminada de pacotes que acabam por não encontrar seus destinos (\textit{livelocks}) ou a demora ou inibição na retransmissão de certos pacotes por serem atinentes a serviços de baixa prioridade (\textit{starvation}). 
 
-Os algoritmos de roteamento também precisam prevenir condições que impeçam o roteamento de um pacote por tempo indeterminado mediante a impossibilidade de sua buferização adiante nas chaves envolvidas na rota (\textit{deadlock}). A \ref{fig:deadlock} mostra quatro chaves (a, b, c, d) procurando emitir dados mas em uma situação cíclica tal que seus \textit{buffers} não podem ser liberados porque os dados neles contidos não podem ser encaminhados, fazendo com que as chaves bloqueiem-se -- \textit{deadlock}. As linhas tracejadas indicam a movimentação pretendida -- que não acontecerá -- de \textit{flits} ou pacotes nos \textit{buffers} das chaves. É parte do papel do algoritmo de roteamento a prevenção desse tipo de situação, ou a sua resolução, dinamicamente.
+Os algoritmos de roteamento também precisam prevenir condições que impeçam o roteamento de um pacote por tempo indeterminado mediante a impossibilidade de sua buferização adiante nas chaves envolvidas na rota (\textit{deadlock}). A figura \ref{fig:deadlock} mostra quatro chaves (a, b, c, d) procurando emitir dados mas em uma situação cíclica tal que seus \textit{buffers} não podem ser liberados porque os dados neles contidos não podem ser encaminhados, fazendo com que as chaves bloqueiem-se -- \textit{deadlock}. As linhas tracejadas indicam a movimentação pretendida -- que não acontecerá -- de \textit{flits} ou pacotes nos \textit{buffers} das chaves. É parte do papel do algoritmo de roteamento a prevenção desse tipo de situação, ou a sua resolução, dinamicamente.
 
 \begin{figure}[th!]
 	\centering
@@ -178,8 +188,9 @@ Da mesma forma, seguem exemplos de algoritmos de roteamento dinâmico:
 \end{itemize}
 
 
-\subsection{\underline{Sobre o algoritmo XY de roteamento de pacotes}}
-Aqui exploramos um pouco mais o algoritmo XY por ser este o implementado pela chave de interconexão HERMES. O algoritmo XY considera que as chaves estão dispostas em topologia malha 2D, implicando dizer que uma chave pode ter até quatro vizinhas, às quais se conectará por meio das quatro portas cujos nomes convencionados seriam Norte, Oeste, Sul e Leste. Considera-se também que uma chave pode ser indicada, no SoC, por suas coordenadas em eixos que nomeamos X, paralelo a um segmento de reta imaginário ligando as portas Leste e Oeste de uma chave e com sentido positivo na direção Leste, e um eixo Y, paralelo a um outro segmento imaginário de reta ligando as portas Norte e Sul de uma chave, sentido positivo na direção Norte. A \ref{fig:roteamentoxy} é uma representação gráfica de uma suposta NoC com 12 chaves dispostas em uma malha 2D 4x3. Arbitramos que a origem de nosso sistema cartesiano imaginário é a posição da chave mais a sudoeste no SoC, cujo endereço grafamos como (0,0).
+\subsection{Sobre o algoritmo XY de roteamento de pacotes}
+
+Aqui exploramos um pouco mais o algoritmo XY por ser este o implementado pela chave de interconexão HERMES. O algoritmo XY considera que as chaves estão dispostas em topologia malha 2D, implicando dizer que uma chave pode ter até quatro vizinhas, às quais se conectará por meio das quatro portas cujos nomes convencionados seriam Norte, Oeste, Sul e Leste. Considera-se também que uma chave pode ser indicada, no SoC, por suas coordenadas em eixos que nomeamos X, paralelo a um segmento de reta imaginário ligando as portas Leste e Oeste de uma chave e com sentido positivo na direção Leste, e um eixo Y, paralelo a um outro segmento imaginário de reta ligando as portas Norte e Sul de uma chave, sentido positivo na direção Norte. A figura \ref{fig:roteamentoxy} é uma representação gráfica de uma suposta NoC com 12 chaves dispostas em uma malha 2D 4x3. Arbitramos que a origem de nosso sistema cartesiano imaginário é a posição da chave mais a sudoeste no SoC, cujo endereço grafamos como (0,0).
 
 \begin{figure}[!ht]
 	\centering
@@ -190,30 +201,52 @@ Aqui exploramos um pouco mais o algoritmo XY por ser este o implementado pela ch
 
 Se um recurso em (0,0) produz uma mensagem para consumo de um outro em (2,2), a rota computada \textit{a priori} levará os pacotes inerentes à mensagem refluírem pela porta Leste da origem e serem comutados das portas Oeste a Leste da chave em (1,0) e chegando pela porta Oeste de (2,0), ``fazendo uma travessia em X'' até a abscissa correspondente à posição do destino. Em seguida, uma ``volta'' é feita e cada pacote será roteado pela porta Norte da chave em (2,0), roteado das portas Sul a Norte na chave em (2,1) e, finalmente, chegará à porta Sul de (2,2), completando a ``travessia em Y'' e atingindo seu destino. Uma observação importante é que estas travessias podem ser feitas nos sentidos ``positivo'' ou ``negativo'' dos eixos, desde que observada a sua ordem: primeiro a travessia em X e, depois, em Y. 
 
-De maneira geral, o algoritmo tem como vantagem sua simplicidade, ainda que não tire proveito pleno das possibilidades de roteamento decorrentes da NoC. No Algoritmo \ref{alg:roteamentoxy}, seja $(X_{e}, Y_{e})$ a posição da chave, na malha 2D, a emitir um pacote, e $(X_{r}, Y_{r})$, seu destino.
+De maneira geral, o algoritmo tem como vantagem sua simplicidade, ainda que não tire proveito pleno das possibilidades de roteamento decorrentes da NoC. No algoritmo \ref{alg:roteamentoxy}, seja $(X_{e}, Y_{e})$ a posição da chave, na malha 2D, a emitir um pacote, e $(X_{r}, Y_{r})$, seu destino.
 
 \begin{algorithm}[!ht]
-	\Entrada{ $(X_{e}, Y_{e}) , (X_{r}, Y_{r})$  -- coordenadas das chaves emissora e receptora}
-	\Saida{$(X_{i}, Y_{i})$  -- posição da chave intermediária a receber o pacote}
-	\Inicio{
-		$(X_{i}, Y_{i}) \leftarrow (X_{e}, Y_{e})$ \\
-		\Enqto{$X_{i} \neq X_{r}$}{
-			\Selec{o valor de $X_{i}$} {
-				\lCaso{$X_{i} < X_{r}$} {$X_{i} \leftarrow X_{i} + 1$} 
-				\lOutro{$X_{i} \leftarrow X_{i} - 1$}
-			}
-			Transmita o pacote a $(X_{i}, Y_{i})$;
-		}	
-		Transmita o pacote a $(X_{i}, Y_{i})$; \\
-		\Enqto{$Y_{i} \neq Y_{r}$}{
-			\Selec{o valor de $Y_{i}$} {
-				\lCaso{$Y_{i} < Y_{r}$} {$Y_{i} \leftarrow Y_{i} + 1$}
-				\lOutro{$Y_{i} \leftarrow Y_{i} - 1$}
-			}
-			Transmita o pacote a $(X_{i}, Y_{i})$;
-		}
-		Transmita o pacote a $(X_{i}, Y_{i})$; -- aqui, chegamos à chave receptora.\\
-	}
+	
+	\floatname{algorithm}{Algoritmo}
+	
+	\vspace{1em}
+	
+	\algorithmicrequire \quad $(X_{e}, Y_{e}) , (X_{r}, Y_{r})$  -- coordenadas das chaves emissora e receptora 
+	
+	\algorithmicreturn \quad $(X_{i}, Y_{i})$  -- posição da chave intermediária a receber o pacote \\
+	
+	\algorithmicforall \\
+	
+		\quad $(X_{i}, Y_{i}) \leftarrow (X_{e}, Y_{e})$ \\
+		
+		\quad \algorithmicwhile \quad $X_{i} \neq X_{r}$
+		
+				\quad \quad \algorithmicif \quad $X_{i} < X_{r}$
+				
+				\quad \quad \quad $X_{i} \leftarrow X_{i} + 1$ 
+				
+				\quad \quad \quad \algorithmicelse 
+				
+				\quad \quad \quad \quad $X_{i} \leftarrow X_{i} - 1$
+				
+			\quad \quad Transmita o pacote a $(X_{i}, Y_{i})$; \\
+			
+		\quad Transmita o pacote a $(X_{i}, Y_{i})$; -- chegamos à ``coordenada X'' da chave receptora. \\
+		
+		\quad \algorithmicwhile \quad $Y_{i} \neq Y_{r}$
+		
+				\quad \quad \algorithmicif \quad $Y_{i} < Y_{r}$
+				
+				\quad \quad \quad $Y_{i} \leftarrow Y_{i} + 1$
+				
+				\quad \quad \quad \algorithmicelse 
+				
+				\quad \quad \quad \quad $Y_{i} \leftarrow Y_{i} - 1$
+				
+			\quad \quad Transmita o pacote a $(X_{i}, Y_{i})$; \\
+			
+		\quad Transmita o pacote a $(X_{i}, Y_{i})$; -- aqui, chegamos à chave receptora. \\
+		
+		\algorithmicend \\
+		
 	\caption{Algoritmo de roteamento XY} \label{alg:roteamentoxy}
 \end{algorithm}
 
@@ -221,11 +254,11 @@ De implementação simples, o algoritmo de roteamento XY é popular e figura como a
 
 
 
-\section{\textbf{Acerca da plataforma MEMPHIS}}
+\ssection{Acerca da plataforma MEMPHIS}
 \label{sec:sobreMEMPHIS}
 
 % TODO: mencionar micro-kernels
-A implementação de nosso experimento foi feita sobre a plataforma de simulação MEMPHIS (\textit{Many-core Modeling Platform for Heterogeneous SoCs}). A plataforma MEMPHIS é uma contribuição do Grupo de Apoio ao Projeto de Hardware (GAPH) da Pontifícia Universidade Católica do Rio Grande do Sul (PUCRS) \cite{Ruaro2019}. Distribuída de forma livre sob licença GPL, a MEMPHIS implementa um sistema \textit{many-core} onde é possível lançar mão de \textit{hardware} descrito em VHDL ou SystemC para compor um MPSoC (\textit{Multiprocessor System on Chip}). Neste MPSoC, o sistema de comunicação que interconecta PEs e periféricos, se houver, é uma NoC de topologia Malha 2D. A MEMPHIS é distribuída com uma coleção de ferramentas para o apoio ao desenvolvimento de aplicações para execução na plataforma, incluindo um \textit{debugger} gráfico, mostrado na \ref{fig:memphisdebugger}.
+A implementação de nosso experimento foi feita sobre a plataforma de simulação MEMPHIS (\textit{Many-core Modeling Platform for Heterogeneous SoCs}). A plataforma MEMPHIS é uma contribuição do Grupo de Apoio ao Projeto de Hardware (GAPH) da Pontifícia Universidade Católica do Rio Grande do Sul (PUCRS) \cite{Ruaro2019}. Distribuída de forma livre sob licença GPL, a MEMPHIS implementa um sistema \textit{many-core} onde é possível lançar mão de \textit{hardware} descrito em VHDL ou SystemC para compor um MPSoC (\textit{Multiprocessor System on Chip}). Neste MPSoC, o sistema de comunicação que interconecta PEs e periféricos, se houver, é uma NoC de topologia Malha 2D. A MEMPHIS é distribuída com uma coleção de ferramentas para o apoio ao desenvolvimento de aplicações para execução na plataforma, incluindo um \textit{debugger} gráfico, mostrado na figura \ref{fig:memphisdebugger}.
 
 \begin{figure}[!ht]
 	\centering
@@ -240,7 +273,7 @@ A MEMPHIS, por sua vez, deriva de um outro projeto do GAPH, a plataforma HEMPS (
 
 Os PEs podem ser considerados unidades computacionais completas, visto que dispõem de uma Unidade Central de Processamento (\textit{Central Processing Unit} - CPU), memória dinâmica local (\textit{Dynamic Random Access Memory} - DRAM), alguma lógica de controle e uma chave de interconexão. O PE que a MEMPHIS disponibiliza por padrão, e que foi o utilizado em nossa implementação, usa uma CPU Plasma \cite{Rhoads2001}, um processador de tecnologia não-proprietária, de 32 bits e cujo conjunto de instruções é compatível com o MIPS \cite{Hennessy1984}.
 
-Sobre as chaves de interconexão agregadas aos PEs, estas são implementadas com a HERMES, interligadas em uma configuração de malha. Um bloco de lógica complementar implementa uma interface de rede, conectada à porta local da chave. De fato, este bloco contém não somente esta interface, mas também um controlador de Acesso Direto à Memória (\textit{Direct Memory Access} - DMA). A \ref{fig:pe} ilustra os blocos básicos deste PE, bem como sua conexão a uma chave de interconexão da rede intra-chip. 
+Sobre as chaves de interconexão agregadas aos PEs, estas são implementadas com a HERMES, interligadas em uma configuração de malha. Um bloco de lógica complementar implementa uma interface de rede, conectada à porta local da chave. De fato, este bloco contém não somente esta interface, mas também um controlador de Acesso Direto à Memória (\textit{Direct Memory Access} - DMA). A figura \ref{fig:pe} ilustra os blocos básicos deste PE, bem como sua conexão a uma chave de interconexão da rede intra-chip. 
 
 \begin{figure}[!ht]
 	\centering
@@ -249,7 +282,7 @@ Sobre as chaves de interconexão agregadas aos PEs, estas são implementadas com a
 	\label{fig:pe}
 \end{figure}
 
-A MEMPHIS simula sistemas multiprocessados equipados com uma rede intra-chip de topologia malha 2D, a exemplo do mostrado na \ref{fig:mpsoc3x3}. As chaves de interconexão conectam-se a até quatro outras vizinhas e ao recurso de computação local. A comunicação entre chaves é ponto-a-ponto, por meio de barramentos de 32 bits de largura.
+A MEMPHIS simula sistemas multiprocessados equipados com uma rede intra-chip de topologia malha 2D, a exemplo do mostrado na figura \ref{fig:mpsoc3x3}. As chaves de interconexão conectam-se a até quatro outras vizinhas e ao recurso de computação local. A comunicação entre chaves é ponto-a-ponto, por meio de barramentos de 32 bits de largura.
 
 \begin{figure}[!ht]
 	\centering
@@ -270,7 +303,7 @@ As tarefas, como explicávamos, são a carga dos PEs, os programas que efetivament
 Em relação à alocação de tarefas na MPSoC, há dois modos de trabalho possíveis, na MEMPHIS. É possível especificar, explicitamente, que tarefa deve ser alocada a qual PE, este por sua vez conectado a um nó da rede. A alternativa é deixar que a MEMPHIS faça a alocação das tarefas por si. Neste caso, a MEMPHIS aloca as tarefas aos PEs usando, unicamente, a ordem alfabética atinente aos nomes destas tarefas. As tarefas de uma mesma aplicação são agrupadas em PEs próximos e o algoritmo usado na alocação destas tarefas aos PEs é a Busca em Diamante (\textit{Diamond Search} - DS) \cite{Jain1981}, o que ajuda a evitar, de antemão, o alinhamento de PEs executando tarefas da mesma aplicação em colunas e linhas, algo eventualmente benéfico em cenários de uso do algoritmo de roteamento XY (porque ajuda a evitar o congestionamento de chaves de interconexão que tendem a ser muito usadas) sem, no entanto, deixá-los a mais do que uns poucos nós de distância, na rede.
 
 
-\section{\textbf{Considerações finais}}
+\ssection{Considerações finais}
 
 As redes intra-chip, objeto de considerável interesse e investimento, mais do que uma opção de interconexão de blocos em sistemas embutidos, são ferramentas que vieram a resolver problemas múltiplos que assolaram pesadamente a indústria de sistemas microprocessados há duas décadas, tornando-se ainda um importante habilitador em termos de possibilidades construtivas e no desenvolvimento de novos produtos. Grosso modo, as redes intra-chip trazem ao projeto do \textit{chip} conceitos de conectividade já maduros porque têm grande aderência aos aplicados em sistemas como redes de computadores. Por outro lado, em um momento em que a densidade de transistores em circuitos integrados é alta a ponto de permitir trazer ao \textit{chip} os recursos computacionais que outrora precisavam de uma sala espaçosa, refrigerada e bem servida de energia elétrica, é interessante e um alento constatar que chegamos ao ponto em que mesmo a rede, hoje, está posta em um \textit{chip}. Melhor do que isso, que o projeto de sistemas complexos como microprocessadores é grandemente facilitado porque um de seus complicadores mais intricados, a interconexão dos módulos internos, é resolvido de forma mais simples, mais versátil e mais interessante, com uma NoC.
 
