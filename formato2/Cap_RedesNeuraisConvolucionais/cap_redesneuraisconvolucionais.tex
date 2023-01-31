@@ -126,7 +126,7 @@ A função de ativação $\varphi$, por sua vez, pode ser customizada no desenvolvim
 Outros tipos de funções podem ser usadas como funções de ativação. Um exemplo é a Função de Base Radial Euclidiana (\textit{Euclidean Radial Basis Function} - RBF), que serve ao cômputo de distâncias entre um conjunto de valores e um outro de referência, dada pela expressão \ref{eq:rbf}. Seja $D_{RBF}$ a distância entre os valores da amostra e a referência, $x$ o valor de referência e $w_{j}$, um valor da amostra:
 
 \begin{equation}\label{eq:rbf}
-  D_{RBF} = \sum_{j} (x - w_{j})^2
+  D_{RBF} = \sum_{j} (x - w_{j})^2  .
 \end{equation}
 
 Uma RNA consiste em um arranjo de Perceptrons organizados em grupos ou ``camadas'', onde um sinal ou dado de entrada é sucessivamente processado por estas camadas até que se gere o sinal de saída. As Redes de Múltiplas Camadas (\textit{Multi-layer Perceptron} - MLP) consistem em um tipo de organização interna das mais comuns, para RNAs. É frequentemente aplicada na construção de modelos de classificação. A figura \ref{fig:mlpsimples} mostra o diagrama de uma MLP simples. Em uma MLP, toma-se sinais que, processados por uma camada ``de entrada'', sensibilizarão diferentes Perceptrons ali postos que, por sua vez, gerarão ou não impulsos que servirão de entrada a uma camada subsequente de perceptrons em paralelo. Essa camada é dita ``escondida'' porque é inerente ao modelo, e poderá haver várias delas que, sucessivamente, processarão estímulos injetados por Perceptrons da camada anterior. Finalmente, sinais de saída são gerados por uma última camada. Todo o ``conhecimento'' da rede está implicitamente definido pelos pesos sinápticos a ponderar os sinais de entrada de cada Perceptron e esta saída é consequência direta do estímulo inicial -- o sinal de entrada -- e tudo o que ele acarretou ao longo da rede. Os Perceptrons nomeados como $p0n$ constituem a camada de entrada, o Perceptron $pOut$ produziria a saída desta rede e os demais compõem as camadas escondidas.
@@ -152,7 +152,7 @@ Redes Neurais Convolucionais (\textit{Convolutional Neural Network} - CNN) são u
 Convoluções são operações lineares feitas sobre duas funções de uma variável independente definida em $\mathbb{R}$ pela expressão \ref{eq:convolucao}. A convolução é um tipo de operação linear cujo resultado é uma integral decorrente da aplicação de uma função sobre uma outra, combinando-as. Seja $s(t)$ a convolução das funções $x(t)$ e $w(i)$. A função $x$ é a entrada, enquanto a função $w$ é o \textit{kernel} e $s$, o mapa de atributos resultante:
 
 \begin{equation}\label{eq:convolucao}
-s(t) = ( x \ast w )(t)  
+s(t) = ( x \ast w )(t)  .
 \end{equation}
 
 Essas operações são realizadas iterativamente, usando pequenos pedaços do dado de entrada por vez. Uma matriz de dimensões consideravelmente menores que as do dado de entrada será ``movida'' por sobre o dado de entrada, em um movimento de varredura. Esta matriz conteria o equivalente aos pesos sinápticos de um Perceptron comum. A ideia é que um ``recorte'' do dado de entrada, de dimensões compatíveis com a desta matriz -- o chamado \textit{kernel} -- seja usado em operações de produto interno, de forma similar ao que acontece em uma RNA típica. De outra maneira, o \textit{kernel} é uma janela que deslizará ao longo do dado de entrada ou resultados contribuídos por uma camada anterior do modelo, conectando as entradas de um Perceptron a diferentes pontos dessa estrutura ao longo do tempo. A saída deste Perceptron é coletada a cada iteração e compõe um elemento em uma nova estrutura bidimensional de dados, chamado mapa de atributos. Os mapas de atributos gerados constituirão dados de entrada para a camada subsequente, no modelo. A figura \ref{fig:deteccao} ilustra, funcionalmente, um \textit{kernel} genérico de tamanho 3x3.
@@ -210,7 +210,7 @@ A operação de subamostragem, ou \textit{pooling}, consiste na aplicação de um cô
 As dimensões dos mapas gerados pelos canais que efetuam a detecção de atributos em uma camada convolucional e pelas operações de \textit{pooling} podem ser calculados usando a expressão \ref{eq:dimensoesmapaatributos}. Considerando-os bidimensionais e de mesma medida nas duas dimensões (quadrados), seja $D$ a dimensão da aresta do mapa produzido; $L$ a dimensão da aresta da estrutura dos dados de entrada (suposta quadrada); $K$ a aresta de uma seção reta do \textit{kernel} (considerando que, ainda que um prisma reto, sua seção reta paralela a um mapa de atributos ou dado de entrada é quadrada); $P$ o valor de \textit{padding} (supondo ser uniforme em todas as direções do dado ou mapa de entrada); e $S$, o valor de \textit{stride} (supondo ser igualmente uniforme em quaisquer direções do dado ou mapa de entrada):
 
 \begin{equation}\label{eq:dimensoesmapaatributos}
-	D = \frac{L - K + 2(P)}{S} + 1
+	D = \frac{L - K + 2(P)}{S} + 1  .
 \end{equation}
 
 Usa-se, como fases finais de uma CNN, redes MLP. Assim, as camadas convolucionais solucionam a detecção de atributos no dado de entrada e a MLP subsequente se presta a operá-los com fins de classificação.

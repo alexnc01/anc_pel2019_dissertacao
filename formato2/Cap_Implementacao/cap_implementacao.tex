@@ -12,7 +12,7 @@
 %\chapter{Implementação}
 
 
-Neste capítulo, explicamos como o problema que abordamos foi considerado e organizado de maneira a permitir-nos gerar a implementação de uma Rede Neural Convolucional (\textit{Convolutional Neural Network} - CNN) em uma plataforma que simula um sistema multiprocessado \textit{on chip}. Entenderemos como esta implementação foi concebida a partir da análise visando identificar as funções básicas que constituem uma CNN, seguida de avaliação sobre o fluxo de dados segundo a arquitetura preleita de referência (a \mbox{LeNET-5}). Depois disso, compreenderemos como, feito esse estudo preliminar e considerando estas funções e o fluxo de dados, chegamos à forma como estes elementos ou blocos funcionais da CNN poderiam ser reorganizados de forma a constituir tarefas. Essas tarefas, em um segundo momento, se tornariam as cargas de trabalho a serem distribuídas pelos Elementos Processadores no sistema embarcado.
+\PARstart{N}{este} capítulo, explicamos como o problema que abordamos foi considerado e organizado de maneira a permitir-nos gerar a implementação de uma Rede Neural Convolucional (\textit{Convolutional Neural Network} - CNN) em uma plataforma que simula um sistema multiprocessado \textit{on chip}. Entenderemos como esta implementação foi concebida a partir da análise visando identificar as funções básicas que constituem uma CNN, seguida de avaliação sobre o fluxo de dados segundo a arquitetura preleita de referência (a \mbox{LeNET-5}). Depois disso, compreenderemos como, feito esse estudo preliminar e considerando estas funções e o fluxo de dados, chegamos à forma como estes elementos ou blocos funcionais da CNN poderiam ser reorganizados de forma a constituir tarefas. Essas tarefas, em um segundo momento, se tornariam as cargas de trabalho a serem distribuídas pelos Elementos Processadores no sistema embarcado.
 
 Explicamos também os detalhes de implementação de nosso experimento principal no âmbito da MEMPHIS (\textit{Many-core Modeling Platform for Heterogeneous Systems on Chip}), desde o planejamento destas tarefas até a sua codificação propriamente dita, incluindo a estratégia de comunicação adotada para conectá-las por meio do uso da Interface de Programação de Aplicações (\textit{Application Programming Interface} - API) da plataforma com este fim.
 
@@ -394,7 +394,7 @@ Na tentativa de contornarmos esta dificuldade, foi criada uma abordagem baseada 
 Nossa abordagem inicial foi, portanto, notar todos os parâmetros treináveis da CNN para pares de inteiros, um numerador e um denominador. Como as transformações lineares efetuadas pela CNN, operadas com multiplicações de matrizes de valores de entrada por outras de pesos, implicariam somas de frações, cogitamos implementar rotinas de cômputo de MMC que seriam aplicadas em todas as operações de soma necessárias ao longo do processamento dos dados. A abordagem é ilustrada pela expressão \ref{eq:saoknuth}, sendo $V_{e}$ o valor de entrada, $K$ um parâmetro definido em termos da razão entre $K_{numerador}$ e $K_{denominador}$, $A$ um fator de ganho e $V_{r}$ o valor resultante:
 
 \begin{equation}\label{eq:saoknuth}
- V_{r} = \frac{K_{numerador}}{K_{denominador}} \times A \times V_{e}
+ V_{r} = \frac{K_{numerador}}{K_{denominador}} \times A \times V_{e}  .
 \end{equation}
 
 
