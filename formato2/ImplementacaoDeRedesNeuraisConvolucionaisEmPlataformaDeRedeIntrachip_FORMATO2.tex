@@ -37,6 +37,7 @@
  \usepackage{tabularx}
  \usepackage{booktabs}
  \usepackage{listings}
+ %\usepackage{pdfpages}
  
 
  
@@ -266,10 +267,10 @@
 \include{Anexos/FolhaDeRosto}
 %
 %% Ficha Catalográfica
-%\include{orgfichacatalog/ficha-catal}  % TODO: gerar ficha junto à Sirius
+\include{orgfichacatalog/ficha-catal}  % TODO: gerar ficha catalográfica junto à Sirius!
 %
 %% Aprovacao
-%\setcounter{page}{2}
+\setcounter{page}{2}
 \include{Anexos/FolhaDeAprovacao}
 %
 %% Agradecimentos
@@ -300,13 +301,15 @@
 \renewcommand{\listtablename}{\bf\Large\hspace{5.0cm} LISTA DE TABELAS}
 \listoftables
 %
+
 %% Lista de algoritmos (gerada automaticamente)
-\cleardoublepage
+%\cleardoublepage
 %\def\listalgoritmname{LISTA DE ALGORITMOS}
-%\addcontentsline{toc}{chapter}{LISTA DE TABELAS}
-\markboth{LISTA DE ALGORITMOS}{LISTA DE ALGORITMOS}
-\renewcommand{\listalgorithmname}{\bf\Large\hspace{5.0cm} LISTA DE ALGORITMOS}
-\listofalgorithms
+%\addcontentsline{toc}{chapter}{LISTA DE ALGORITMOS}
+%\markboth{LISTA DE ALGORITMOS}{LISTA DE ALGORITMOS}
+%\renewcommand{\listalgorithmname}{\bf\Large\hspace{5.0cm} LISTA DE ALGORITMOS}
+%\listofalgorithms
+
 % 
 %% Lista de siglas (gerada automaticamente)
 \cleardoublepage
@@ -354,7 +357,7 @@
 	\bibliography{bibliografia.bib}
 	%\citeoption{minhasopcoes}
 	\label{termino-biblio}
-	\label{ultima-pagina}
+	%\label{ultima-pagina}
 
 \appendix
 \renewcommand{\thetable}{\thechapter.\arabic{table}}
